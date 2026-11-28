@@ -83,6 +83,7 @@
           const labels = {
             "quimica-fisica": "Introdução à Química e Física",
             "aprendendo-palavra": "Aprendendo a Palavra",
+            "astronomia-e-fe": "Astronomia e Fé",
             "hebraico": "Hebraico",
             "espanhol": "Espanhol",
             "musica": "Música",
