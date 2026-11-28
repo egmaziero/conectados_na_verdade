@@ -2309,12 +2309,12 @@
       },
       "horaInicio": "16:00",
       "dias": [
-        1
+        3
       ],
       "duracaoMinutos": 60,
       "professorId": "ticiano-castoldi",
       "ativo": true,
-      "ordem": 580,
+      "ordem": 610,
       "audioEpecificoUrl": "assets/audio/turmas/astronomia-e-fe/ticiano_castoldi/aef_audio_ticiano.ogg"
     },
     {
