@@ -1093,6 +1093,13 @@
       "rota": "turmas/turmas-aprendendo-palavra.html",
       "ativo": true
     },
+		{
+      "id": "astronomia-e-fe",
+      "nome": "Astronomia e Fé",
+      "materiaId": "astronomia-e-fe",
+      "rota": "turmas/turmas-astronomia-e-fe.html",
+      "ativo": true
+    },
     {
       "id": "quimica-fisica",
       "nome": "Introdução à Química e Física",
