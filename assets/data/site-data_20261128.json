@@ -1,7 +1,6 @@
 {
   "schemaVersion": 1,
-  "atualizadoEm": "2026-10-26",
-  "precoCentavos": 10000,
+  "atualizadoEm": "2026-11-03",
   "configuracao": {
     "moeda": "BRL",
     "idioma": "pt-BR",
@@ -977,7 +976,7 @@
       "id": "ingles",
       "nome": "Inglês",
       "cargaSemanalMinutos": 120,
-      "precoCentavos": 10000,
+      "rotuloPreco": "R$ 102,00",
       "rota": "materia.html?materia=ingles",
       "ofertaIds": [
         "ingles"
@@ -987,8 +986,7 @@
       "id": "matematica",
       "nome": "Matemática",
       "cargaSemanalMinutos": 240,
-      "precoCentavos": 20400,
-      "rotuloPreco": "R$ 204,00",
+      "rotuloPreco": "R$ 203,00",
       "rota": "materias/materia-matematica.html",
       "ofertaIds": [
         "matematica"
@@ -998,7 +996,6 @@
       "id": "tutoria",
       "nome": "Tutoria",
       "cargaSemanalMinutos": 120,
-      "precoCentavos": null,
       "rotuloPreco": "Valor sob consulta",
       "rota": "materia.html?materia=tutoria",
       "ofertaIds": []
@@ -1007,7 +1004,7 @@
       "id": "quimica-fisica",
       "nome": "Química e Física",
       "cargaSemanalMinutos": 120,
-      "precoCentavos": 10000,
+      "rotuloPreco": "R$ 102,00",
       "rota": "materias/materia-quimica-fisica.html",
       "ofertaIds": [
         "quimica-fisica"
@@ -1017,7 +1014,6 @@
       "id": "espanhol",
       "nome": "Espanhol",
       "cargaSemanalMinutos": 60,
-      "precoCentavos": 5000,
       "rota": "turmas/turmas-espanhol.html",
       "ofertaIds": [
         "espanhol"
@@ -1027,7 +1023,6 @@
       "id": "musica",
       "nome": "Música",
       "cargaSemanalMinutos": 60,
-      "precoCentavos": 5000,
       "rota": "turmas/turmas-musica.html",
       "ofertaIds": [
         "musica"
@@ -1037,7 +1032,6 @@
       "id": "hebraico",
       "nome": "Hebraico",
       "cargaSemanalMinutos": 60,
-      "precoCentavos": 5400,
       "rota": "turmas/turmas-hebraico.html",
       "ofertaIds": [
         "hebraico"
@@ -1047,8 +1041,7 @@
       "id": "portugues",
       "nome": "Português",
       "cargaSemanalMinutos": 240,
-      "precoCentavos": 20400,
-      "rotuloPreco": "R$ 204,00",
+      "rotuloPreco": "R$ 203,00",
       "rota": "materias/materia-portugues.html",
       "ofertaIds": [
         "portugues"
@@ -1058,7 +1051,6 @@
       "id": "ciencias",
       "nome": "Ciências",
       "cargaSemanalMinutos": 60,
-      "precoCentavos": 10200,
       "rotuloPreco": "R$ 102,00",
       "rota": "materias/materia-ciencias.html",
       "ofertaIds": [
@@ -1069,7 +1061,6 @@
       "id": "geografia",
       "nome": "Geografia",
       "cargaSemanalMinutos": 60,
-      "precoCentavos": 10200,
       "rotuloPreco": "R$ 102,00",
       "rota": "materias/materia-geografia.html",
       "ofertaIds": [
@@ -1080,7 +1071,6 @@
       "id": "historia",
       "nome": "História",
       "cargaSemanalMinutos": 60,
-      "precoCentavos": 10200,
       "rotuloPreco": "R$ 102,00",
       "rota": "materias/materia-historia.html",
       "ofertaIds": [
@@ -1234,7 +1224,6 @@
       ],
       "duracaoMinutos": 30,
       "professorId": "mariana-lacerda",
-      "precoCentavos": 10200,
       "ativo": true,
       "ordem": 10,
       "audioEpecificoUrl": "assets/audio/turmas/ingles/mariana-lacerda/ING_11_SEG_A_QUI_MAR.ogg",
@@ -1257,7 +1246,6 @@
       ],
       "duracaoMinutos": 30,
       "professorId": "karine-guillem",
-      "precoCentavos": 10200,
       "ativo": true,
       "ordem": 20,
       "audioEpecificoUrl": "assets/audio/turmas/ingles/karine-guillem/ka_audio.ogg",
@@ -1280,7 +1268,6 @@
       ],
       "duracaoMinutos": 30,
       "professorId": "mariana-lacerda",
-      "precoCentavos": 10200,
       "ativo": true,
       "ordem": 30,
       "audioEpecificoUrl": "assets/audio/turmas/ingles/mariana-lacerda/ING_10_30_SEG_A_QUI_MAR.ogg",
@@ -1303,7 +1290,6 @@
       ],
       "duracaoMinutos": 30,
       "professorId": "tania-guillem",
-      "precoCentavos": 10200,
       "ativo": true,
       "ordem": 40,
       "audioEpecificoUrl": "assets/audio/turmas/ingles/tania-guillem/tania_audio.ogg",
@@ -1326,7 +1312,6 @@
       ],
       "duracaoMinutos": 30,
       "professorId": "tania-guillem",
-      "precoCentavos": 10200,
       "ativo": true,
       "ordem": 50,
       "audioEpecificoUrl": "assets/audio/turmas/ingles/tania-guillem/tania_audio.ogg",
@@ -1349,7 +1334,6 @@
       ],
       "duracaoMinutos": 30,
       "professorId": "tania-guillem",
-      "precoCentavos": 10200,
       "ativo": true,
       "ordem": 60,
       "audioEpecificoUrl": "assets/audio/turmas/ingles/tania-guillem/tania_audio.ogg",
@@ -1372,7 +1356,6 @@
       ],
       "duracaoMinutos": 30,
       "professorId": "mariana-lacerda",
-      "precoCentavos": 10200,
       "ativo": true,
       "ordem": 70,
       "audioEpecificoUrl": "assets/audio/turmas/ingles/mariana-lacerda/ING_08_SEG_A_QUI_MAR.ogg",
@@ -1395,7 +1378,6 @@
       ],
       "duracaoMinutos": 30,
       "professorId": "karine-guillem",
-      "precoCentavos": 10200,
       "ativo": true,
       "ordem": 80,
       "audioEpecificoUrl": "assets/audio/turmas/ingles/karine-guillem/ka_audio.ogg",
@@ -1418,7 +1400,6 @@
       ],
       "duracaoMinutos": 30,
       "professorId": "karine-guillem",
-      "precoCentavos": 10200,
       "ativo": true,
       "ordem": 90,
       "audioEpecificoUrl": "assets/audio/turmas/ingles/karine-guillem/ka_audio.ogg",
@@ -1441,7 +1422,6 @@
       ],
       "duracaoMinutos": 30,
       "professorId": "karine-guillem",
-      "precoCentavos": 10200,
       "ativo": true,
       "ordem": 100,
       "audioEpecificoUrl": "assets/audio/turmas/ingles/karine-guillem/ka_audio.ogg",
@@ -1463,7 +1443,6 @@
       ],
       "duracaoMinutos": 30,
       "professorId": "mariana-lacerda",
-      "precoCentavos": 10200,
       "ativo": true,
       "ordem": 110,
       "audioEpecificoUrl": "assets/audio/turmas/ingles/mariana-lacerda/ING_07_30_SEG_A_QUI_MAR.ogg",
@@ -1482,7 +1461,6 @@
       ],
       "duracaoMinutos": 90,
       "professorId": "rogerio-muniz",
-      "precoCentavos": 5400,
       "ativo": true,
       "ordem": 120,
       "audioEpecificoUrl": "assets/audio/turmas/ingles/rogerio-muniz/rogerio_audio_ingles.ogg",
@@ -1501,7 +1479,6 @@
       ],
       "duracaoMinutos": 90,
       "professorId": "rogerio-muniz",
-      "precoCentavos": 5400,
       "ativo": true,
       "ordem": 130,
       "audioEpecificoUrl": "assets/audio/turmas/ingles/rogerio-muniz/rogerio_audio_ingles.ogg",
@@ -1520,7 +1497,6 @@
       ],
       "duracaoMinutos": 60,
       "professorId": "luisa-dresch",
-      "precoCentavos": 5400,
       "ativo": true,
       "ordem": 140,
       "audioEpecificoUrl": "assets/audio/turmas/ingles/luisa-dresch/ING_16_SEG_LUI/ING_16_SEG_LUI_AUDIO.ogg",
@@ -1539,7 +1515,6 @@
       ],
       "duracaoMinutos": 60,
       "professorId": "luisa-dresch",
-      "precoCentavos": 5400,
       "ativo": true,
       "ordem": 150,
       "audioEpecificoUrl": "assets/audio/turmas/ingles/luisa-dresch/ING_20_TER_LUI/ING_20_TER_LUI_AUDIO.ogg",
@@ -1560,7 +1535,6 @@
       ],
       "duracaoMinutos": 120,
       "professorId": "luciana-guimaraes",
-      "precoCentavos": 10200,
       "ativo": true,
       "ordem": 200,
       "materialId": "infantil",
@@ -1582,7 +1556,6 @@
       ],
       "duracaoMinutos": 120,
       "professorId": "luciana-guimaraes",
-      "precoCentavos": 10000,
       "ativo": true,
       "ordem": 210,
       "materialId": "material-teens",
@@ -1603,7 +1576,6 @@
       ],
       "duracaoMinutos": 120,
       "professorId": "luciana-guimaraes",
-      "precoCentavos": 10000,
       "ativo": true,
       "ordem": 220,
       "materialId": "material-teens",
@@ -1624,7 +1596,6 @@
       ],
       "duracaoMinutos": 60,
       "professorId": "fulvia-cortez",
-      "precoCentavos": 5400,
       "ativo": true,
       "ordem": 230,
       "audioEpecificoUrl": "assets/audio/turmas/espanhol/fulvia-cortez/audio_espanhol_fulvia.ogg",
@@ -1645,7 +1616,6 @@
       ],
       "duracaoMinutos": 60,
       "professorId": "fulvia-cortez",
-      "precoCentavos": 5400,
       "ativo": true,
       "ordem": 240,
       "audioEpecificoUrl": "assets/audio/turmas/espanhol/fulvia-cortez/audio_espanhol_fulvia.ogg",
@@ -1666,7 +1636,6 @@
       ],
       "duracaoMinutos": 60,
       "professorId": "fulvia-cortez",
-      "precoCentavos": 5400,
       "ativo": true,
       "ordem": 250,
       "audioEpecificoUrl": "assets/audio/turmas/espanhol/fulvia-cortez/audio_espanhol_fulvia.ogg",
@@ -1687,7 +1656,6 @@
       ],
       "duracaoMinutos": 60,
       "professorId": "carolina-doege",
-      "precoCentavos": 5400,
       "ativo": true,
       "ordem": 260,
       "audioEpecificoUrl": "assets/audio/turmas/aprendendo-palavra/carolina-doege/aprend_palavra_audio_caro.ogg",
@@ -1708,7 +1676,6 @@
       ],
       "duracaoMinutos": 60,
       "professorId": "carolina-doege",
-      "precoCentavos": 5400,
       "ativo": true,
       "ordem": 270,
       "audioEpecificoUrl": "assets/audio/turmas/aprendendo-palavra/carolina-doege/aprend_palavra_audio_caro.ogg",
@@ -1729,7 +1696,6 @@
       ],
       "duracaoMinutos": 60,
       "professorId": "danni-dallagnol",
-      "precoCentavos": 5400,
       "ativo": true,
       "ordem": 280,
       "audioEpecificoUrl": "assets/audio/turmas/musica/danni-dallagnol/musica_audio_danni.mp4",
@@ -1750,7 +1716,6 @@
       ],
       "duracaoMinutos": 60,
       "professorId": "danni-dallagnol",
-      "precoCentavos": 5400,
       "ativo": true,
       "ordem": 290,
       "audioEpecificoUrl": "assets/audio/turmas/musica/danni-dallagnol/musica_audio_danni.mp4",
@@ -1771,7 +1736,6 @@
       ],
       "duracaoMinutos": 60,
       "professorId": "danni-dallagnol",
-      "precoCentavos": 5400,
       "ativo": true,
       "ordem": 300,
       "audioEpecificoUrl": "assets/audio/turmas/musica/danni-dallagnol/musica_audio_danni.mp4",
@@ -1792,7 +1756,6 @@
       ],
       "duracaoMinutos": 60,
       "professorId": "danni-dallagnol",
-      "precoCentavos": 5400,
       "ativo": true,
       "ordem": 310,
       "audioEpecificoUrl": "assets/audio/turmas/musica/danni-dallagnol/musica_audio_danni.mp4",
@@ -1813,7 +1776,6 @@
       ],
       "duracaoMinutos": 60,
       "professorId": "margaret-muniz",
-      "precoCentavos": 5400,
       "ativo": true,
       "ordem": 320,
       "audioEpecificoUrl": "assets/audio/turmas/hebraico/margaret-muniz/hebraico_audio.ogg",
@@ -1834,7 +1796,6 @@
       ],
       "duracaoMinutos": 60,
       "professorId": "margaret-muniz",
-      "precoCentavos": 5400,
       "ativo": true,
       "ordem": 330,
       "audioEpecificoUrl": "assets/audio/turmas/hebraico/margaret-muniz/hebraico_audio.ogg",
@@ -1855,7 +1816,6 @@
       ],
       "duracaoMinutos": 60,
       "professorId": "margaret-muniz",
-      "precoCentavos": 5400,
       "ativo": true,
       "ordem": 340,
       "audioEpecificoUrl": "assets/audio/turmas/hebraico/margaret-muniz/hebraico_audio.ogg",
@@ -1874,7 +1834,6 @@
       ],
       "duracaoMinutos": 60,
       "professorId": "margaret-muniz",
-      "precoCentavos": 5400,
       "ativo": true,
       "ordem": 350,
       "audioEpecificoUrl": "assets/audio/turmas/hebraico/margaret-muniz/hebraico_audio.ogg",
@@ -1895,7 +1854,6 @@
       ],
       "duracaoMinutos": 60,
       "professorId": "margaret-muniz",
-      "precoCentavos": 5400,
       "ativo": true,
       "ordem": 360,
       "audioEpecificoUrl": "assets/audio/turmas/hebraico/margaret-muniz/hebraico_audio.ogg"
@@ -1915,7 +1873,6 @@
       ],
       "duracaoMinutos": 60,
       "professorId": "margaret-muniz",
-      "precoCentavos": 5400,
       "ativo": true,
       "ordem": 370,
       "audioEpecificoUrl": "assets/audio/turmas/hebraico/margaret-muniz/hebraico_audio.ogg"
@@ -1933,7 +1890,6 @@
       ],
       "duracaoMinutos": 60,
       "professorId": "filipe-carota",
-      "precoCentavos": 5400,
       "ativo": true,
       "ordem": 380,
       "audioEpecificoUrl": "assets/audio/turmas/tutoria/filipe-carota/tutoria_audio_filipe.ogg"
@@ -1951,7 +1907,6 @@
       ],
       "duracaoMinutos": 60,
       "professorId": "filipe-carota",
-      "precoCentavos": 5400,
       "ativo": true,
       "ordem": 390,
       "audioEpecificoUrl": "assets/audio/turmas/tutoria/filipe-carota/tutoria_audio_filipe.ogg"
@@ -1969,7 +1924,6 @@
       ],
       "duracaoMinutos": 60,
       "professorId": "filipe-carota",
-      "precoCentavos": 5400,
       "ativo": true,
       "ordem": 400,
       "audioEpecificoUrl": "assets/audio/turmas/tutoria/filipe-carota/tutoria_audio_filipe.ogg"
@@ -1990,7 +1944,6 @@
       ],
       "duracaoMinutos": 120,
       "professorId": "luisa-dresch",
-      "precoCentavos": 20400,
       "ativo": true,
       "ordem": 410
     },
@@ -2010,7 +1963,6 @@
       ],
       "duracaoMinutos": 120,
       "professorId": "luisa-dresch",
-      "precoCentavos": 20400,
       "ativo": true,
       "ordem": 420
     },
@@ -2030,10 +1982,12 @@
       ],
       "duracaoMinutos": 120,
       "professorId": "luzimara-monte-alto",
-      "precoCentavos": 20400,
       "ativo": true,
       "ordem": 430,
-      "materialUrl": "https://www.canva.com/design/DAGmIx3CclY/yB0jqZdogY0ltN6B5nk-ow/view#10"
+      "materialUrl": "https://www.canva.com/design/DAGmIx3CclY/yB0jqZdogY0ltN6B5nk-ow/view#10",
+      "audioEpecificoUrl": "assets/audio/Professora_Luzimara_Monte_Alto.ogg",
+      "audioExtraUrl": "assets/audio/turmas/portugues/PORTUGUES_5_ANO.ogg",
+      "audioExtraTitulo": "Áudio produzido por IA narrando a trilha curricular de português para a turma do 5 ano"
     },
     {
       "id": "POR_8_30_TER_QUI_XXX",
@@ -2051,7 +2005,6 @@
       ],
       "duracaoMinutos": 120,
       "professorId": "a-definir",
-      "precoCentavos": 20400,
       "ativo": true,
       "ordem": 440
     },
@@ -2071,7 +2024,6 @@
       ],
       "duracaoMinutos": 120,
       "professorId": "a-definir",
-      "precoCentavos": 20400,
       "ativo": true,
       "ordem": 450
     },
@@ -2091,7 +2043,6 @@
       ],
       "duracaoMinutos": 120,
       "professorId": "luisa-dresch",
-      "precoCentavos": 20400,
       "ativo": true,
       "ordem": 460
     },
@@ -2111,7 +2062,6 @@
       ],
       "duracaoMinutos": 120,
       "professorId": "luisa-dresch",
-      "precoCentavos": 20400,
       "ativo": true,
       "ordem": 470
     },
@@ -2131,10 +2081,11 @@
       ],
       "duracaoMinutos": 120,
       "professorId": "filipe-carota",
-      "precoCentavos": 20400,
       "ativo": true,
       "ordem": 480,
-      "audioEpecificoUrl": "assets/audio/turmas/matematica/filipe-carota/AUDIO_MAT_5_ANO_PROF_FILIPE_CAROTA.ogg"
+      "audioEpecificoUrl": "assets/audio/turmas/matematica/filipe-carota/AUDIO_MAT_5_ANO_PROF_FILIPE_CAROTA.ogg",
+      "audioExtraUrl": "assets/audio/turmas/matematica/MATEMATICA_5_ANO.ogg",
+      "audioExtraTitulo": "Áudio produzido por IA narrando a trilha curricular de matemática para a turma do 5 ano"
     },
     {
       "id": "MAT_8_30_SEG_QUA_XXX",
@@ -2152,7 +2103,6 @@
       ],
       "duracaoMinutos": 120,
       "professorId": "a-definir",
-      "precoCentavos": 20400,
       "ativo": true,
       "ordem": 490
     },
@@ -2172,7 +2122,6 @@
       ],
       "duracaoMinutos": 120,
       "professorId": "a-definir",
-      "precoCentavos": 20400,
       "ativo": true,
       "ordem": 500
     },
@@ -2191,10 +2140,11 @@
       ],
       "duracaoMinutos": 60,
       "professorId": "ticiano-castoldi",
-      "precoCentavos": 10200,
       "ativo": true,
       "ordem": 510,
-      "audioEpecificoUrl": "assets/audio/turmas/ciencias/ticiano-castoldi/cie_audio_ticiano.mp3"
+      "audioEpecificoUrl": "assets/audio/turmas/ciencias/ticiano-castoldi/cie_audio_ticiano.mp3",
+      "audioExtraUrl": "assets/audio/turmas/ciencias/CIENCIAS_E_FE_5_ANO.ogg",
+      "audioExtraTitulo": "Áudio produzido por IA narrando a trilha curricular de ciências para a turma do 5 ano"
     },
     {
       "id": "CIE_13_30_QUA_TIC",
@@ -2211,7 +2161,6 @@
       ],
       "duracaoMinutos": 60,
       "professorId": "ticiano-castoldi",
-      "precoCentavos": 10200,
       "ativo": true,
       "ordem": 520,
       "audioEpecificoUrl": "assets/audio/turmas/ciencias/ticiano-castoldi/cie_audio_ticiano.mp3"
@@ -2231,7 +2180,6 @@
       ],
       "duracaoMinutos": 60,
       "professorId": "edilaine-santichi",
-      "precoCentavos": 10200,
       "ativo": true,
       "ordem": 530,
       "audioEpecificoUrl": "assets/audio/Professora_Edilaine_Santichi.ogg"
@@ -2251,10 +2199,11 @@
       ],
       "duracaoMinutos": 60,
       "professorId": "ticiano-castoldi",
-      "precoCentavos": 10200,
       "ativo": true,
       "ordem": 540,
-      "audioEpecificoUrl": "assets/audio/turmas/geografia/ticiano-castoldi/geo_audio_ticiano.mp3"
+      "audioEpecificoUrl": "assets/audio/turmas/geografia/ticiano-castoldi/geo_audio_ticiano.mp3",
+      "audioExtraUrl": "assets/audio/turmas/geografia/GEOGRAFIA_5_ANO.ogg",
+      "audioExtraTitulo": "Áudio produzido por IA narrando a trilha curricular de geografia para a turma do 5 ano"
     },
     {
       "id": "GEO_13_30_TER_TIC",
@@ -2271,7 +2220,6 @@
       ],
       "duracaoMinutos": 60,
       "professorId": "ticiano-castoldi",
-      "precoCentavos": 10200,
       "ativo": true,
       "ordem": 550,
       "audioEpecificoUrl": "assets/audio/turmas/geografia/ticiano-castoldi/geo_audio_ticiano.mp3"
@@ -2291,7 +2239,6 @@
       ],
       "duracaoMinutos": 60,
       "professorId": "filipe-carota",
-      "precoCentavos": 10200,
       "ativo": true,
       "ordem": 560,
       "audioEpecificoUrl": "assets/audio/turmas/geografia/filipe-carota/AUDIO_GEO_9_ANO_PROF_FILIPE_CAROTA.ogg"
@@ -2311,10 +2258,11 @@
       ],
       "duracaoMinutos": 60,
       "professorId": "ticiano-castoldi",
-      "precoCentavos": 10200,
       "ativo": true,
       "ordem": 570,
-      "audioEpecificoUrl": "assets/audio/turmas/historia/ticiano-castoldi/his_audio_ticiano.mp3"
+      "audioEpecificoUrl": "assets/audio/turmas/historia/ticiano-castoldi/his_audio_ticiano.mp3",
+      "audioExtraUrl": "assets/audio/turmas/historia/HISTORIA_5_ANO.ogg",
+      "audioExtraTitulo": "Áudio produzido por IA narrando a trilha curricular de história para a turma do 5 ano"
     },
     {
       "id": "HIS_13_30_SEG_TIC",
@@ -2331,7 +2279,6 @@
       ],
       "duracaoMinutos": 60,
       "professorId": "ticiano-castoldi",
-      "precoCentavos": 10200,
       "ativo": true,
       "ordem": 580,
       "audioEpecificoUrl": "assets/audio/turmas/historia/ticiano-castoldi/his_audio_ticiano.mp3"
@@ -2351,7 +2298,6 @@
       ],
       "duracaoMinutos": 60,
       "professorId": "filipe-carota",
-      "precoCentavos": 10200,
       "ativo": true,
       "ordem": 590,
       "audioEpecificoUrl": "assets/audio/turmas/historia/filipe-carota/AUDIO_HIS_9_ANO_PROF_FILIPE_CAROTA.ogg"
@@ -2369,7 +2315,6 @@
       "dias": [],
       "duracaoMinutos": 60,
       "professorId": "a-definir",
-      "precoCentavos": 5400,
       "ativo": true
     },
     {
@@ -2385,7 +2330,6 @@
       "dias": [],
       "duracaoMinutos": 60,
       "professorId": "a-definir",
-      "precoCentavos": 5400,
       "ativo": true
     },
     {
@@ -2401,7 +2345,6 @@
       "dias": [],
       "duracaoMinutos": 60,
       "professorId": "a-definir",
-      "precoCentavos": 5400,
       "ativo": true
     },
     {
@@ -2417,7 +2360,6 @@
       "dias": [],
       "duracaoMinutos": 60,
       "professorId": "a-definir",
-      "precoCentavos": 5400,
       "ativo": true
     },
     {
@@ -2433,7 +2375,6 @@
       "dias": [],
       "duracaoMinutos": 60,
       "professorId": "a-definir",
-      "precoCentavos": 5400,
       "ativo": true
     },
     {
@@ -2449,7 +2390,6 @@
       "dias": [],
       "duracaoMinutos": 60,
       "professorId": "a-definir",
-      "precoCentavos": 5400,
       "ativo": true
     },
     {
@@ -2465,7 +2405,6 @@
       "dias": [],
       "duracaoMinutos": 60,
       "professorId": "a-definir",
-      "precoCentavos": 5400,
       "ativo": true
     },
     {
@@ -2481,7 +2420,6 @@
       "dias": [],
       "duracaoMinutos": 60,
       "professorId": "a-definir",
-      "precoCentavos": 5400,
       "ativo": true
     },
     {
@@ -2497,7 +2435,6 @@
       "dias": [],
       "duracaoMinutos": 60,
       "professorId": "a-definir",
-      "precoCentavos": 5400,
       "ativo": true
     },
     {
@@ -2513,7 +2450,6 @@
       "dias": [],
       "duracaoMinutos": 60,
       "professorId": "a-definir",
-      "precoCentavos": 5400,
       "ativo": true
     },
     {
@@ -2529,7 +2465,6 @@
       "dias": [],
       "duracaoMinutos": 60,
       "professorId": "a-definir",
-      "precoCentavos": 5400,
       "ativo": true
     },
     {
@@ -2545,7 +2480,6 @@
       "dias": [],
       "duracaoMinutos": 60,
       "professorId": "a-definir",
-      "precoCentavos": 5400,
       "ativo": true
     },
     {
@@ -2561,7 +2495,6 @@
       "dias": [],
       "duracaoMinutos": 60,
       "professorId": "a-definir",
-      "precoCentavos": 5400,
       "ativo": true
     },
     {
@@ -2577,7 +2510,6 @@
       "dias": [],
       "duracaoMinutos": 60,
       "professorId": "a-definir",
-      "precoCentavos": 5400,
       "ativo": true
     },
     {
@@ -2593,7 +2525,6 @@
       "dias": [],
       "duracaoMinutos": 60,
       "professorId": "a-definir",
-      "precoCentavos": 5400,
       "ativo": true
     },
     {
@@ -2609,7 +2540,6 @@
       "dias": [],
       "duracaoMinutos": 60,
       "professorId": "a-definir",
-      "precoCentavos": 5400,
       "ativo": true
     },
     {
@@ -2625,7 +2555,6 @@
       "dias": [],
       "duracaoMinutos": 60,
       "professorId": "a-definir",
-      "precoCentavos": 5400,
       "ativo": true
     },
     {
@@ -2641,7 +2570,6 @@
       "dias": [],
       "duracaoMinutos": 60,
       "professorId": "a-definir",
-      "precoCentavos": 5400,
       "ativo": true
     },
     {
@@ -2657,7 +2585,6 @@
       "dias": [],
       "duracaoMinutos": 60,
       "professorId": "a-definir",
-      "precoCentavos": 5400,
       "ativo": true
     },
     {
@@ -2673,7 +2600,6 @@
       "dias": [],
       "duracaoMinutos": 60,
       "professorId": "a-definir",
-      "precoCentavos": 5400,
       "ativo": true
     },
     {
@@ -2689,7 +2615,6 @@
       "dias": [],
       "duracaoMinutos": 60,
       "professorId": "a-definir",
-      "precoCentavos": 5400,
       "ativo": true
     },
     {
@@ -2705,7 +2630,6 @@
       "dias": [],
       "duracaoMinutos": 60,
       "professorId": "a-definir",
-      "precoCentavos": 5400,
       "ativo": true
     },
     {
@@ -2721,7 +2645,6 @@
       "dias": [],
       "duracaoMinutos": 60,
       "professorId": "a-definir",
-      "precoCentavos": 5400,
       "ativo": true
     },
     {
@@ -2737,7 +2660,6 @@
       "dias": [],
       "duracaoMinutos": 60,
       "professorId": "a-definir",
-      "precoCentavos": 5400,
       "ativo": true
     }
   ],
@@ -2777,7 +2699,6 @@
       "nome": "Ensino Infantil",
       "idadeMin": 1,
       "idadeMax": 5,
-      "precoCentavos": 54890,
       "maxParcelas": 12,
       "frete": true,
       "links": {
@@ -2791,7 +2712,6 @@
         2023,
         2024
       ],
-      "precoCentavos": 25000,
       "maxParcelas": 1,
       "frete": true
     }
@@ -2799,7 +2719,6 @@
   "programas": {
     "tutoria": {
       "responsavelId": "filipe-carota",
-      "precoCentavos": 5000,
       "ano": 2026,
       "dias": [
         3
@@ -2811,9 +2730,148 @@
     "cursoPais": {
       "nome": "Renovando a Mente do Educador",
       "plataforma": "AECEP",
-      "precoCentavos": 30000,
       "maxParcelas": 12,
       "obrigatorio": true
+    }
+  },
+  "planoValores": {
+    "titulo": "Conheça o Plano de Valores",
+    "subtitulo": "Confira abaixo a relação de matérias, carga horária, valores e promoções:",
+    "itens": [
+      {
+        "materia": "Português",
+        "carga": "16h aula + 4h",
+        "comAlianca": "R$ 203,00",
+        "semAlianca": "R$ 225,00"
+      },
+      {
+        "materia": "Matemática",
+        "carga": "16h aula + 4h",
+        "comAlianca": "R$ 203,00",
+        "semAlianca": "R$ 225,00"
+      },
+      {
+        "materia": "Ciências",
+        "carga": "8h aula + 2h",
+        "comAlianca": "R$ 102,00",
+        "semAlianca": "R$ 114,00"
+      },
+      {
+        "materia": "Geografia",
+        "carga": "8h aula + 2h",
+        "comAlianca": "R$ 102,00",
+        "semAlianca": "R$ 114,00"
+      },
+      {
+        "materia": "História",
+        "carga": "8h aula + 2h",
+        "comAlianca": "R$ 102,00",
+        "semAlianca": "R$ 114,00"
+      },
+      {
+        "materia": "Química e Física",
+        "carga": "8h aula + 2h",
+        "comAlianca": "R$ 102,00",
+        "semAlianca": "R$ 114,00"
+      },
+      {
+        "materia": "Aprendendo a Palavra",
+        "carga": "4h aula + 1,3h",
+        "comAlianca": "R$ 53,00",
+        "semAlianca": "R$ 59,00"
+      },
+      {
+        "materia": "Inglês 4 dias",
+        "carga": "8h aula + 2h",
+        "comAlianca": "R$ 102,00",
+        "semAlianca": "R$ 114,00"
+      },
+      {
+        "materia": "Inglês 1 dia",
+        "carga": "4h aula + 1,3h",
+        "comAlianca": "R$ 53,00",
+        "semAlianca": "R$ 59,00"
+      },
+      {
+        "materia": "Hebraico",
+        "carga": "4h aula + 1,3h",
+        "comAlianca": "R$ 53,00",
+        "semAlianca": "R$ 59,00"
+      },
+      {
+        "materia": "Espanhol",
+        "carga": "4h aula + 1,3h",
+        "comAlianca": "R$ 53,00",
+        "semAlianca": "R$ 59,00"
+      },
+      {
+        "materia": "Astronomia e fé",
+        "carga": "4h aula + 1,3h",
+        "comAlianca": "R$ 53,00",
+        "semAlianca": "R$ 59,00"
+      },
+      {
+        "materia": "Latim",
+        "carga": "4h aula + 1,3h",
+        "comAlianca": "R$ 53,00",
+        "semAlianca": "R$ 59,00"
+      },
+      {
+        "materia": "Robótica",
+        "carga": "4h aula + 1,3h",
+        "comAlianca": "R$ 53,00",
+        "semAlianca": "R$ 59,00"
+      },
+      {
+        "materia": "Música",
+        "carga": "4h aula + 1,3h",
+        "comAlianca": "R$ 53,00",
+        "semAlianca": "R$ 59,00"
+      },
+      {
+        "materia": "Xadrez",
+        "carga": "4h aula + 1,3h",
+        "comAlianca": "R$ 53,00",
+        "semAlianca": "R$ 59,00"
+      },
+      {
+        "materia": "Artes",
+        "carga": "4h aula + 1,3h",
+        "comAlianca": "R$ 53,00",
+        "semAlianca": "R$ 59,00"
+      },
+      {
+        "materia": "Leitura",
+        "carga": "4h aula + 1,3h",
+        "comAlianca": "R$ 53,00",
+        "semAlianca": "R$ 59,00"
+      },
+      {
+        "materia": "The maker",
+        "carga": "4h aula + 1,3h",
+        "comAlianca": "R$ 53,00",
+        "semAlianca": "R$ 59,00"
+      },
+      {
+        "materia": "Clube de Eva",
+        "carga": "4h aula + 1,3h",
+        "comAlianca": "R$ 0,00",
+        "semAlianca": "R$ 0,00"
+      },
+      {
+        "materia": "Clube de Adão",
+        "carga": "4h aula + 1,3h",
+        "comAlianca": "R$ 0,00",
+        "semAlianca": "R$ 0,00"
+      }
+    ],
+    "promocao": {
+      "titulo": "PROMOÇÃO COM ALIANÇA",
+      "texto": "Esperamos que as famílias entendam que cada família é um corpo e desempenha a sua função no nosso projeto, espalhar a semente e ajudar a outra família a nos conhecer é uma demanda de cada um de vocês. A recompensa é a promoção especificada no Valor mensal com aliança. Esta promoção visa obter desconto especial para as famílias que:",
+      "regras": [
+        "Trouxerem mais 2 famílias para se aliarem ao nosso projeto, apoiando estas famílias e efetuando suas matrículas.",
+        "Aliarem-se por 1 ano com o mestre da matéria escolhida, assim garantindo uma segurança para ambas as partes em contrato."
+      ]
     }
   }
 }
