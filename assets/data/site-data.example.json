@@ -2317,6 +2317,25 @@
       "ordem": 610,
       "audioEpecificoUrl": "assets/audio/turmas/astronomia-e-fe/ticiano_castoldi/aef_audio_ticiano.ogg"
     },
+	{
+      "id": "AEF_17_00_QUA_TIC",
+      "ofertaId": "astronomia-e-fe",
+      "publico": {
+        "nivel": "7º ano",
+        "idadeMin": 11,
+        "idadeMax": 13,
+        "rotulo": "Crianças de 11 a 13 anos – 7º ano"
+      },
+      "horaInicio": "16:00",
+      "dias": [
+        3
+      ],
+      "duracaoMinutos": 60,
+      "professorId": "ticiano-castoldi",
+      "ativo": true,
+      "ordem": 620,
+      "audioEpecificoUrl": "assets/audio/turmas/astronomia-e-fe/ticiano_castoldi/aef_audio_ticiano.ogg"
+    },
     {
       "id": "HIS_13_30_QUI_FIL",
       "ofertaId": "historia",
