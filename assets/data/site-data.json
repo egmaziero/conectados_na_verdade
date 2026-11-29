@@ -2316,7 +2316,7 @@
         "nivel": "3º e 5ºano",
         "idadeMin": 7,
         "idadeMax": 11,
-        "rotulo": "Crianças de 11 a 13 anos – 7º ano"
+        "rotulo": "Crianças de 7 a 11 anos – 3º e 5º ano"
       },
       "horaInicio": "16:00",
       "dias": [
@@ -2337,7 +2337,7 @@
         "idadeMax": 13,
         "rotulo": "Crianças de 11 a 13 anos – 7º ano"
       },
-      "horaInicio": "16:00",
+      "horaInicio": "17:00",
       "dias": [
         3
       ],
