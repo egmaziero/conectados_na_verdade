@@ -6,8 +6,11 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  const isMenuPage = /(?:^|\/)menu(?:\.html)?$/i.test(window.location.pathname);
-  if (isMenuPage) return;
+  const isMenuOrSplashPage =
+    document.body.hasAttribute("data-splash") ||
+    /^\/?$/i.test(window.location.pathname) ||
+    /(?:^|\/)(?:index|menu)(?:\.html)?$/i.test(window.location.pathname);
+  if (isMenuOrSplashPage) return;
 
   const isSubdir = window.location.pathname.includes("/depoimentos/") ||
                    window.location.pathname.includes("/turmas/") ||

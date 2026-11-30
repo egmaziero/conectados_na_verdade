@@ -702,7 +702,7 @@ textarea { min-height: 92px; resize: vertical; }
   position: absolute;
   top: 16px;
   left: 14px;
-  right: auto;
+  right: 14px;
   z-index: 10;
 }
 .teacher-bio {
