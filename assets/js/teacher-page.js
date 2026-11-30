@@ -124,6 +124,11 @@
     const raw =
       obj.apresentacaoEspecifica ??
       obj.apresentacaoEpecifica ??
+      obj.textoEspecifico ??
+      obj.textoEpecifico ??
+      obj.mensagemEspecifica ??
+      obj.mensagemEpecifica ??
+      obj.labelApresentacao ??
       obj.biografiaEspecifica ??
       obj.biografiaEpecifica ??
       obj.biografiaProfessor ??

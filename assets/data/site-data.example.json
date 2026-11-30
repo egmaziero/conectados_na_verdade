@@ -96,7 +96,31 @@
       "biografia": [
         "Arquiteta, pedagoga com especialização em língua inglesa, cursando especialização por princípios pela faculdade Dunamis, tem mais de 15 anos de experiência em aulas de inglês, esposa e mãe e acima de tudo é discípula de Jesus."
       ],
-      "ativo": true
+      "ativo": true,
+      "apresentacoesPorMateria": {
+        "ingles": {
+          "fotoUrl": "assets/img/luisa-dresch.png",
+          "biografia": [
+            "Arquiteta, pedagoga com especialização em língua inglesa, cursando especialização por princípios pela faculdade Dunamis, tem mais de 15 anos de experiência em aulas de inglês, esposa e mãe e acima de tudo é discípula de Jesus."
+          ],
+          "audio": {
+            "url": "assets/audio/turmas/ingles/luisa-dresch/ING_16_SEG_LUI/ING_16_SEG_LUI_AUDIO.ogg",
+            "descricao": "Conheça Teacher Luísa Dresch Prediguer em Inglês."
+          }
+        },
+        "portugues": {
+          "fotoUrl": "assets/img/luisa-dresch.png",
+          "biografia": [
+            "Arquiteta, pedagoga com especialização em língua inglesa, cursando especialização por princípios pela faculdade Dunamis, tem mais de 15 anos de experiência em aulas de inglês, esposa e mãe e acima de tudo é discípula de Jesus."
+          ]
+        },
+        "matematica": {
+          "fotoUrl": "assets/img/luisa-dresch.png",
+          "biografia": [
+            "Arquiteta, pedagoga com especialização em língua inglesa, cursando especialização por princípios pela faculdade Dunamis, tem mais de 15 anos de experiência em aulas de inglês, esposa e mãe e acima de tudo é discípula de Jesus."
+          ]
+        }
+      }
     },
     {
       "id": "filipe-carota",
@@ -111,7 +135,61 @@
         "Moro em Ribeirão Preto - SP, sou casado, papai de duas filhas.",
         "Pós Graduado em Educação Empreendedora e em Ensino Religioso. Bacharel e Licenciado em História, Geografia e Pedagogia. Experiência como Professor Universitário, Educação Básica e Produção de Materiais Didáticos. Coordenador Pedagógico da Alicerces do Ensino – Conectados na Verdade – membro da Gestão do Conhecimento da AECEP."
       ],
-      "ativo": true
+      "ativo": true,
+      "apresentacoesPorMateria": {
+        "tutoria": {
+          "fotoUrl": "assets/img/filipe-carota.png",
+          "biografia": [
+            "Cristão, vocacionado por Educação Cristã e História Providencial.",
+            "Moro em Ribeirão Preto - SP, sou casado, papai de duas filhas.",
+            "Pós Graduado em Educação Empreendedora e em Ensino Religioso. Bacharel e Licenciado em História, Geografia e Pedagogia. Experiência como Professor Universitário, Educação Básica e Produção de Materiais Didáticos. Coordenador Pedagógico da Alicerces do Ensino – Conectados na Verdade – membro da Gestão do Conhecimento da AECEP."
+          ],
+          "versiculo": "Salmos 127:3",
+          "audio": {
+            "url": "assets/audio/turmas/tutoria/filipe-carota/tutoria_audio_filipe.ogg",
+            "descricao": "Conheça Professor Filipe Carota em Tutoria."
+          }
+        },
+        "matematica": {
+          "fotoUrl": "assets/img/filipe-carota.png",
+          "biografia": [
+            "Cristão, vocacionado por Educação Cristã e História Providencial.",
+            "Moro em Ribeirão Preto - SP, sou casado, papai de duas filhas.",
+            "Pós Graduado em Educação Empreendedora e em Ensino Religioso. Bacharel e Licenciado em História, Geografia e Pedagogia. Experiência como Professor Universitário, Educação Básica e Produção de Materiais Didáticos. Coordenador Pedagógico da Alicerces do Ensino – Conectados na Verdade – membro da Gestão do Conhecimento da AECEP."
+          ],
+          "versiculo": "Salmos 127:3",
+          "audio": {
+            "url": "assets/audio/turmas/matematica/filipe-carota/AUDIO_MAT_5_ANO_PROF_FILIPE_CAROTA.ogg",
+            "descricao": "Conheça Professor Filipe Carota em Matemática."
+          }
+        },
+        "geografia": {
+          "fotoUrl": "assets/img/filipe-carota.png",
+          "biografia": [
+            "Cristão, vocacionado por Educação Cristã e História Providencial.",
+            "Moro em Ribeirão Preto - SP, sou casado, papai de duas filhas.",
+            "Pós Graduado em Educação Empreendedora e em Ensino Religioso. Bacharel e Licenciado em História, Geografia e Pedagogia. Experiência como Professor Universitário, Educação Básica e Produção de Materiais Didáticos. Coordenador Pedagógico da Alicerces do Ensino – Conectados na Verdade – membro da Gestão do Conhecimento da AECEP."
+          ],
+          "versiculo": "Salmos 127:3",
+          "audio": {
+            "url": "assets/audio/turmas/geografia/filipe-carota/AUDIO_GEO_9_ANO_PROF_FILIPE_CAROTA.ogg",
+            "descricao": "Conheça Professor Filipe Carota em Geografia."
+          }
+        },
+        "historia": {
+          "fotoUrl": "assets/img/filipe-carota.png",
+          "biografia": [
+            "Cristão, vocacionado por Educação Cristã e História Providencial.",
+            "Moro em Ribeirão Preto - SP, sou casado, papai de duas filhas.",
+            "Pós Graduado em Educação Empreendedora e em Ensino Religioso. Bacharel e Licenciado em História, Geografia e Pedagogia. Experiência como Professor Universitário, Educação Básica e Produção de Materiais Didáticos. Coordenador Pedagógico da Alicerces do Ensino – Conectados na Verdade – membro da Gestão do Conhecimento da AECEP."
+          ],
+          "versiculo": "Salmos 127:3",
+          "audio": {
+            "url": "assets/audio/turmas/historia/filipe-carota/AUDIO_HIS_9_ANO_PROF_FILIPE_CAROTA.ogg",
+            "descricao": "Conheça Professor Filipe Carota em História."
+          }
+        }
+      }
     },
     {
       "id": "ticiano-castoldi",
@@ -131,6 +209,51 @@
           "audio": {
             "url": "assets/audio/turmas/astronomia-e-fe/ticiano_castoldi/aef_audio_ticiano.ogg",
             "descricao": "Conheça o Professor Ticiano em sua própria voz."
+          },
+          "biografia": [
+            "Pecador redimido pela Graça, chamado para servir. Moro em Encantado, no Rio Grande do Sul, e sou casado com Laura Castoldi e leciono ao Projeto há 3 anos.",
+            "Sou cristão e busco ensinar considerando a centralidade de Cristo e os valores bíblicos. Sou professor, palestrante e ministro cursos livres nas áreas de ciência e fé, história e teologia.",
+            "Tenho formação em teologia (Seminário Teológico de Gamado), graduação em história (UNIVATES) e pós-graduação em geografia (Centro Universitário Barão de Mauá)."
+          ],
+          "versiculo": "Porque dele, por meio dele e para ele são todas as coisas. A Ele, pois, a glória eternamente. Amém. Romanos 11:36"
+        },
+        "ciencias": {
+          "fotoUrl": "assets/img/ticiano-castoldi.png",
+          "biografia": [
+            "Pecador redimido pela Graça, chamado para servir. Moro em Encantado, no Rio Grande do Sul, e sou casado com Laura Castoldi e leciono ao Projeto há 3 anos.",
+            "Sou cristão e busco ensinar considerando a centralidade de Cristo e os valores bíblicos. Sou professor, palestrante e ministro cursos livres nas áreas de ciência e fé, história e teologia.",
+            "Tenho formação em teologia (Seminário Teológico de Gamado), graduação em história (UNIVATES) e pós-graduação em geografia (Centro Universitário Barão de Mauá)."
+          ],
+          "versiculo": "Porque dele, por meio dele e para ele são todas as coisas. A Ele, pois, a glória eternamente. Amém. Romanos 11:36",
+          "audio": {
+            "url": "assets/audio/turmas/ciencias/ticiano-castoldi/cie_audio_ticiano.mp3",
+            "descricao": "Conheça Professor Ticiano Castoldi em Ciências."
+          }
+        },
+        "geografia": {
+          "fotoUrl": "assets/img/ticiano-castoldi.png",
+          "biografia": [
+            "Pecador redimido pela Graça, chamado para servir. Moro em Encantado, no Rio Grande do Sul, e sou casado com Laura Castoldi e leciono ao Projeto há 3 anos.",
+            "Sou cristão e busco ensinar considerando a centralidade de Cristo e os valores bíblicos. Sou professor, palestrante e ministro cursos livres nas áreas de ciência e fé, história e teologia.",
+            "Tenho formação em teologia (Seminário Teológico de Gamado), graduação em história (UNIVATES) e pós-graduação em geografia (Centro Universitário Barão de Mauá)."
+          ],
+          "versiculo": "Porque dele, por meio dele e para ele são todas as coisas. A Ele, pois, a glória eternamente. Amém. Romanos 11:36",
+          "audio": {
+            "url": "assets/audio/turmas/geografia/ticiano-castoldi/geo_audio_ticiano.mp3",
+            "descricao": "Conheça Professor Ticiano Castoldi em Geografia."
+          }
+        },
+        "historia": {
+          "fotoUrl": "assets/img/ticiano-castoldi.png",
+          "biografia": [
+            "Pecador redimido pela Graça, chamado para servir. Moro em Encantado, no Rio Grande do Sul, e sou casado com Laura Castoldi e leciono ao Projeto há 3 anos.",
+            "Sou cristão e busco ensinar considerando a centralidade de Cristo e os valores bíblicos. Sou professor, palestrante e ministro cursos livres nas áreas de ciência e fé, história e teologia.",
+            "Tenho formação em teologia (Seminário Teológico de Gamado), graduação em história (UNIVATES) e pós-graduação em geografia (Centro Universitário Barão de Mauá)."
+          ],
+          "versiculo": "Porque dele, por meio dele e para ele são todas as coisas. A Ele, pois, a glória eternamente. Amém. Romanos 11:36",
+          "audio": {
+            "url": "assets/audio/turmas/historia/ticiano-castoldi/his_audio_ticiano.mp3",
+            "descricao": "Conheça Professor Ticiano Castoldi em História."
           }
         }
       },
@@ -1110,7 +1233,7 @@
       "rota": "turmas/turmas-aprendendo-palavra.html",
       "ativo": true
     },
-	{
+    {
       "id": "astronomia-e-fe",
       "nome": "Astronomia e Fé",
       "materiaId": "astronomia-e-fe",
@@ -1251,7 +1374,14 @@
       "ativo": true,
       "ordem": 10,
       "audioEpecificoUrl": "assets/audio/turmas/ingles/mariana-lacerda/ING_11_SEG_A_QUI_MAR.ogg",
-      "materialId": "infantil"
+      "materialId": "infantil",
+      "fotoEspecificaUrl": "assets/img/mariana-lacerda.png",
+      "apresentacaoEspecifica": [
+        "Sou casada há 2 anos com o Davi e mãe da Ana Cecília, de 9 meses.",
+        "Moro em Porto Alegre, RS, e congrego na igreja Brasa Zona Norte, onde sirvo nos ministérios de crianças e adolescentes.",
+        "Sou filha de Deus, cristã desde berço. Sou missionária em tempo integral há 6 anos e foi no campo missionário que descobri o chamado para ensinar.",
+        "Atuo há 6 anos como professora de português e inglês, mas também tenho experiência com turmas de educação infantil e ensino fundamental."
+      ]
     },
     {
       "id": "ING_16_SEG_A_QUI_KAR",
@@ -1273,7 +1403,14 @@
       "ativo": true,
       "ordem": 20,
       "audioEpecificoUrl": "assets/audio/turmas/ingles/karine-guillem/ka_audio.ogg",
-      "materialId": "infantil"
+      "materialId": "infantil",
+      "fotoEspecificaUrl": "assets/img/karine-guillem.png",
+      "apresentacaoEspecifica": [
+        "Me chamo Karine, tenho 21 anos, sou filha da Tânia e do Ronei e irmã do Lehel.",
+        "Moro em Porto Alegre, RS, e congrego na igreja Brasa Zona Norte, onde sirvo no ministério infantil e de comunicação.",
+        "Sou cristã desde que nasci, alfabetizada em inglês e graduanda em biomedicina. Tive a oportunidade de vivenciar a primeira infância na Inglaterra, aprendendo o inglês como primeira língua.",
+        "Amo ensinar e estou animada para contribuir com o aprendizado da língua inglesa."
+      ]
     },
     {
       "id": "ING_10_30_SEG_A_QUI_MAR",
@@ -1295,7 +1432,14 @@
       "ativo": true,
       "ordem": 30,
       "audioEpecificoUrl": "assets/audio/turmas/ingles/mariana-lacerda/ING_10_30_SEG_A_QUI_MAR.ogg",
-      "materialId": "infantil"
+      "materialId": "infantil",
+      "fotoEspecificaUrl": "assets/img/mariana-lacerda.png",
+      "apresentacaoEspecifica": [
+        "Sou casada há 2 anos com o Davi e mãe da Ana Cecília, de 9 meses.",
+        "Moro em Porto Alegre, RS, e congrego na igreja Brasa Zona Norte, onde sirvo nos ministérios de crianças e adolescentes.",
+        "Sou filha de Deus, cristã desde berço. Sou missionária em tempo integral há 6 anos e foi no campo missionário que descobri o chamado para ensinar.",
+        "Atuo há 6 anos como professora de português e inglês, mas também tenho experiência com turmas de educação infantil e ensino fundamental."
+      ]
     },
     {
       "id": "ING_13_30_SEG_A_QUI_TAN",
@@ -1317,7 +1461,16 @@
       "ativo": true,
       "ordem": 40,
       "audioEpecificoUrl": "assets/audio/turmas/ingles/tania-guillem/tania_audio.ogg",
-      "materialId": "infantil"
+      "materialId": "infantil",
+      "fotoEspecificaUrl": "assets/img/tania-guillem.png",
+      "apresentacaoEspecifica": [
+        "Sou formada em Letras – Português/ Inglês e suas respectivas Literaturas.",
+        "Pós graduada em Gestão Escolar e em Orientação. Leciono Inglês há 20 anos. ",
+        "Deus me deu a oportunidade de morar por 2 anos e 4 meses na Inglaterra. ",
+        "Neste período estudei na escola Open Heart fazendo um curso de extensão e servi na igreja Hub Church atuando como líder do ministério Infantil.",
+        "Por este tempo, obtive minha certificação de proficiência da Universidade de Cambridge em UK.",
+        "Amo trabalhar com o ensino da Língua Inglesa com os pequenos e acredito no grande potencial que cada um deles tem para a aquisição de um novo idioma."
+      ]
     },
     {
       "id": "ING_14_00_SEG_A_QUI_TAN",
@@ -1339,7 +1492,16 @@
       "ativo": true,
       "ordem": 50,
       "audioEpecificoUrl": "assets/audio/turmas/ingles/tania-guillem/tania_audio.ogg",
-      "materialId": "infantil"
+      "materialId": "infantil",
+      "fotoEspecificaUrl": "assets/img/tania-guillem.png",
+      "apresentacaoEspecifica": [
+        "Sou formada em Letras – Português/ Inglês e suas respectivas Literaturas.",
+        "Pós graduada em Gestão Escolar e em Orientação. Leciono Inglês há 20 anos. ",
+        "Deus me deu a oportunidade de morar por 2 anos e 4 meses na Inglaterra. ",
+        "Neste período estudei na escola Open Heart fazendo um curso de extensão e servi na igreja Hub Church atuando como líder do ministério Infantil.",
+        "Por este tempo, obtive minha certificação de proficiência da Universidade de Cambridge em UK.",
+        "Amo trabalhar com o ensino da Língua Inglesa com os pequenos e acredito no grande potencial que cada um deles tem para a aquisição de um novo idioma."
+      ]
     },
     {
       "id": "ING_14_30_SEG_A_QUI_TAN",
@@ -1361,7 +1523,16 @@
       "ativo": true,
       "ordem": 60,
       "audioEpecificoUrl": "assets/audio/turmas/ingles/tania-guillem/tania_audio.ogg",
-      "materialId": "infantil"
+      "materialId": "infantil",
+      "fotoEspecificaUrl": "assets/img/tania-guillem.png",
+      "apresentacaoEspecifica": [
+        "Sou formada em Letras – Português/ Inglês e suas respectivas Literaturas.",
+        "Pós graduada em Gestão Escolar e em Orientação. Leciono Inglês há 20 anos. ",
+        "Deus me deu a oportunidade de morar por 2 anos e 4 meses na Inglaterra. ",
+        "Neste período estudei na escola Open Heart fazendo um curso de extensão e servi na igreja Hub Church atuando como líder do ministério Infantil.",
+        "Por este tempo, obtive minha certificação de proficiência da Universidade de Cambridge em UK.",
+        "Amo trabalhar com o ensino da Língua Inglesa com os pequenos e acredito no grande potencial que cada um deles tem para a aquisição de um novo idioma."
+      ]
     },
     {
       "id": "ING_08_SEG_A_QUI_MAR",
@@ -1383,7 +1554,14 @@
       "ativo": true,
       "ordem": 70,
       "audioEpecificoUrl": "assets/audio/turmas/ingles/mariana-lacerda/ING_08_SEG_A_QUI_MAR.ogg",
-      "materialId": "material-teens"
+      "materialId": "material-teens",
+      "fotoEspecificaUrl": "assets/img/mariana-lacerda.png",
+      "apresentacaoEspecifica": [
+        "Sou casada há 2 anos com o Davi e mãe da Ana Cecília, de 9 meses.",
+        "Moro em Porto Alegre, RS, e congrego na igreja Brasa Zona Norte, onde sirvo nos ministérios de crianças e adolescentes.",
+        "Sou filha de Deus, cristã desde berço. Sou missionária em tempo integral há 6 anos e foi no campo missionário que descobri o chamado para ensinar.",
+        "Atuo há 6 anos como professora de português e inglês, mas também tenho experiência com turmas de educação infantil e ensino fundamental."
+      ]
     },
     {
       "id": "ING_15_30_SEG_A_QUI_KAR",
@@ -1405,7 +1583,14 @@
       "ativo": true,
       "ordem": 80,
       "audioEpecificoUrl": "assets/audio/turmas/ingles/karine-guillem/ka_audio.ogg",
-      "materialId": "material-teens"
+      "materialId": "material-teens",
+      "fotoEspecificaUrl": "assets/img/karine-guillem.png",
+      "apresentacaoEspecifica": [
+        "Me chamo Karine, tenho 21 anos, sou filha da Tânia e do Ronei e irmã do Lehel.",
+        "Moro em Porto Alegre, RS, e congrego na igreja Brasa Zona Norte, onde sirvo no ministério infantil e de comunicação.",
+        "Sou cristã desde que nasci, alfabetizada em inglês e graduanda em biomedicina. Tive a oportunidade de vivenciar a primeira infância na Inglaterra, aprendendo o inglês como primeira língua.",
+        "Amo ensinar e estou animada para contribuir com o aprendizado da língua inglesa."
+      ]
     },
     {
       "id": "ING_16_30_SEG_A_QUI_KAR",
@@ -1427,7 +1612,14 @@
       "ativo": true,
       "ordem": 90,
       "audioEpecificoUrl": "assets/audio/turmas/ingles/karine-guillem/ka_audio.ogg",
-      "materialId": "material-teens"
+      "materialId": "material-teens",
+      "fotoEspecificaUrl": "assets/img/karine-guillem.png",
+      "apresentacaoEspecifica": [
+        "Me chamo Karine, tenho 21 anos, sou filha da Tânia e do Ronei e irmã do Lehel.",
+        "Moro em Porto Alegre, RS, e congrego na igreja Brasa Zona Norte, onde sirvo no ministério infantil e de comunicação.",
+        "Sou cristã desde que nasci, alfabetizada em inglês e graduanda em biomedicina. Tive a oportunidade de vivenciar a primeira infância na Inglaterra, aprendendo o inglês como primeira língua.",
+        "Amo ensinar e estou animada para contribuir com o aprendizado da língua inglesa."
+      ]
     },
     {
       "id": "ING_17_SEG_A_QUI_KAR",
@@ -1449,7 +1641,14 @@
       "ativo": true,
       "ordem": 100,
       "audioEpecificoUrl": "assets/audio/turmas/ingles/karine-guillem/ka_audio.ogg",
-      "materialId": "infantil"
+      "materialId": "infantil",
+      "fotoEspecificaUrl": "assets/img/karine-guillem.png",
+      "apresentacaoEspecifica": [
+        "Me chamo Karine, tenho 21 anos, sou filha da Tânia e do Ronei e irmã do Lehel.",
+        "Moro em Porto Alegre, RS, e congrego na igreja Brasa Zona Norte, onde sirvo no ministério infantil e de comunicação.",
+        "Sou cristã desde que nasci, alfabetizada em inglês e graduanda em biomedicina. Tive a oportunidade de vivenciar a primeira infância na Inglaterra, aprendendo o inglês como primeira língua.",
+        "Amo ensinar e estou animada para contribuir com o aprendizado da língua inglesa."
+      ]
     },
     {
       "id": "ING_07_30_SEG_A_QUI_MAR",
@@ -1470,7 +1669,14 @@
       "ativo": true,
       "ordem": 110,
       "audioEpecificoUrl": "assets/audio/turmas/ingles/mariana-lacerda/ING_07_30_SEG_A_QUI_MAR.ogg",
-      "materialId": "material-teens"
+      "materialId": "material-teens",
+      "fotoEspecificaUrl": "assets/img/mariana-lacerda.png",
+      "apresentacaoEspecifica": [
+        "Sou casada há 2 anos com o Davi e mãe da Ana Cecília, de 9 meses.",
+        "Moro em Porto Alegre, RS, e congrego na igreja Brasa Zona Norte, onde sirvo nos ministérios de crianças e adolescentes.",
+        "Sou filha de Deus, cristã desde berço. Sou missionária em tempo integral há 6 anos e foi no campo missionário que descobri o chamado para ensinar.",
+        "Atuo há 6 anos como professora de português e inglês, mas também tenho experiência com turmas de educação infantil e ensino fundamental."
+      ]
     },
     {
       "id": "ING_20_QUI_ROG",
@@ -1488,7 +1694,13 @@
       "ativo": true,
       "ordem": 120,
       "audioEpecificoUrl": "assets/audio/turmas/ingles/rogerio-muniz/rogerio_audio_ingles.ogg",
-      "materialId": "material-teens"
+      "materialId": "material-teens",
+      "fotoEspecificaUrl": "assets/img/rogerio-muniz.png",
+      "apresentacaoEspecifica": [
+        "Professor de Inglês regular e Inglês a partir da Bíblia (Seminário Batista de Sul 2020 -2023).",
+        "Lecionando  desde 2013, para alunos de diferentes faixas etárias em diferentes estados.",
+        "Marido da professora de hebraico Margaret, pai e avô. Missionário na JOCUM desde 1992 e servido (em tempo parcial) ao Movimento Global de Tradução da Bíblia."
+      ]
     },
     {
       "id": "ING_20_30_QUA_ROG",
@@ -1506,7 +1718,13 @@
       "ativo": true,
       "ordem": 130,
       "audioEpecificoUrl": "assets/audio/turmas/ingles/rogerio-muniz/rogerio_audio_ingles.ogg",
-      "materialId": "material-teens"
+      "materialId": "material-teens",
+      "fotoEspecificaUrl": "assets/img/rogerio-muniz.png",
+      "apresentacaoEspecifica": [
+        "Professor de Inglês regular e Inglês a partir da Bíblia (Seminário Batista de Sul 2020 -2023).",
+        "Lecionando  desde 2013, para alunos de diferentes faixas etárias em diferentes estados.",
+        "Marido da professora de hebraico Margaret, pai e avô. Missionário na JOCUM desde 1992 e servido (em tempo parcial) ao Movimento Global de Tradução da Bíblia."
+      ]
     },
     {
       "id": "ING_16_SEG_LUI",
@@ -1524,7 +1742,11 @@
       "ativo": true,
       "ordem": 140,
       "audioEpecificoUrl": "assets/audio/turmas/ingles/luisa-dresch/ING_16_SEG_LUI/ING_16_SEG_LUI_AUDIO.ogg",
-      "materialId": "material-teens"
+      "materialId": "material-teens",
+      "fotoEspecificaUrl": "assets/img/luisa-dresch.png",
+      "apresentacaoEspecifica": [
+        "Arquiteta, pedagoga com especialização em língua inglesa, cursando especialização por princípios pela faculdade Dunamis, tem mais de 15 anos de experiência em aulas de inglês, esposa e mãe e acima de tudo é discípula de Jesus."
+      ]
     },
     {
       "id": "ING_20_TER_LUI",
@@ -1542,7 +1764,11 @@
       "ativo": true,
       "ordem": 150,
       "audioEpecificoUrl": "assets/audio/turmas/ingles/luisa-dresch/ING_20_TER_LUI/ING_20_TER_LUI_AUDIO.ogg",
-      "materialId": "material-teens"
+      "materialId": "material-teens",
+      "fotoEspecificaUrl": "assets/img/luisa-dresch.png",
+      "apresentacaoEspecifica": [
+        "Arquiteta, pedagoga com especialização em língua inglesa, cursando especialização por princípios pela faculdade Dunamis, tem mais de 15 anos de experiência em aulas de inglês, esposa e mãe e acima de tudo é discípula de Jesus."
+      ]
     },
     {
       "id": "IFQ_8_30_QUI_LUC",
@@ -1563,7 +1789,12 @@
       "ordem": 200,
       "materialId": "infantil",
       "audioEpecificoUrl": "assets/audio/turmas/fisica-quimica/luciana-guimaraes/int_qui_fis_audio_luciana.ogg",
-      "materialUrl": "assets/audio/turmas/fisica-quimica/luciana-guimaraes/material_fisica_quimica.pdf"
+      "materialUrl": "assets/audio/turmas/fisica-quimica/luciana-guimaraes/material_fisica_quimica.pdf",
+      "fotoEspecificaUrl": "assets/img/luciana-guimaraes.png",
+      "apresentacaoEspecifica": [
+        "Sou serva do Altíssimo, esposa, mãe de 4 filhos. Há mais de 15 anos me dedico à vocação de ensinar, somando vivência no ensino regular e no ministério infantil. Atualmente, leciono Ciências, Química e Física online para alunos a partir de 8 anos utilizando recursos que promovem a iniciação científica através do deslumbramento.",
+        "Praticante da AEP, junto a fé e rigor acadêmico através da minha formação em Pedagogia, Licenciatura em Química, Tecnologia de Alimentos e estudos Teológicos pela Escola Charles Spurgeon."
+      ]
     },
     {
       "id": "IFQ_13_30_QUI_LUC",
@@ -1583,7 +1814,12 @@
       "ativo": true,
       "ordem": 210,
       "materialId": "material-teens",
-      "audioEpecificoUrl": "assets/audio/turmas/fisica-quimica/luciana-guimaraes/int_qui_fis_audio_luciana.ogg"
+      "audioEpecificoUrl": "assets/audio/turmas/fisica-quimica/luciana-guimaraes/int_qui_fis_audio_luciana.ogg",
+      "fotoEspecificaUrl": "assets/img/luciana-guimaraes.png",
+      "apresentacaoEspecifica": [
+        "Sou serva do Altíssimo, esposa, mãe de 4 filhos. Há mais de 15 anos me dedico à vocação de ensinar, somando vivência no ensino regular e no ministério infantil. Atualmente, leciono Ciências, Química e Física online para alunos a partir de 8 anos utilizando recursos que promovem a iniciação científica através do deslumbramento.",
+        "Praticante da AEP, junto a fé e rigor acadêmico através da minha formação em Pedagogia, Licenciatura em Química, Tecnologia de Alimentos e estudos Teológicos pela Escola Charles Spurgeon."
+      ]
     },
     {
       "id": "IFQ_13_30_QUA_LUC",
@@ -1603,7 +1839,12 @@
       "ativo": true,
       "ordem": 220,
       "materialId": "material-teens",
-      "audioEpecificoUrl": "assets/audio/turmas/fisica-quimica/luciana-guimaraes/int_qui_fis_audio_luciana.ogg"
+      "audioEpecificoUrl": "assets/audio/turmas/fisica-quimica/luciana-guimaraes/int_qui_fis_audio_luciana.ogg",
+      "fotoEspecificaUrl": "assets/img/luciana-guimaraes.png",
+      "apresentacaoEspecifica": [
+        "Sou serva do Altíssimo, esposa, mãe de 4 filhos. Há mais de 15 anos me dedico à vocação de ensinar, somando vivência no ensino regular e no ministério infantil. Atualmente, leciono Ciências, Química e Física online para alunos a partir de 8 anos utilizando recursos que promovem a iniciação científica através do deslumbramento.",
+        "Praticante da AEP, junto a fé e rigor acadêmico através da minha formação em Pedagogia, Licenciatura em Química, Tecnologia de Alimentos e estudos Teológicos pela Escola Charles Spurgeon."
+      ]
     },
     {
       "id": "ESP_17_QUI_FUL",
@@ -1623,7 +1864,13 @@
       "ativo": true,
       "ordem": 230,
       "audioEpecificoUrl": "assets/audio/turmas/espanhol/fulvia-cortez/audio_espanhol_fulvia.ogg",
-      "materialUrl": "assets/audio/turmas/espanhol/fulvia-cortez/material_espanhol.pdf"
+      "materialUrl": "assets/audio/turmas/espanhol/fulvia-cortez/material_espanhol.pdf",
+      "fotoEspecificaUrl": "assets/img/fulvia-cortez.png",
+      "apresentacaoEspecifica": [
+        "Professora há quase 30 anos no ensino de Língua Portuguesa e Espanhol para crianças, jovens e adultos. Experiência no Ensino Superior, Educação Básica e cursos de idiomas.",
+        "Pós-graduada em língua e literatura espanhola pela Universidade Complutense de Madrid e Licenciada em Letras – Português e Espanhol pela Unesp. Trabalho também com traduções e cursos preparatórios para exames de certificação e proficiência em Espanhol.",
+        "Sou cristã vocacionada ao ensino, seguindo as trilhas do Senhor. Moro em São José do Rio Preto/SP. Sou casada e mãe de um casal de filhos."
+      ]
     },
     {
       "id": "ESP_16_QUI_FUL",
@@ -1643,7 +1890,13 @@
       "ativo": true,
       "ordem": 240,
       "audioEpecificoUrl": "assets/audio/turmas/espanhol/fulvia-cortez/audio_espanhol_fulvia.ogg",
-      "materialUrl": "assets/audio/turmas/espanhol/fulvia-cortez/material_espanhol.pdf"
+      "materialUrl": "assets/audio/turmas/espanhol/fulvia-cortez/material_espanhol.pdf",
+      "fotoEspecificaUrl": "assets/img/fulvia-cortez.png",
+      "apresentacaoEspecifica": [
+        "Professora há quase 30 anos no ensino de Língua Portuguesa e Espanhol para crianças, jovens e adultos. Experiência no Ensino Superior, Educação Básica e cursos de idiomas.",
+        "Pós-graduada em língua e literatura espanhola pela Universidade Complutense de Madrid e Licenciada em Letras – Português e Espanhol pela Unesp. Trabalho também com traduções e cursos preparatórios para exames de certificação e proficiência em Espanhol.",
+        "Sou cristã vocacionada ao ensino, seguindo as trilhas do Senhor. Moro em São José do Rio Preto/SP. Sou casada e mãe de um casal de filhos."
+      ]
     },
     {
       "id": "ESP_8_SEX_FUL",
@@ -1663,7 +1916,13 @@
       "ativo": true,
       "ordem": 250,
       "audioEpecificoUrl": "assets/audio/turmas/espanhol/fulvia-cortez/audio_espanhol_fulvia.ogg",
-      "materialUrl": "assets/audio/turmas/espanhol/fulvia-cortez/material_espanhol.pdf"
+      "materialUrl": "assets/audio/turmas/espanhol/fulvia-cortez/material_espanhol.pdf",
+      "fotoEspecificaUrl": "assets/img/fulvia-cortez.png",
+      "apresentacaoEspecifica": [
+        "Professora há quase 30 anos no ensino de Língua Portuguesa e Espanhol para crianças, jovens e adultos. Experiência no Ensino Superior, Educação Básica e cursos de idiomas.",
+        "Pós-graduada em língua e literatura espanhola pela Universidade Complutense de Madrid e Licenciada em Letras – Português e Espanhol pela Unesp. Trabalho também com traduções e cursos preparatórios para exames de certificação e proficiência em Espanhol.",
+        "Sou cristã vocacionada ao ensino, seguindo as trilhas do Senhor. Moro em São José do Rio Preto/SP. Sou casada e mãe de um casal de filhos."
+      ]
     },
     {
       "id": "APA_17_TER_CAR",
@@ -1683,7 +1942,13 @@
       "ativo": true,
       "ordem": 260,
       "audioEpecificoUrl": "assets/audio/turmas/aprendendo-palavra/carolina-doege/aprend_palavra_audio_caro.ogg",
-      "materialUrl": "http://editoracrista.org/Alicerces/ap/4/Aluno/"
+      "materialUrl": "http://editoracrista.org/Alicerces/ap/4/Aluno/",
+      "fotoEspecificaUrl": "assets/img/carolina-doege.png",
+      "apresentacaoEspecifica": [
+        "Sou cristã desde berço onde aprendi a ter relacionamento com Jesus e amo ler a Palavra de Deus desde minha infância.",
+        "Formada em Odontologia mas, como sempre quis ser professora, fiz mestrado e doutorado com o objetivo de aprender sobre a arte do ensino e sobre a pesquisa na área acadêmica.",
+        "Sou professora de curso técnico e tutora em AVA na área da saúde. Trabalho com as crianças na igreja desde meus 12 anos, tendo hoje também ensino e liderança com os jovens da igreja."
+      ]
     },
     {
       "id": "APA_16_TER_CAR",
@@ -1703,7 +1968,13 @@
       "ativo": true,
       "ordem": 270,
       "audioEpecificoUrl": "assets/audio/turmas/aprendendo-palavra/carolina-doege/aprend_palavra_audio_caro.ogg",
-      "materialUrl": "http://editoracrista.org/Alicerces/ap/5/Aluno/"
+      "materialUrl": "http://editoracrista.org/Alicerces/ap/5/Aluno/",
+      "fotoEspecificaUrl": "assets/img/carolina-doege.png",
+      "apresentacaoEspecifica": [
+        "Sou cristã desde berço onde aprendi a ter relacionamento com Jesus e amo ler a Palavra de Deus desde minha infância.",
+        "Formada em Odontologia mas, como sempre quis ser professora, fiz mestrado e doutorado com o objetivo de aprender sobre a arte do ensino e sobre a pesquisa na área acadêmica.",
+        "Sou professora de curso técnico e tutora em AVA na área da saúde. Trabalho com as crianças na igreja desde meus 12 anos, tendo hoje também ensino e liderança com os jovens da igreja."
+      ]
     },
     {
       "id": "MUS_8_30_TER_DAN",
@@ -1723,7 +1994,12 @@
       "ativo": true,
       "ordem": 280,
       "audioEpecificoUrl": "assets/audio/turmas/musica/danni-dallagnol/musica_audio_danni.mp4",
-      "materialUrl": "https://editoracrista.org/PrincipiosEmPauta/2unidades/2Aluno/"
+      "materialUrl": "https://editoracrista.org/PrincipiosEmPauta/2unidades/2Aluno/",
+      "fotoEspecificaUrl": "assets/img/danni-dallagnol.png",
+      "apresentacaoEspecifica": [
+        "Cristã Reformada, opto sempre por uma aula cristocêntrica.",
+        "Cantora, professora de canto, formação em técnicas vocais, musicalização infantil, regente, líder de música desde 2010, especializada em crianças neurodivergentes."
+      ]
     },
     {
       "id": "MUS_16_30_SEX_DAN",
@@ -1743,7 +2019,12 @@
       "ativo": true,
       "ordem": 290,
       "audioEpecificoUrl": "assets/audio/turmas/musica/danni-dallagnol/musica_audio_danni.mp4",
-      "materialUrl": "https://editoracrista.org/PrincipiosEmPauta/2unidades/2Aluno/"
+      "materialUrl": "https://editoracrista.org/PrincipiosEmPauta/2unidades/2Aluno/",
+      "fotoEspecificaUrl": "assets/img/danni-dallagnol.png",
+      "apresentacaoEspecifica": [
+        "Cristã Reformada, opto sempre por uma aula cristocêntrica.",
+        "Cantora, professora de canto, formação em técnicas vocais, musicalização infantil, regente, líder de música desde 2010, especializada em crianças neurodivergentes."
+      ]
     },
     {
       "id": "MUS_17_QUA_DAN",
@@ -1763,7 +2044,12 @@
       "ativo": true,
       "ordem": 300,
       "audioEpecificoUrl": "assets/audio/turmas/musica/danni-dallagnol/musica_audio_danni.mp4",
-      "materialUrl": "https://editoracrista.org/PrincipiosEmPauta/2unidades/1Aluno/"
+      "materialUrl": "https://editoracrista.org/PrincipiosEmPauta/2unidades/1Aluno/",
+      "fotoEspecificaUrl": "assets/img/danni-dallagnol.png",
+      "apresentacaoEspecifica": [
+        "Cristã Reformada, opto sempre por uma aula cristocêntrica.",
+        "Cantora, professora de canto, formação em técnicas vocais, musicalização infantil, regente, líder de música desde 2010, especializada em crianças neurodivergentes."
+      ]
     },
     {
       "id": "MUS_16_QUA_DAN",
@@ -1783,7 +2069,12 @@
       "ativo": true,
       "ordem": 310,
       "audioEpecificoUrl": "assets/audio/turmas/musica/danni-dallagnol/musica_audio_danni.mp4",
-      "materialUrl": "https://editoracrista.org/PrincipiosEmPauta/2unidades/1Aluno/"
+      "materialUrl": "https://editoracrista.org/PrincipiosEmPauta/2unidades/1Aluno/",
+      "fotoEspecificaUrl": "assets/img/danni-dallagnol.png",
+      "apresentacaoEspecifica": [
+        "Cristã Reformada, opto sempre por uma aula cristocêntrica.",
+        "Cantora, professora de canto, formação em técnicas vocais, musicalização infantil, regente, líder de música desde 2010, especializada em crianças neurodivergentes."
+      ]
     },
     {
       "id": "HEB_16_QUI_MAR",
@@ -1803,7 +2094,12 @@
       "ativo": true,
       "ordem": 320,
       "audioEpecificoUrl": "assets/audio/turmas/hebraico/margaret-muniz/hebraico_audio.ogg",
-      "materialUrl": "https://drive.google.com/drive/folders/1n0gMwvfHVnL1XzzWk_dy9V3Cz3O3PL7N"
+      "materialUrl": "https://drive.google.com/drive/folders/1n0gMwvfHVnL1XzzWk_dy9V3Cz3O3PL7N",
+      "fotoEspecificaUrl": "assets/img/margaret-muniz.png",
+      "apresentacaoEspecifica": [
+        "Margaret é voluntária da JOCUM há mais de 35 anos, dedicando-se com fervor tanto no Brasil quanto no exterior. Casada e mãe de família, tem um desejo ardente de ver a palavra de Deus acessível aos povos em sua língua materna.",
+        "Margaret agora é Mestre em Linguística Aplicada à Tradução Bíblica pela University of the Nations. Ela concentra seus esforços no ministério da tradução oral da Bíblia para uma comunidade no Mato Grosso."
+      ]
     },
     {
       "id": "HEB_17_QUI_MAR",
@@ -1823,7 +2119,12 @@
       "ativo": true,
       "ordem": 330,
       "audioEpecificoUrl": "assets/audio/turmas/hebraico/margaret-muniz/hebraico_audio.ogg",
-      "materialUrl": "https://drive.google.com/drive/folders/1n0gMwvfHVnL1XzzWk_dy9V3Cz3O3PL7N"
+      "materialUrl": "https://drive.google.com/drive/folders/1n0gMwvfHVnL1XzzWk_dy9V3Cz3O3PL7N",
+      "fotoEspecificaUrl": "assets/img/margaret-muniz.png",
+      "apresentacaoEspecifica": [
+        "Margaret é voluntária da JOCUM há mais de 35 anos, dedicando-se com fervor tanto no Brasil quanto no exterior. Casada e mãe de família, tem um desejo ardente de ver a palavra de Deus acessível aos povos em sua língua materna.",
+        "Margaret agora é Mestre em Linguística Aplicada à Tradução Bíblica pela University of the Nations. Ela concentra seus esforços no ministério da tradução oral da Bíblia para uma comunidade no Mato Grosso."
+      ]
     },
     {
       "id": "HEB_9_30_SEX_MAR",
@@ -1843,7 +2144,12 @@
       "ativo": true,
       "ordem": 340,
       "audioEpecificoUrl": "assets/audio/turmas/hebraico/margaret-muniz/hebraico_audio.ogg",
-      "materialUrl": "https://drive.google.com/drive/folders/1ISYhRy9ZHd0AVE5UgOTTO5BG7IprNcDb"
+      "materialUrl": "https://drive.google.com/drive/folders/1ISYhRy9ZHd0AVE5UgOTTO5BG7IprNcDb",
+      "fotoEspecificaUrl": "assets/img/margaret-muniz.png",
+      "apresentacaoEspecifica": [
+        "Margaret é voluntária da JOCUM há mais de 35 anos, dedicando-se com fervor tanto no Brasil quanto no exterior. Casada e mãe de família, tem um desejo ardente de ver a palavra de Deus acessível aos povos em sua língua materna.",
+        "Margaret agora é Mestre em Linguística Aplicada à Tradução Bíblica pela University of the Nations. Ela concentra seus esforços no ministério da tradução oral da Bíblia para uma comunidade no Mato Grosso."
+      ]
     },
     {
       "id": "HEB_20_30_SEG_MAR",
@@ -1861,7 +2167,12 @@
       "ativo": true,
       "ordem": 350,
       "audioEpecificoUrl": "assets/audio/turmas/hebraico/margaret-muniz/hebraico_audio.ogg",
-      "materialUrl": "https://drive.google.com/drive/folders/1ISYhRy9ZHd0AVE5UgOTTO5BG7IprNcDb"
+      "materialUrl": "https://drive.google.com/drive/folders/1ISYhRy9ZHd0AVE5UgOTTO5BG7IprNcDb",
+      "fotoEspecificaUrl": "assets/img/margaret-muniz.png",
+      "apresentacaoEspecifica": [
+        "Margaret é voluntária da JOCUM há mais de 35 anos, dedicando-se com fervor tanto no Brasil quanto no exterior. Casada e mãe de família, tem um desejo ardente de ver a palavra de Deus acessível aos povos em sua língua materna.",
+        "Margaret agora é Mestre em Linguística Aplicada à Tradução Bíblica pela University of the Nations. Ela concentra seus esforços no ministério da tradução oral da Bíblia para uma comunidade no Mato Grosso."
+      ]
     },
     {
       "id": "HEB_8_30_SEX_MAR",
@@ -1880,7 +2191,12 @@
       "professorId": "margaret-muniz",
       "ativo": true,
       "ordem": 360,
-      "audioEpecificoUrl": "assets/audio/turmas/hebraico/margaret-muniz/hebraico_audio.ogg"
+      "audioEpecificoUrl": "assets/audio/turmas/hebraico/margaret-muniz/hebraico_audio.ogg",
+      "fotoEspecificaUrl": "assets/img/margaret-muniz.png",
+      "apresentacaoEspecifica": [
+        "Margaret é voluntária da JOCUM há mais de 35 anos, dedicando-se com fervor tanto no Brasil quanto no exterior. Casada e mãe de família, tem um desejo ardente de ver a palavra de Deus acessível aos povos em sua língua materna.",
+        "Margaret agora é Mestre em Linguística Aplicada à Tradução Bíblica pela University of the Nations. Ela concentra seus esforços no ministério da tradução oral da Bíblia para uma comunidade no Mato Grosso."
+      ]
     },
     {
       "id": "HEB_13_30_SEX_MAR",
@@ -1899,7 +2215,12 @@
       "professorId": "margaret-muniz",
       "ativo": true,
       "ordem": 370,
-      "audioEpecificoUrl": "assets/audio/turmas/hebraico/margaret-muniz/hebraico_audio.ogg"
+      "audioEpecificoUrl": "assets/audio/turmas/hebraico/margaret-muniz/hebraico_audio.ogg",
+      "fotoEspecificaUrl": "assets/img/margaret-muniz.png",
+      "apresentacaoEspecifica": [
+        "Margaret é voluntária da JOCUM há mais de 35 anos, dedicando-se com fervor tanto no Brasil quanto no exterior. Casada e mãe de família, tem um desejo ardente de ver a palavra de Deus acessível aos povos em sua língua materna.",
+        "Margaret agora é Mestre em Linguística Aplicada à Tradução Bíblica pela University of the Nations. Ela concentra seus esforços no ministério da tradução oral da Bíblia para uma comunidade no Mato Grosso."
+      ]
     },
     {
       "id": "TUT_19_QUA_FIL",
@@ -1917,7 +2238,12 @@
       "ativo": true,
       "ordem": 380,
       "audioEpecificoUrl": "assets/audio/turmas/tutoria/filipe-carota/tutoria_audio_filipe.ogg",
-      "fotoEspecificaUrl": "assets/img/filipe-carota.png"
+      "fotoEspecificaUrl": "assets/img/filipe-carota.png",
+      "apresentacaoEspecifica": [
+        "Cristão, vocacionado por Educação Cristã e História Providencial.",
+        "Moro em Ribeirão Preto - SP, sou casado, papai de duas filhas.",
+        "Pós Graduado em Educação Empreendedora e em Ensino Religioso. Bacharel e Licenciado em História, Geografia e Pedagogia. Experiência como Professor Universitário, Educação Básica e Produção de Materiais Didáticos. Coordenador Pedagógico da Alicerces do Ensino – Conectados na Verdade – membro da Gestão do Conhecimento da AECEP."
+      ]
     },
     {
       "id": "TUT_20_QUA_FIL",
@@ -1935,7 +2261,12 @@
       "ativo": true,
       "ordem": 390,
       "audioEpecificoUrl": "assets/audio/turmas/tutoria/filipe-carota/tutoria_audio_filipe.ogg",
-      "fotoEspecificaUrl": "assets/img/filipe-carota.png"
+      "fotoEspecificaUrl": "assets/img/filipe-carota.png",
+      "apresentacaoEspecifica": [
+        "Cristão, vocacionado por Educação Cristã e História Providencial.",
+        "Moro em Ribeirão Preto - SP, sou casado, papai de duas filhas.",
+        "Pós Graduado em Educação Empreendedora e em Ensino Religioso. Bacharel e Licenciado em História, Geografia e Pedagogia. Experiência como Professor Universitário, Educação Básica e Produção de Materiais Didáticos. Coordenador Pedagógico da Alicerces do Ensino – Conectados na Verdade – membro da Gestão do Conhecimento da AECEP."
+      ]
     },
     {
       "id": "TUT_21_QUA_FIL",
@@ -1953,7 +2284,12 @@
       "ativo": true,
       "ordem": 400,
       "audioEpecificoUrl": "assets/audio/turmas/tutoria/filipe-carota/tutoria_audio_filipe.ogg",
-      "fotoEspecificaUrl": "assets/img/filipe-carota.png"
+      "fotoEspecificaUrl": "assets/img/filipe-carota.png",
+      "apresentacaoEspecifica": [
+        "Cristão, vocacionado por Educação Cristã e História Providencial.",
+        "Moro em Ribeirão Preto - SP, sou casado, papai de duas filhas.",
+        "Pós Graduado em Educação Empreendedora e em Ensino Religioso. Bacharel e Licenciado em História, Geografia e Pedagogia. Experiência como Professor Universitário, Educação Básica e Produção de Materiais Didáticos. Coordenador Pedagógico da Alicerces do Ensino – Conectados na Verdade – membro da Gestão do Conhecimento da AECEP."
+      ]
     },
     {
       "id": "POR_GRA_TER_QUI_LUI",
@@ -1972,7 +2308,11 @@
       "duracaoMinutos": 120,
       "professorId": "luisa-dresch",
       "ativo": true,
-      "ordem": 410
+      "ordem": 410,
+      "fotoEspecificaUrl": "assets/img/luisa-dresch.png",
+      "apresentacaoEspecifica": [
+        "Arquiteta, pedagoga com especialização em língua inglesa, cursando especialização por princípios pela faculdade Dunamis, tem mais de 15 anos de experiência em aulas de inglês, esposa e mãe e acima de tudo é discípula de Jesus."
+      ]
     },
     {
       "id": "POR_13_30_TER_QUI_LUI",
@@ -1991,7 +2331,11 @@
       "duracaoMinutos": 120,
       "professorId": "luisa-dresch",
       "ativo": true,
-      "ordem": 420
+      "ordem": 420,
+      "fotoEspecificaUrl": "assets/img/luisa-dresch.png",
+      "apresentacaoEspecifica": [
+        "Arquiteta, pedagoga com especialização em língua inglesa, cursando especialização por princípios pela faculdade Dunamis, tem mais de 15 anos de experiência em aulas de inglês, esposa e mãe e acima de tudo é discípula de Jesus."
+      ]
     },
     {
       "id": "POR_13_30_TER_QUI_LUZ",
@@ -2014,7 +2358,12 @@
       "materialUrl": "https://www.canva.com/design/DAGmIx3CclY/yB0jqZdogY0ltN6B5nk-ow/view#10",
       "audioEpecificoUrl": "assets/audio/Professora_Luzimara_Monte_Alto.ogg",
       "audioExtraUrl": "assets/audio/turmas/portugues/PORTUGUES_5_ANO.ogg",
-      "audioExtraTitulo": "Áudio produzido por IA narrando a trilha curricular de português para a turma do 5 ano"
+      "audioExtraTitulo": "Áudio produzido por IA narrando a trilha curricular de português para a turma do 5 ano",
+      "fotoEspecificaUrl": "assets/img/luzimara-monte-alto.png",
+      "apresentacaoEspecifica": [
+        "Sou cristã e tenho como propósito ensinar a língua Portuguesa para anunciar o amor de Jesus.",
+        "Sou professora licenciada em Língua Portuguesa, inglesa e literatura desde 2010, pós graduada em metodologia de ensino de língua estrangeira e Portuguesa e tenho cursos de formação na área. Trabalho com aulas online desde 2020."
+      ]
     },
     {
       "id": "POR_8_30_TER_QUI_XXX",
@@ -2071,7 +2420,11 @@
       "duracaoMinutos": 120,
       "professorId": "luisa-dresch",
       "ativo": true,
-      "ordem": 460
+      "ordem": 460,
+      "fotoEspecificaUrl": "assets/img/luisa-dresch.png",
+      "apresentacaoEspecifica": [
+        "Arquiteta, pedagoga com especialização em língua inglesa, cursando especialização por princípios pela faculdade Dunamis, tem mais de 15 anos de experiência em aulas de inglês, esposa e mãe e acima de tudo é discípula de Jesus."
+      ]
     },
     {
       "id": "MAT_13_30_SEG_QUA_LUI",
@@ -2090,7 +2443,11 @@
       "duracaoMinutos": 120,
       "professorId": "luisa-dresch",
       "ativo": true,
-      "ordem": 470
+      "ordem": 470,
+      "fotoEspecificaUrl": "assets/img/luisa-dresch.png",
+      "apresentacaoEspecifica": [
+        "Arquiteta, pedagoga com especialização em língua inglesa, cursando especialização por princípios pela faculdade Dunamis, tem mais de 15 anos de experiência em aulas de inglês, esposa e mãe e acima de tudo é discípula de Jesus."
+      ]
     },
     {
       "id": "MAT_13_30_SEG_QUA_FIL",
@@ -2113,7 +2470,12 @@
       "audioEpecificoUrl": "assets/audio/turmas/matematica/filipe-carota/AUDIO_MAT_5_ANO_PROF_FILIPE_CAROTA.ogg",
       "fotoEspecificaUrl": "assets/img/filipe-carota.png",
       "audioExtraUrl": "assets/audio/turmas/matematica/MATEMATICA_5_ANO.ogg",
-      "audioExtraTitulo": "Áudio produzido por IA narrando a trilha curricular de matemática para a turma do 5 ano"
+      "audioExtraTitulo": "Áudio produzido por IA narrando a trilha curricular de matemática para a turma do 5 ano",
+      "apresentacaoEspecifica": [
+        "Cristão, vocacionado por Educação Cristã e História Providencial.",
+        "Moro em Ribeirão Preto - SP, sou casado, papai de duas filhas.",
+        "Pós Graduado em Educação Empreendedora e em Ensino Religioso. Bacharel e Licenciado em História, Geografia e Pedagogia. Experiência como Professor Universitário, Educação Básica e Produção de Materiais Didáticos. Coordenador Pedagógico da Alicerces do Ensino – Conectados na Verdade – membro da Gestão do Conhecimento da AECEP."
+      ]
     },
     {
       "id": "MAT_8_30_SEG_QUA_XXX",
@@ -2173,7 +2535,12 @@
       "audioEpecificoUrl": "assets/audio/turmas/ciencias/ticiano-castoldi/cie_audio_ticiano.mp3",
       "fotoEspecificaUrl": "assets/img/ticiano-castoldi.png",
       "audioExtraUrl": "assets/audio/turmas/ciencias/CIENCIAS_E_FE_5_ANO.ogg",
-      "audioExtraTitulo": "Áudio produzido por IA narrando a trilha curricular de ciências para a turma do 5 ano"
+      "audioExtraTitulo": "Áudio produzido por IA narrando a trilha curricular de ciências para a turma do 5 ano",
+      "apresentacaoEspecifica": [
+        "Pecador redimido pela Graça, chamado para servir. Moro em Encantado, no Rio Grande do Sul, e sou casado com Laura Castoldi e leciono ao Projeto há 3 anos.",
+        "Sou cristão e busco ensinar considerando a centralidade de Cristo e os valores bíblicos. Sou professor, palestrante e ministro cursos livres nas áreas de ciência e fé, história e teologia.",
+        "Tenho formação em teologia (Seminário Teológico de Gamado), graduação em história (UNIVATES) e pós-graduação em geografia (Centro Universitário Barão de Mauá)."
+      ]
     },
     {
       "id": "CIE_13_30_QUA_TIC",
@@ -2193,7 +2560,12 @@
       "ativo": true,
       "ordem": 520,
       "audioEpecificoUrl": "assets/audio/turmas/ciencias/ticiano-castoldi/cie_audio_ticiano.mp3",
-      "fotoEspecificaUrl": "assets/img/ticiano-castoldi.png"
+      "fotoEspecificaUrl": "assets/img/ticiano-castoldi.png",
+      "apresentacaoEspecifica": [
+        "Pecador redimido pela Graça, chamado para servir. Moro em Encantado, no Rio Grande do Sul, e sou casado com Laura Castoldi e leciono ao Projeto há 3 anos.",
+        "Sou cristão e busco ensinar considerando a centralidade de Cristo e os valores bíblicos. Sou professor, palestrante e ministro cursos livres nas áreas de ciência e fé, história e teologia.",
+        "Tenho formação em teologia (Seminário Teológico de Gamado), graduação em história (UNIVATES) e pós-graduação em geografia (Centro Universitário Barão de Mauá)."
+      ]
     },
     {
       "id": "CIE_13_30_TER_EDI",
@@ -2212,7 +2584,14 @@
       "professorId": "edilaine-santichi",
       "ativo": true,
       "ordem": 530,
-      "audioEpecificoUrl": "assets/audio/Professora_Edilaine_Santichi.ogg"
+      "audioEpecificoUrl": "assets/audio/Professora_Edilaine_Santichi.ogg",
+      "fotoEspecificaUrl": "assets/img/edilaine-santichi.png",
+      "apresentacaoEspecifica": [
+        "Sou serva do Criador e amante da criação.",
+        "Moro em Mira Estrela - SP, sou casada com Ademilso há 17 anos e mãe do Pedro, aluno do 8° ano do projeto Conectados na Verdade.",
+        "Formada em Biomedicina, após 10 anos atuando na área clínica me apaixonei pelo ensino de ciências.",
+        "Atuo como professora de Ciências do projeto Conectados e busco ensinar através daquilo que Deus criou, pois, 'cheia está a terra das suas riquezas'."
+      ]
     },
     {
       "id": "GEO_8_30_TER_TIC",
@@ -2234,7 +2613,12 @@
       "audioEpecificoUrl": "assets/audio/turmas/geografia/ticiano-castoldi/geo_audio_ticiano.mp3",
       "fotoEspecificaUrl": "assets/img/ticiano-castoldi.png",
       "audioExtraUrl": "assets/audio/turmas/geografia/GEOGRAFIA_5_ANO.ogg",
-      "audioExtraTitulo": "Áudio produzido por IA narrando a trilha curricular de geografia para a turma do 5 ano"
+      "audioExtraTitulo": "Áudio produzido por IA narrando a trilha curricular de geografia para a turma do 5 ano",
+      "apresentacaoEspecifica": [
+        "Pecador redimido pela Graça, chamado para servir. Moro em Encantado, no Rio Grande do Sul, e sou casado com Laura Castoldi e leciono ao Projeto há 3 anos.",
+        "Sou cristão e busco ensinar considerando a centralidade de Cristo e os valores bíblicos. Sou professor, palestrante e ministro cursos livres nas áreas de ciência e fé, história e teologia.",
+        "Tenho formação em teologia (Seminário Teológico de Gamado), graduação em história (UNIVATES) e pós-graduação em geografia (Centro Universitário Barão de Mauá)."
+      ]
     },
     {
       "id": "GEO_13_30_TER_TIC",
@@ -2254,7 +2638,12 @@
       "ativo": true,
       "ordem": 550,
       "audioEpecificoUrl": "assets/audio/turmas/geografia/ticiano-castoldi/geo_audio_ticiano.mp3",
-      "fotoEspecificaUrl": "assets/img/ticiano-castoldi.png"
+      "fotoEspecificaUrl": "assets/img/ticiano-castoldi.png",
+      "apresentacaoEspecifica": [
+        "Pecador redimido pela Graça, chamado para servir. Moro em Encantado, no Rio Grande do Sul, e sou casado com Laura Castoldi e leciono ao Projeto há 3 anos.",
+        "Sou cristão e busco ensinar considerando a centralidade de Cristo e os valores bíblicos. Sou professor, palestrante e ministro cursos livres nas áreas de ciência e fé, história e teologia.",
+        "Tenho formação em teologia (Seminário Teológico de Gamado), graduação em história (UNIVATES) e pós-graduação em geografia (Centro Universitário Barão de Mauá)."
+      ]
     },
     {
       "id": "GEO_13_30_QUI_FIL",
@@ -2274,7 +2663,12 @@
       "ativo": true,
       "ordem": 560,
       "audioEpecificoUrl": "assets/audio/turmas/geografia/filipe-carota/AUDIO_GEO_9_ANO_PROF_FILIPE_CAROTA.ogg",
-      "fotoEspecificaUrl": "assets/img/filipe-carota.png"
+      "fotoEspecificaUrl": "assets/img/filipe-carota.png",
+      "apresentacaoEspecifica": [
+        "Cristão, vocacionado por Educação Cristã e História Providencial.",
+        "Moro em Ribeirão Preto - SP, sou casado, papai de duas filhas.",
+        "Pós Graduado em Educação Empreendedora e em Ensino Religioso. Bacharel e Licenciado em História, Geografia e Pedagogia. Experiência como Professor Universitário, Educação Básica e Produção de Materiais Didáticos. Coordenador Pedagógico da Alicerces do Ensino – Conectados na Verdade – membro da Gestão do Conhecimento da AECEP."
+      ]
     },
     {
       "id": "HIS_8_30_SEG_TIC",
@@ -2296,7 +2690,12 @@
       "audioEpecificoUrl": "assets/audio/turmas/historia/ticiano-castoldi/his_audio_ticiano.mp3",
       "fotoEspecificaUrl": "assets/img/ticiano-castoldi.png",
       "audioExtraUrl": "assets/audio/turmas/historia/HISTORIA_5_ANO.ogg",
-      "audioExtraTitulo": "Áudio produzido por IA narrando a trilha curricular de história para a turma do 5 ano"
+      "audioExtraTitulo": "Áudio produzido por IA narrando a trilha curricular de história para a turma do 5 ano",
+      "apresentacaoEspecifica": [
+        "Pecador redimido pela Graça, chamado para servir. Moro em Encantado, no Rio Grande do Sul, e sou casado com Laura Castoldi e leciono ao Projeto há 3 anos.",
+        "Sou cristão e busco ensinar considerando a centralidade de Cristo e os valores bíblicos. Sou professor, palestrante e ministro cursos livres nas áreas de ciência e fé, história e teologia.",
+        "Tenho formação em teologia (Seminário Teológico de Gamado), graduação em história (UNIVATES) e pós-graduação em geografia (Centro Universitário Barão de Mauá)."
+      ]
     },
     {
       "id": "HIS_13_30_SEG_TIC",
@@ -2316,9 +2715,14 @@
       "ativo": true,
       "ordem": 580,
       "audioEpecificoUrl": "assets/audio/turmas/historia/ticiano-castoldi/his_audio_ticiano.mp3",
-      "fotoEspecificaUrl": "assets/img/ticiano-castoldi.png"
+      "fotoEspecificaUrl": "assets/img/ticiano-castoldi.png",
+      "apresentacaoEspecifica": [
+        "Pecador redimido pela Graça, chamado para servir. Moro em Encantado, no Rio Grande do Sul, e sou casado com Laura Castoldi e leciono ao Projeto há 3 anos.",
+        "Sou cristão e busco ensinar considerando a centralidade de Cristo e os valores bíblicos. Sou professor, palestrante e ministro cursos livres nas áreas de ciência e fé, história e teologia.",
+        "Tenho formação em teologia (Seminário Teológico de Gamado), graduação em história (UNIVATES) e pós-graduação em geografia (Centro Universitário Barão de Mauá)."
+      ]
     },
-	{
+    {
       "id": "AEF_16_00_QUA_TIC",
       "ofertaId": "astronomia-e-fe",
       "publico": {
@@ -2336,9 +2740,14 @@
       "ativo": true,
       "ordem": 610,
       "audioEpecificoUrl": "assets/audio/turmas/astronomia-e-fe/ticiano_castoldi/aef_audio_ticiano.ogg",
-      "fotoEspecificaUrl": "assets/audio/turmas/astronomia-e-fe/ticiano_castoldi/aef_foto_ticiano.jpeg"
+      "fotoEspecificaUrl": "assets/audio/turmas/astronomia-e-fe/ticiano_castoldi/aef_foto_ticiano.jpeg",
+      "apresentacaoEspecifica": [
+        "Pecador redimido pela Graça, chamado para servir. Moro em Encantado, no Rio Grande do Sul, e sou casado com Laura Castoldi e leciono ao Projeto há 3 anos.",
+        "Sou cristão e busco ensinar considerando a centralidade de Cristo e os valores bíblicos. Sou professor, palestrante e ministro cursos livres nas áreas de ciência e fé, história e teologia.",
+        "Tenho formação em teologia (Seminário Teológico de Gamado), graduação em história (UNIVATES) e pós-graduação em geografia (Centro Universitário Barão de Mauá)."
+      ]
     },
-	{
+    {
       "id": "AEF_17_00_QUA_TIC",
       "ofertaId": "astronomia-e-fe",
       "publico": {
@@ -2356,7 +2765,12 @@
       "ativo": true,
       "ordem": 620,
       "audioEpecificoUrl": "assets/audio/turmas/astronomia-e-fe/ticiano_castoldi/aef_audio_ticiano.ogg",
-      "fotoEspecificaUrl": "assets/audio/turmas/astronomia-e-fe/ticiano_castoldi/aef_foto_ticiano.jpeg"
+      "fotoEspecificaUrl": "assets/audio/turmas/astronomia-e-fe/ticiano_castoldi/aef_foto_ticiano.jpeg",
+      "apresentacaoEspecifica": [
+        "Pecador redimido pela Graça, chamado para servir. Moro em Encantado, no Rio Grande do Sul, e sou casado com Laura Castoldi e leciono ao Projeto há 3 anos.",
+        "Sou cristão e busco ensinar considerando a centralidade de Cristo e os valores bíblicos. Sou professor, palestrante e ministro cursos livres nas áreas de ciência e fé, história e teologia.",
+        "Tenho formação em teologia (Seminário Teológico de Gamado), graduação em história (UNIVATES) e pós-graduação em geografia (Centro Universitário Barão de Mauá)."
+      ]
     },
     {
       "id": "HIS_13_30_QUI_FIL",
@@ -2376,7 +2790,12 @@
       "ativo": true,
       "ordem": 590,
       "audioEpecificoUrl": "assets/audio/turmas/historia/filipe-carota/AUDIO_HIS_9_ANO_PROF_FILIPE_CAROTA.ogg",
-      "fotoEspecificaUrl": "assets/img/filipe-carota.png"
+      "fotoEspecificaUrl": "assets/img/filipe-carota.png",
+      "apresentacaoEspecifica": [
+        "Cristão, vocacionado por Educação Cristã e História Providencial.",
+        "Moro em Ribeirão Preto - SP, sou casado, papai de duas filhas.",
+        "Pós Graduado em Educação Empreendedora e em Ensino Religioso. Bacharel e Licenciado em História, Geografia e Pedagogia. Experiência como Professor Universitário, Educação Básica e Produção de Materiais Didáticos. Coordenador Pedagógico da Alicerces do Ensino – Conectados na Verdade – membro da Gestão do Conhecimento da AECEP."
+      ]
     },
     {
       "id": "CLE_17_AAA_xxx",

@@ -1422,7 +1422,15 @@
       }
       const bioProfInput = document.getElementById('turma-form-bio-prof');
       if (bioProfInput) {
-        const rawBio = turma.apresentacaoEspecifica ?? turma.apresentacaoEpecifica ?? turma.biografiaEspecifica ?? turma.biografiaProfessor ?? '';
+        const rawBio =
+          turma.apresentacaoEspecifica ??
+          turma.apresentacaoEpecifica ??
+          turma.textoEspecifico ??
+          turma.textoEpecifico ??
+          turma.mensagemEspecifica ??
+          turma.biografiaEspecifica ??
+          turma.biografiaProfessor ??
+          '';
         bioProfInput.value = Array.isArray(rawBio) ? rawBio.join('\n\n') : (rawBio || '');
       }
       const versiculoProfInput = document.getElementById('turma-form-versiculo-prof');
