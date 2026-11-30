@@ -63,7 +63,7 @@
       .map(function (it) {
         return `
           <tr>
-            <td><span class="plano-materia-nome">🌾 ${escapeHtml(it.materia)}</span></td>
+            <td><span class="plano-materia-nome"> ${escapeHtml(it.materia)}</span></td>
             <td class="plano-carga">${escapeHtml(it.carga)}</td>
             <td class="plano-com-alianca"><span class="badge-preco">${escapeHtml(it.comAlianca)}</span></td>
             <td class="plano-sem-alianca">${escapeHtml(it.semAlianca)}</td>
