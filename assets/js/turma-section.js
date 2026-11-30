@@ -78,9 +78,23 @@
         }
 
         // 2. Áudio principal / específico da turma ou apresentação do professor
-        const audioPrincipalUrl = turma.audioEpecificoUrl || (professor && professor.audio && professor.audio.url);
+        const materiaCfg =
+          professor &&
+          professor.apresentacoesPorMateria &&
+          turma.ofertaId
+            ? professor.apresentacoesPorMateria[turma.ofertaId]
+            : null;
+        const audioPrincipalUrl =
+          turma.audioEpecificoUrl ||
+          turma.audioEspecificoUrl ||
+          (materiaCfg && ((materiaCfg.audio && materiaCfg.audio.url) || materiaCfg.audioUrl)) ||
+          (professor && professor.audio && professor.audio.url);
         if (audioPrincipalUrl && !audios.some(a => a.url === audioPrincipalUrl)) {
-          let tituloPrincipal = turma.audioEpecificoTitulo || turma.audioTitulo;
+          let tituloPrincipal =
+            turma.audioEpecificoTitulo ||
+            turma.audioEspecificoTitulo ||
+            turma.audioTitulo ||
+            (materiaCfg && ((materiaCfg.audio && materiaCfg.audio.descricao) || materiaCfg.audioDescricao));
           if (!tituloPrincipal) {
             if (professor && professor.nome) {
               const trat = professor.tratamento ? professor.tratamento + " " : "";

@@ -125,6 +125,15 @@
         "Sou cristão e busco ensinar considerando a centralidade de Cristo e os valores bíblicos. Sou professor, palestrante e ministro cursos livres nas áreas de ciência e fé, história e teologia.",
         "Tenho formação em teologia (Seminário Teológico de Gamado), graduação em história (UNIVATES) e pós-graduação em geografia (Centro Universitário Barão de Mauá)."
       ],
+      "apresentacoesPorMateria": {
+        "astronomia-e-fe": {
+          "fotoUrl": "assets/audio/turmas/astronomia-e-fe/ticiano_castoldi/aef_foto_ticiano.jpeg",
+          "audio": {
+            "url": "assets/audio/turmas/astronomia-e-fe/ticiano_castoldi/aef_audio_ticiano.ogg",
+            "descricao": "Conheça o Professor Ticiano em sua própria voz."
+          }
+        }
+      },
       "ativo": true
     },
     {
@@ -1907,7 +1916,8 @@
       "professorId": "filipe-carota",
       "ativo": true,
       "ordem": 380,
-      "audioEpecificoUrl": "assets/audio/turmas/tutoria/filipe-carota/tutoria_audio_filipe.ogg"
+      "audioEpecificoUrl": "assets/audio/turmas/tutoria/filipe-carota/tutoria_audio_filipe.ogg",
+      "fotoEspecificaUrl": "assets/img/filipe-carota.png"
     },
     {
       "id": "TUT_20_QUA_FIL",
@@ -1924,7 +1934,8 @@
       "professorId": "filipe-carota",
       "ativo": true,
       "ordem": 390,
-      "audioEpecificoUrl": "assets/audio/turmas/tutoria/filipe-carota/tutoria_audio_filipe.ogg"
+      "audioEpecificoUrl": "assets/audio/turmas/tutoria/filipe-carota/tutoria_audio_filipe.ogg",
+      "fotoEspecificaUrl": "assets/img/filipe-carota.png"
     },
     {
       "id": "TUT_21_QUA_FIL",
@@ -1941,7 +1952,8 @@
       "professorId": "filipe-carota",
       "ativo": true,
       "ordem": 400,
-      "audioEpecificoUrl": "assets/audio/turmas/tutoria/filipe-carota/tutoria_audio_filipe.ogg"
+      "audioEpecificoUrl": "assets/audio/turmas/tutoria/filipe-carota/tutoria_audio_filipe.ogg",
+      "fotoEspecificaUrl": "assets/img/filipe-carota.png"
     },
     {
       "id": "POR_GRA_TER_QUI_LUI",
@@ -2099,6 +2111,7 @@
       "ativo": true,
       "ordem": 480,
       "audioEpecificoUrl": "assets/audio/turmas/matematica/filipe-carota/AUDIO_MAT_5_ANO_PROF_FILIPE_CAROTA.ogg",
+      "fotoEspecificaUrl": "assets/img/filipe-carota.png",
       "audioExtraUrl": "assets/audio/turmas/matematica/MATEMATICA_5_ANO.ogg",
       "audioExtraTitulo": "Áudio produzido por IA narrando a trilha curricular de matemática para a turma do 5 ano"
     },
@@ -2158,6 +2171,7 @@
       "ativo": true,
       "ordem": 510,
       "audioEpecificoUrl": "assets/audio/turmas/ciencias/ticiano-castoldi/cie_audio_ticiano.mp3",
+      "fotoEspecificaUrl": "assets/img/ticiano-castoldi.png",
       "audioExtraUrl": "assets/audio/turmas/ciencias/CIENCIAS_E_FE_5_ANO.ogg",
       "audioExtraTitulo": "Áudio produzido por IA narrando a trilha curricular de ciências para a turma do 5 ano"
     },
@@ -2178,7 +2192,8 @@
       "professorId": "ticiano-castoldi",
       "ativo": true,
       "ordem": 520,
-      "audioEpecificoUrl": "assets/audio/turmas/ciencias/ticiano-castoldi/cie_audio_ticiano.mp3"
+      "audioEpecificoUrl": "assets/audio/turmas/ciencias/ticiano-castoldi/cie_audio_ticiano.mp3",
+      "fotoEspecificaUrl": "assets/img/ticiano-castoldi.png"
     },
     {
       "id": "CIE_13_30_TER_EDI",
@@ -2217,6 +2232,7 @@
       "ativo": true,
       "ordem": 540,
       "audioEpecificoUrl": "assets/audio/turmas/geografia/ticiano-castoldi/geo_audio_ticiano.mp3",
+      "fotoEspecificaUrl": "assets/img/ticiano-castoldi.png",
       "audioExtraUrl": "assets/audio/turmas/geografia/GEOGRAFIA_5_ANO.ogg",
       "audioExtraTitulo": "Áudio produzido por IA narrando a trilha curricular de geografia para a turma do 5 ano"
     },
@@ -2237,7 +2253,8 @@
       "professorId": "ticiano-castoldi",
       "ativo": true,
       "ordem": 550,
-      "audioEpecificoUrl": "assets/audio/turmas/geografia/ticiano-castoldi/geo_audio_ticiano.mp3"
+      "audioEpecificoUrl": "assets/audio/turmas/geografia/ticiano-castoldi/geo_audio_ticiano.mp3",
+      "fotoEspecificaUrl": "assets/img/ticiano-castoldi.png"
     },
     {
       "id": "GEO_13_30_QUI_FIL",
@@ -2256,7 +2273,8 @@
       "professorId": "filipe-carota",
       "ativo": true,
       "ordem": 560,
-      "audioEpecificoUrl": "assets/audio/turmas/geografia/filipe-carota/AUDIO_GEO_9_ANO_PROF_FILIPE_CAROTA.ogg"
+      "audioEpecificoUrl": "assets/audio/turmas/geografia/filipe-carota/AUDIO_GEO_9_ANO_PROF_FILIPE_CAROTA.ogg",
+      "fotoEspecificaUrl": "assets/img/filipe-carota.png"
     },
     {
       "id": "HIS_8_30_SEG_TIC",
@@ -2276,6 +2294,7 @@
       "ativo": true,
       "ordem": 570,
       "audioEpecificoUrl": "assets/audio/turmas/historia/ticiano-castoldi/his_audio_ticiano.mp3",
+      "fotoEspecificaUrl": "assets/img/ticiano-castoldi.png",
       "audioExtraUrl": "assets/audio/turmas/historia/HISTORIA_5_ANO.ogg",
       "audioExtraTitulo": "Áudio produzido por IA narrando a trilha curricular de história para a turma do 5 ano"
     },
@@ -2296,7 +2315,8 @@
       "professorId": "ticiano-castoldi",
       "ativo": true,
       "ordem": 580,
-      "audioEpecificoUrl": "assets/audio/turmas/historia/ticiano-castoldi/his_audio_ticiano.mp3"
+      "audioEpecificoUrl": "assets/audio/turmas/historia/ticiano-castoldi/his_audio_ticiano.mp3",
+      "fotoEspecificaUrl": "assets/img/ticiano-castoldi.png"
     },
 	{
       "id": "AEF_16_00_QUA_TIC",
@@ -2315,7 +2335,8 @@
       "professorId": "ticiano-castoldi",
       "ativo": true,
       "ordem": 610,
-      "audioEpecificoUrl": "assets/audio/turmas/astronomia-e-fe/ticiano_castoldi/aef_audio_ticiano.ogg"
+      "audioEpecificoUrl": "assets/audio/turmas/astronomia-e-fe/ticiano_castoldi/aef_audio_ticiano.ogg",
+      "fotoEspecificaUrl": "assets/audio/turmas/astronomia-e-fe/ticiano_castoldi/aef_foto_ticiano.jpeg"
     },
 	{
       "id": "AEF_17_00_QUA_TIC",
@@ -2334,7 +2355,8 @@
       "professorId": "ticiano-castoldi",
       "ativo": true,
       "ordem": 620,
-      "audioEpecificoUrl": "assets/audio/turmas/astronomia-e-fe/ticiano_castoldi/aef_audio_ticiano.ogg"
+      "audioEpecificoUrl": "assets/audio/turmas/astronomia-e-fe/ticiano_castoldi/aef_audio_ticiano.ogg",
+      "fotoEspecificaUrl": "assets/audio/turmas/astronomia-e-fe/ticiano_castoldi/aef_foto_ticiano.jpeg"
     },
     {
       "id": "HIS_13_30_QUI_FIL",
@@ -2353,7 +2375,8 @@
       "professorId": "filipe-carota",
       "ativo": true,
       "ordem": 590,
-      "audioEpecificoUrl": "assets/audio/turmas/historia/filipe-carota/AUDIO_HIS_9_ANO_PROF_FILIPE_CAROTA.ogg"
+      "audioEpecificoUrl": "assets/audio/turmas/historia/filipe-carota/AUDIO_HIS_9_ANO_PROF_FILIPE_CAROTA.ogg",
+      "fotoEspecificaUrl": "assets/img/filipe-carota.png"
     },
     {
       "id": "CLE_17_AAA_xxx",

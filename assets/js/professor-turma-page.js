@@ -8,6 +8,9 @@
     if (turma && turma.ofertaId) {
       params.set("materia", turma.ofertaId);
     }
+    if (turma && turma.id) {
+      params.set("turma", turma.id);
+    }
     return `professor.html?${params.toString()}`;
   };
 

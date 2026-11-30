@@ -753,8 +753,11 @@
       }
 
       let audioBadges = '';
-      if (t.audioEpecificoUrl) {
+      if (t.audioEpecificoUrl || t.audioEspecificoUrl) {
         audioBadges += ' <span title="Áudio de apresentação configurado">🎙️</span>';
+      }
+      if (t.fotoEspecificaUrl || t.fotoEpecificaUrl || t.fotoProfessorUrl) {
+        audioBadges += ' <span title="Foto específica do professor configurada">🖼️</span>';
       }
       if (t.audioExtraUrl || t.audioTrilhaCurricularUrl || t.audioCurriculoUrl) {
         audioBadges += ' <span title="Áudio extra / trilha curricular configurado">🎧</span>';
@@ -852,10 +855,23 @@
       profTurmas.forEach(t => {
         if (!t.ofertaId) return;
         const of = (data.ofertas || []).find(o => o.id === t.ofertaId);
+        const hasTurmaExclusiva = Boolean(
+          (t.fotoEspecificaUrl && t.fotoEspecificaUrl !== p.fotoUrl) ||
+          (t.fotoEpecificaUrl && t.fotoEpecificaUrl !== p.fotoUrl) ||
+          (t.fotoProfessorUrl && t.fotoProfessorUrl !== p.fotoUrl) ||
+          (Array.isArray(t.apresentacaoEspecifica) && t.apresentacaoEspecifica.length > 0) ||
+          (typeof t.apresentacaoEspecifica === 'string' && t.apresentacaoEspecifica.trim()) ||
+          (Array.isArray(t.biografiaProfessor) && t.biografiaProfessor.length > 0)
+        );
+        const prev = materiaMap.get(t.ofertaId);
         materiaMap.set(t.ofertaId, {
           id: t.ofertaId,
           nome: of ? of.nome : t.ofertaId,
-          exclusiva: Boolean(p.apresentacoesPorMateria && p.apresentacoesPorMateria[t.ofertaId])
+          exclusiva: Boolean(
+            (prev && prev.exclusiva) ||
+            hasTurmaExclusiva ||
+            (p.apresentacoesPorMateria && p.apresentacoesPorMateria[t.ofertaId])
+          )
         });
       });
 
@@ -1398,8 +1414,21 @@
       document.getElementById('turma-form-id-min').value = turma.publico?.idadeMin || '';
       document.getElementById('turma-form-id-max').value = turma.publico?.idadeMax || '';
       document.getElementById('turma-form-rotulo').value = turma.publico?.rotulo || '';
-      document.getElementById('turma-form-audio').value = turma.audioEpecificoUrl || '';
-      document.getElementById('turma-form-audio-titulo').value = turma.audioEpecificoTitulo || turma.audioTitulo || '';
+      document.getElementById('turma-form-audio').value = turma.audioEpecificoUrl || turma.audioEspecificoUrl || '';
+      document.getElementById('turma-form-audio-titulo').value = turma.audioEpecificoTitulo || turma.audioEspecificoTitulo || turma.audioTitulo || '';
+      const fotoProfInput = document.getElementById('turma-form-foto-prof');
+      if (fotoProfInput) {
+        fotoProfInput.value = turma.fotoEspecificaUrl || turma.fotoEpecificaUrl || turma.fotoProfessorUrl || '';
+      }
+      const bioProfInput = document.getElementById('turma-form-bio-prof');
+      if (bioProfInput) {
+        const rawBio = turma.apresentacaoEspecifica ?? turma.apresentacaoEpecifica ?? turma.biografiaEspecifica ?? turma.biografiaProfessor ?? '';
+        bioProfInput.value = Array.isArray(rawBio) ? rawBio.join('\n\n') : (rawBio || '');
+      }
+      const versiculoProfInput = document.getElementById('turma-form-versiculo-prof');
+      if (versiculoProfInput) {
+        versiculoProfInput.value = turma.versiculoEspecifico || turma.versiculoEpecifico || turma.versiculoProfessor || '';
+      }
       document.getElementById('turma-form-audio-extra').value = turma.audioExtraUrl || turma.audioTrilhaCurricularUrl || turma.audioCurriculoUrl || '';
       document.getElementById('turma-form-audio-extra-titulo').value = turma.audioExtraTitulo || turma.audioTrilhaCurricularTitulo || turma.audioCurriculoTitulo || '';
       selMat.value = turma.materialId || '';
@@ -1420,6 +1449,9 @@
       document.getElementById('turma-form-rotulo').value = '';
       document.getElementById('turma-form-audio').value = '';
       document.getElementById('turma-form-audio-titulo').value = '';
+      if (document.getElementById('turma-form-foto-prof')) document.getElementById('turma-form-foto-prof').value = '';
+      if (document.getElementById('turma-form-bio-prof')) document.getElementById('turma-form-bio-prof').value = '';
+      if (document.getElementById('turma-form-versiculo-prof')) document.getElementById('turma-form-versiculo-prof').value = '';
       document.getElementById('turma-form-audio-extra').value = '';
       document.getElementById('turma-form-audio-extra-titulo').value = '';
       selMat.value = '';
@@ -1444,6 +1476,9 @@
     const rotulo = document.getElementById('turma-form-rotulo').value.trim();
     const audioUrl = document.getElementById('turma-form-audio').value.trim();
     const audioTitulo = document.getElementById('turma-form-audio-titulo').value.trim();
+    const fotoProfUrl = document.getElementById('turma-form-foto-prof')?.value.trim() || '';
+    const bioProfRaw = document.getElementById('turma-form-bio-prof')?.value || '';
+    const versiculoProf = document.getElementById('turma-form-versiculo-prof')?.value.trim() || '';
     const audioExtraUrl = document.getElementById('turma-form-audio-extra').value.trim();
     const audioExtraTitulo = document.getElementById('turma-form-audio-extra-titulo').value.trim();
     const materialId = document.getElementById('turma-form-material').value;
@@ -1486,12 +1521,43 @@
       turmaObj.audioEpecificoUrl = audioUrl;
     } else {
       delete turmaObj.audioEpecificoUrl;
+      delete turmaObj.audioEspecificoUrl;
     }
 
     if (audioTitulo) {
       turmaObj.audioEpecificoTitulo = audioTitulo;
     } else {
       delete turmaObj.audioEpecificoTitulo;
+      delete turmaObj.audioEspecificoTitulo;
+    }
+
+    if (fotoProfUrl) {
+      turmaObj.fotoEspecificaUrl = fotoProfUrl;
+    } else {
+      delete turmaObj.fotoEspecificaUrl;
+      delete turmaObj.fotoEpecificaUrl;
+      delete turmaObj.fotoProfessorUrl;
+    }
+
+    const bioProfList = bioProfRaw
+      .split(/\n\s*\n/)
+      .map(p => p.trim())
+      .filter(p => p.length > 0);
+    if (bioProfList.length > 0) {
+      turmaObj.apresentacaoEspecifica = bioProfList;
+    } else {
+      delete turmaObj.apresentacaoEspecifica;
+      delete turmaObj.apresentacaoEpecifica;
+      delete turmaObj.biografiaEspecifica;
+      delete turmaObj.biografiaProfessor;
+    }
+
+    if (versiculoProf) {
+      turmaObj.versiculoEspecifico = versiculoProf;
+    } else {
+      delete turmaObj.versiculoEspecifico;
+      delete turmaObj.versiculoEpecifico;
+      delete turmaObj.versiculoProfessor;
     }
 
     if (audioExtraUrl) {

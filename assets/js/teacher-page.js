@@ -93,41 +93,164 @@
     return null;
   };
 
-  const resolveProfessorPresentation = (professor, materiaKey, turma, data) => {
-    const especifico = findSubjectPresentation(professor, materiaKey, data) || {};
-
-    let biografia = professor.biografia || [];
-    if (Array.isArray(especifico.biografia) && especifico.biografia.length > 0) {
-      biografia = especifico.biografia;
-    } else if (typeof especifico.biografia === "string" && especifico.biografia.trim()) {
-      biografia = especifico.biografia
+  const parseBiografiaValue = (raw) => {
+    if (Array.isArray(raw)) {
+      const cleaned = raw.map((p) => (p || "").toString().trim()).filter(Boolean);
+      return cleaned.length > 0 ? cleaned : null;
+    }
+    if (typeof raw === "string" && raw.trim()) {
+      const cleaned = raw
         .split(/\n\s*\n/)
         .map((p) => p.trim())
         .filter(Boolean);
-    } else if (Array.isArray(turma?.biografiaProfessor) && turma.biografiaProfessor.length > 0) {
-      biografia = turma.biografiaProfessor;
+      return cleaned.length > 0 ? cleaned : null;
     }
+    return null;
+  };
 
-    let audio = professor.audio || null;
-    if (especifico.audio && especifico.audio.url) {
-      audio = especifico.audio;
-    } else if (especifico.audioUrl) {
-      audio = {
-        url: especifico.audioUrl,
-        descricao: especifico.audioDescricao || professor.audio?.descricao || ""
+  const extractCustomFoto = (obj) => {
+    if (!obj || typeof obj !== "object") return null;
+    const raw =
+      obj.fotoEspecificaUrl ||
+      obj.fotoEpecificaUrl ||
+      obj.fotoProfessorUrl ||
+      obj.fotoUrl ||
+      null;
+    return typeof raw === "string" && raw.trim() ? raw.trim() : null;
+  };
+
+  const extractCustomBiografia = (obj) => {
+    if (!obj || typeof obj !== "object") return null;
+    const raw =
+      obj.apresentacaoEspecifica ??
+      obj.apresentacaoEpecifica ??
+      obj.biografiaEspecifica ??
+      obj.biografiaEpecifica ??
+      obj.biografiaProfessor ??
+      obj.biografia ??
+      null;
+    return parseBiografiaValue(raw);
+  };
+
+  const extractCustomVersiculo = (obj) => {
+    if (!obj || typeof obj !== "object") return null;
+    const raw =
+      obj.versiculoEspecifico ??
+      obj.versiculoEpecifico ??
+      obj.versiculoProfessor ??
+      obj.versiculo ??
+      null;
+    return typeof raw === "string" && raw.trim() ? raw.trim() : null;
+  };
+
+  const extractCustomAudio = (obj, defaultDescricao = "") => {
+    if (!obj || typeof obj !== "object") return null;
+    if (obj.audio && typeof obj.audio.url === "string" && obj.audio.url.trim()) {
+      return {
+        url: obj.audio.url.trim(),
+        descricao: obj.audio.descricao || defaultDescricao
       };
+    }
+    const rawUrl =
+      obj.audioUrl ||
+      obj.audioEspecificoUrl ||
+      obj.audioEpecificoUrl ||
+      null;
+    if (typeof rawUrl === "string" && rawUrl.trim()) {
+      return {
+        url: rawUrl.trim(),
+        descricao:
+          obj.audioDescricao ||
+          obj.audioEspecificoTitulo ||
+          obj.audioEpecificoTitulo ||
+          obj.audioTitulo ||
+          defaultDescricao
+      };
+    }
+    return null;
+  };
+
+  const findMatchingTurmas = (professor, materiaKey, currentTurma, data) => {
+    const list = [];
+    if (currentTurma) list.push(currentTurma);
+    if (!professor || !materiaKey) return list;
+
+    const targetNorm = normalizeKey(materiaKey);
+    const targetCompact = normalizeCompact(materiaKey);
+
+    (data?.turmas || []).forEach((t) => {
+      if (!t || t.professorId !== professor.id || t === currentTurma) return;
+      if (
+        normalizeKey(t.ofertaId) === targetNorm ||
+        normalizeCompact(t.ofertaId) === targetCompact
+      ) {
+        list.push(t);
+      }
+    });
+
+    return list;
+  };
+
+  const resolveProfessorPresentation = (professor, materiaKey, turma, data) => {
+    const especifico = findSubjectPresentation(professor, materiaKey, data) || {};
+    const matchingTurmas = findMatchingTurmas(professor, materiaKey, turma, data);
+    const sources = [
+      ...(turma ? [turma] : []),
+      especifico,
+      ...matchingTurmas.filter((t) => t !== turma)
+    ];
+
+    const defaultFoto = professor.fotoUrl || null;
+    const fotoCandidates = sources.map(extractCustomFoto).filter(Boolean);
+    const fotoUrl =
+      fotoCandidates.find((f) => f !== defaultFoto) ||
+      fotoCandidates[0] ||
+      defaultFoto;
+
+    const defaultBio = Array.isArray(professor.biografia) ? professor.biografia : [];
+    const defaultBioJson = JSON.stringify(defaultBio);
+    const bioCandidates = sources.map(extractCustomBiografia).filter(Boolean);
+    const biografia =
+      bioCandidates.find((b) => JSON.stringify(b) !== defaultBioJson) ||
+      bioCandidates[0] ||
+      defaultBio;
+
+    const defaultVersiculo = professor.versiculo || "";
+    const versiculoCandidates = sources.map(extractCustomVersiculo).filter(Boolean);
+    const versiculo =
+      versiculoCandidates.find((v) => v !== defaultVersiculo) ||
+      versiculoCandidates[0] ||
+      defaultVersiculo;
+
+    const defaultAudio = professor.audio || null;
+    const defaultAudioUrl = defaultAudio?.url || "";
+    const defaultAudioDesc = defaultAudio?.descricao || "";
+    const audioCandidates = sources
+      .map((s) => extractCustomAudio(s, defaultAudioDesc))
+      .filter(Boolean);
+    const audio =
+      audioCandidates.find((a) => a.url !== defaultAudioUrl) ||
+      audioCandidates[0] ||
+      defaultAudio;
+
+    let tratamento = especifico.tratamento || turma?.tratamentoProfessor || professor.tratamento;
+    if (
+      !especifico.tratamento &&
+      !turma?.tratamentoProfessor &&
+      materiaKey &&
+      normalizeKey(materiaKey) !== "ingles" &&
+      professor.tratamento === "Teacher"
+    ) {
+      tratamento = "Professora";
     }
 
     return {
       id: professor.id,
       nome: especifico.nome || professor.nome,
-      tratamento: especifico.tratamento || professor.tratamento,
-      fotoUrl: especifico.fotoUrl || turma?.fotoProfessorUrl || professor.fotoUrl,
+      tratamento,
+      fotoUrl,
       biografia,
-      versiculo:
-        especifico.versiculo !== undefined && especifico.versiculo !== ""
-          ? especifico.versiculo
-          : professor.versiculo,
+      versiculo,
       audio
     };
   };
