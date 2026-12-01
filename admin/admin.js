@@ -859,9 +859,12 @@
           (t.fotoEspecificaUrl && t.fotoEspecificaUrl !== p.fotoUrl) ||
           (t.fotoEpecificaUrl && t.fotoEpecificaUrl !== p.fotoUrl) ||
           (t.fotoProfessorUrl && t.fotoProfessorUrl !== p.fotoUrl) ||
-          (Array.isArray(t.apresentacaoEspecifica) && t.apresentacaoEspecifica.length > 0) ||
-          (typeof t.apresentacaoEspecifica === 'string' && t.apresentacaoEspecifica.trim()) ||
-          (Array.isArray(t.biografiaProfessor) && t.biografiaProfessor.length > 0)
+          (t.versiculoEspecifico && t.versiculoEspecifico !== (p.versiculo || '')) ||
+          (t.versiculoEpecifico && t.versiculoEpecifico !== (p.versiculo || '')) ||
+          (t.versiculoProfessor && t.versiculoProfessor !== (p.versiculo || '')) ||
+          (Array.isArray(t.apresentacaoEspecifica) && t.apresentacaoEspecifica.length > 0 && JSON.stringify(t.apresentacaoEspecifica) !== JSON.stringify(p.biografia || [])) ||
+          (typeof t.apresentacaoEspecifica === 'string' && t.apresentacaoEspecifica.trim() && t.apresentacaoEspecifica.trim() !== (p.biografia || []).join('\n\n')) ||
+          (Array.isArray(t.biografiaProfessor) && t.biografiaProfessor.length > 0 && JSON.stringify(t.biografiaProfessor) !== JSON.stringify(p.biografia || []))
         );
         const prev = materiaMap.get(t.ofertaId);
         materiaMap.set(t.ofertaId, {
