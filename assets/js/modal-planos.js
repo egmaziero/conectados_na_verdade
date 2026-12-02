@@ -183,15 +183,13 @@
     renderModalContent(card, FALLBACK_PLANO_DATA);
     setupEvents(modal);
 
-    // Tenta carregar dados atualizados do site-data.example.json ou site-data.json
+    // Tenta carregar a última versão publicada dos dados do site
     try {
-      const dataUrl = "assets/data/site-data.example.json?v=" + Date.now();
-      const res = await fetch(dataUrl);
-      if (res.ok) {
-        const json = await res.json();
-        if (json && json.planoValores && Array.isArray(json.planoValores.itens)) {
-          renderModalContent(card, json.planoValores);
-        }
+      const json = typeof window.loadSiteData === "function"
+        ? await window.loadSiteData("assets/data/")
+        : await fetch("assets/data/site-data.example.json?v=" + Date.now(), { cache: "no-store" }).then((r) => (r.ok ? r.json() : null));
+      if (json && json.planoValores && Array.isArray(json.planoValores.itens)) {
+        renderModalContent(card, json.planoValores);
       }
     } catch (e) {
       // Ignora erro de fetch (ex: ambiente file://), dados de fallback já estão renderizados

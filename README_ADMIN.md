@@ -1,56 +1,45 @@
 # Painel Administrativo — Conectados na Verdade
 
-Este aplicativo web local foi desenvolvido para permitir que qualquer pessoa gerencie e atualize todas as informações do site **Conectados na Verdade** de forma visual, simples e segura.
+Este painel permite gerenciar e atualizar todas as informações do site **Conectados na Verdade** de forma visual, com **salvamento automático no servidor** e **versionamento completo** dos arquivos JSON.
+
+---
+
+## 🌐 Como Funciona no Site Hospedado (PHP)
+
+1. Publique os arquivos do projeto na hospedagem (incluindo as pastas `api/` e `assets/data/versions/`).
+2. Garanta que o PHP (7.4+) tenha permissão de escrita nas pastas:
+   - `assets/data/`
+   - `assets/data/versions/`
+   - `api/` *(para salvar a senha personalizada quando alterada pelo painel)*
+3. Acesse `https://seudominio.com.br/admin.html` (ou `https://seudominio.com.br/admin/`).
+4. Digite a senha do administrador (a validação acontece no servidor via sessão PHP).
+5. Faça as edições desejadas e clique em **"💾 Salvar Alterações"**:
+   - Uma nova versão imutável é gravada automaticamente em `assets/data/versions/site-data.vXXXX_AAAAMMDD_HHMMSS.json`.
+   - O ponteiro `assets/data/latest.json` é atualizado automaticamente para apontar para essa nova versão.
+   - Todas as páginas do site passam a ler a última versão imediatamente (sem problemas de cache antigo).
+   - Nenhuma versão anterior é apagada.
+
+---
+
+## 🔄 Histórico e Restauração de Versões
+
+Na aba **💾 Histórico & Backups**:
+- Veja todas as versões salvas no servidor, com número (`v1`, `v2`, ...), data/hora, tamanho e observação.
+- A versão em uso aparece marcada como **● Versão Atual no Site**.
+- Clique em **📥 Baixar** para baixar o JSON de qualquer versão específica.
+- Clique em **🔄 Restaurar esta versão** para reativar uma versão anterior — o sistema cria uma nova versão no topo do histórico com os dados restaurados, preservando todo o histórico sem perdas.
 
 ---
 
 ## 🔒 Proteção por Senha
 
-O painel conta com uma tela de bloqueio por senha:
-- **Sessão Segura:** Ao fechar a aba ou navegador, o painel é bloqueado automaticamente.
-- **Bloqueio Manual:** Você pode clicar em **"🔒 Bloquear / Sair"** no menu lateral a qualquer momento.
-- **Como Alterar a Senha:** Na aba **⚙️ Configurações & PIX**, há o bloco **"Segurança & Senha de Acesso"** onde você pode definir uma nova senha ou redefinir para a padrão.
+- **Autenticação no Servidor:** No site hospedado em PHP, o login valida a senha no servidor (`api/site-data.php`), cria uma sessão segura (`HttpOnly` / `SameSite=Lax`) e exige token CSRF para salvar, restaurar ou alterar a senha.
+- **Como Alterar a Senha:** Na aba **⚙️ Configurações & PIX**, use o bloco **"Segurança & Senha de Acesso"**. A nova senha é salva com hash seguro (`password_hash`) em `api/auth-store.php` (bloqueado para acesso externo via `.htaccess`).
+- **Bloqueio Manual:** Clique em **"🔒 Bloquear / Sair"** no menu lateral para encerrar a sessão imediatamente.
 
 ---
 
-## ⚡ Como Rodar SEM Python (100% no Navegador)
+## 🖥️ Uso Local (Desenvolvimento)
 
-Você não precisa abrir o terminal e nem de Python instalado!
-
-1. Vá até a pasta do projeto no **Finder**.
-2. Dê um **duplo clique** no arquivo:
-   ```text
-   admin.html
-   ```
-   *(Ele abrirá diretamente no Google Chrome, Safari, Edge ou Firefox)*.
-3. Digite a senha de acesso do administrador.
-4. No topo da tela, clique em **"📂 Abrir Arquivo JSON"** e selecione o arquivo:
-   ```text
-   assets/data/site-data.example.json
-   ```
-   *(Você também pode simplesmente **arrastar e soltar** o arquivo `site-data.example.json` direto para dentro da janela do navegador!)*
-5. Faça as edições desejadas (turmas, professores, matérias, depoimentos, preços, etc.).
-6. Clique em **"💾 Salvar Alterações"**:
-   - No Google Chrome ou Microsoft Edge: o navegador **grava diretamente no arquivo do seu computador**.
-   - Em outros navegadores: ele baixa o arquivo atualizado pronto para você substituir na pasta `assets/data/`.
-
----
-
-## 🖥️ Opção Alternativa: Rodar com Servidor Local (Python)
-
-Se você preferir rodar com um servidor local que abre a porta `8080`:
-
-- **Duplo-clique no Finder:** [`iniciar_admin.command`](file:///Users/erickmaziero/Documents/conectados_na_verdade/iniciar_admin.command)
-- **Ou via Terminal:** `./iniciar_admin.sh`
-
----
-
-## 🧭 O Que Você Pode Fazer no Painel
-
-- **🎓 Turmas**: Criar, editar, filtrar e duplicar turmas com horários, dias da semana (**Seg a Dom**) e preços em Reais (R$).
-- **👩‍🏫 Professores**: Cadastrar nomes, fotos, áudios de apresentação, biografias e versículos.
-- **📚 Matérias & Ofertas**: Gerenciar matérias escolares e turmas ofertadas.
-- **💬 Depoimentos**: Gerenciar depoimentos de pais e alunos em formato texto ou áudio gravado.
-- **📦 Materiais**: Gerenciar kits didáticos, valores e parcelamentos.
-- **⚙️ Configurações & PIX**: Alterar o ano letivo, a chave PIX, programas especiais e a **senha de acesso**.
-- **💾 Histórico & Backups**: O navegador salva cópias automáticas a cada alteração para você nunca perder seus dados.
+- **Servidor Local (Python):** Execute `./iniciar_admin.sh` ou dê duplo-clique em [`iniciar_admin.command`](file:///Users/erickmaziero/Documents/conectados_na_verdade/iniciar_admin.command). O servidor local usa o mesmo esquema de versões (`assets/data/versions/` e `assets/data/latest.json`).
+- **Modo Offline (sem servidor):** Caso abra `admin.html` diretamente pelo arquivo (`file://`), o painel continua funcionando com abertura/gravação direta no disco ou download do JSON.

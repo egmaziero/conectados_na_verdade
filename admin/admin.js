@@ -4,11 +4,31 @@
  */
 
 (() => {
+  // Descobre a raiz do site a partir do caminho de admin/admin.js (funciona em /admin.html, /admin/ ou subpastas)
+  const adminScriptEl =
+    document.currentScript ||
+    document.querySelector('script[src*="admin.js"]');
+  let SITE_ROOT_URL = '';
+  if (adminScriptEl && adminScriptEl.src) {
+    try {
+      SITE_ROOT_URL = new URL('../', adminScriptEl.src).href;
+    } catch (e) {
+      SITE_ROOT_URL = '';
+    }
+  }
+  const PHP_API_URL = `${SITE_ROOT_URL}api/site-data.php`;
+  const DATA_DIR_URL = `${SITE_ROOT_URL}assets/data/`;
+
   // Estado global da aplicação
   const state = {
     data: null,
     fileHandle: null,
-    loadedFileName: 'site-data.example.json',
+    loadedFileName: 'site-data.json',
+    serverMode: 'local', // 'php' | 'python' | 'local'
+    serverAuthenticated: false,
+    serverWritable: true,
+    csrfToken: null,
+    currentVersion: null,
     hasUnsavedChanges: false,
     activeTab: 'dashboard',
     filterTurmas: { search: '', oferta: '', professor: '', status: '' },
@@ -155,23 +175,91 @@
     return stored;
   }
 
-  // Configuração da Tela de Bloqueio (Autenticação)
-  function setupAuth() {
+  function showLockScreen() {
     const lockScreen = document.getElementById('lock-screen');
     const lockInput = document.getElementById('lock-password');
-    const lockToggle = document.getElementById('lock-toggle-pwd');
-    const isAuthed = sessionStorage.getItem('conectados_auth_session') === 'true';
-
     if (lockScreen) {
-      if (isAuthed) {
-        lockScreen.classList.add('hidden');
+      lockScreen.classList.remove('hidden');
+      if (lockInput) {
+        lockInput.value = '';
+        setTimeout(() => lockInput.focus(), 100);
+      }
+    }
+  }
+
+  function hideLockScreen() {
+    const lockScreen = document.getElementById('lock-screen');
+    const lockError = document.getElementById('lock-error');
+    const lockInput = document.getElementById('lock-password');
+    if (lockError) lockError.classList.remove('visible');
+    if (lockScreen) lockScreen.classList.add('hidden');
+    if (lockInput) lockInput.value = '';
+  }
+
+  // Detecta se o painel está rodando em hospedagem PHP, servidor Python local ou modo offline
+  async function detectBackend() {
+    if (window.location.protocol !== 'file:') {
+      // 1. Tenta API PHP (hospedagem)
+      try {
+        const res = await fetch(`${PHP_API_URL}?action=session&t=${Date.now()}`, {
+          credentials: 'same-origin',
+          cache: 'no-store'
+        });
+        const contentType = (res.headers.get('content-type') || '').toLowerCase();
+        if (res.ok && contentType.includes('application/json')) {
+          const info = await res.json();
+          if (info && info.serverMode === 'php') {
+            state.serverMode = 'php';
+            state.serverAuthenticated = Boolean(info.authenticated);
+            state.csrfToken = info.csrfToken || null;
+            state.currentVersion = info.currentVersion || null;
+            state.serverWritable = info.writable !== false;
+            return;
+          }
+        }
+      } catch (e) {}
+
+      // 2. Tenta servidor Python local (admin/server.py)
+      try {
+        const res = await fetch('/api/latest', { cache: 'no-store' });
+        const contentType = (res.headers.get('content-type') || '').toLowerCase();
+        if (res.ok && contentType.includes('application/json')) {
+          const info = await res.json();
+          if (info && info.sucesso && info.data) {
+            state.serverMode = 'python';
+            state.currentVersion = info.version || null;
+            state.serverWritable = true;
+            return;
+          }
+        }
+      } catch (e) {}
+    }
+
+    state.serverMode = 'local';
+  }
+
+  // Configuração da Tela de Bloqueio (Autenticação)
+  function setupAuth() {
+    const lockToggle = document.getElementById('lock-toggle-pwd');
+    const lockInput = document.getElementById('lock-password');
+
+    if (state.serverMode === 'php') {
+      if (state.serverAuthenticated) {
+        hideLockScreen();
       } else {
-        lockScreen.classList.remove('hidden');
-        if (lockInput) setTimeout(() => lockInput.focus(), 100);
+        showLockScreen();
+      }
+    } else {
+      const isAuthed = sessionStorage.getItem('conectados_auth_session') === 'true';
+      if (isAuthed) {
+        hideLockScreen();
+      } else {
+        showLockScreen();
       }
     }
 
-    if (lockToggle && lockInput) {
+    if (lockToggle && lockInput && !lockToggle.dataset.bound) {
+      lockToggle.dataset.bound = '1';
       lockToggle.addEventListener('click', () => {
         if (lockInput.type === 'password') {
           lockInput.type = 'text';
@@ -185,20 +273,62 @@
   }
 
   async function handleLogin() {
-    const lockScreen = document.getElementById('lock-screen');
     const lockInput = document.getElementById('lock-password');
     const lockError = document.getElementById('lock-error');
     const lockCard = document.querySelector('.lock-card');
     if (!lockInput) return;
 
     const typed = lockInput.value;
+
+    // Login autenticado no servidor PHP (hospedagem)
+    if (state.serverMode === 'php') {
+      try {
+        const res = await fetch(`${PHP_API_URL}?action=login`, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: typed })
+        });
+        const resJson = await res.json().catch(() => ({}));
+        if (res.ok && resJson.sucesso) {
+          state.serverAuthenticated = true;
+          state.csrfToken = resJson.csrfToken || null;
+          hideLockScreen();
+          utils.showToast('Acesso autorizado no servidor! Bem-vindo(a).', 'success');
+          if (!state.data) {
+            await loadInitialData();
+          } else if (state.activeTab === 'backups') {
+            renderBackups();
+          }
+          if (!state.serverWritable) {
+            utils.showToast('Atenção: verifique permissão de escrita na pasta assets/data/ no servidor.', 'warning');
+          }
+        } else {
+          if (lockError) {
+            lockError.textContent = resJson.erro || 'Senha incorreta. Tente novamente.';
+            lockError.classList.add('visible');
+          }
+          if (lockCard) {
+            lockCard.classList.add('shake');
+            setTimeout(() => lockCard.classList.remove('shake'), 450);
+          }
+          lockInput.select();
+        }
+      } catch (err) {
+        if (lockError) {
+          lockError.textContent = 'Erro de conexão com o servidor ao validar a senha.';
+          lockError.classList.add('visible');
+        }
+      }
+      return;
+    }
+
+    // Fallback local (Python / file://)
     const hash = await sha256(typed);
 
     if (hash === getStoredPasswordHash()) {
       sessionStorage.setItem('conectados_auth_session', 'true');
-      if (lockError) lockError.classList.remove('visible');
-      if (lockScreen) lockScreen.classList.add('hidden');
-      lockInput.value = '';
+      hideLockScreen();
       utils.showToast('Acesso autorizado! Bem-vindo(a).', 'success');
     } else {
       if (lockError) {
@@ -213,17 +343,19 @@
     }
   }
 
-  function handleLogout() {
-    sessionStorage.removeItem('conectados_auth_session');
-    const lockScreen = document.getElementById('lock-screen');
-    const lockInput = document.getElementById('lock-password');
-    if (lockScreen) {
-      lockScreen.classList.remove('hidden');
-      if (lockInput) {
-        lockInput.value = '';
-        lockInput.focus();
-      }
+  async function handleLogout() {
+    if (state.serverMode === 'php') {
+      try {
+        await fetch(`${PHP_API_URL}?action=logout`, {
+          method: 'POST',
+          credentials: 'same-origin'
+        });
+      } catch (e) {}
+      state.serverAuthenticated = false;
+      state.csrfToken = null;
     }
+    sessionStorage.removeItem('conectados_auth_session');
+    showLockScreen();
     utils.showToast('Painel bloqueado com sucesso.', 'warning');
   }
 
@@ -237,13 +369,6 @@
     const newVal = newInput.value;
     const confirmVal = confirmInput.value;
 
-    const currentHash = await sha256(currentVal);
-    if (currentHash !== getStoredPasswordHash()) {
-      alert('A "Senha Atual" digitada está incorreta.');
-      currentInput.focus();
-      return;
-    }
-
     if (!newVal || newVal.length < 8) {
       alert('A nova senha deve ter no mínimo 8 caracteres.');
       newInput.focus();
@@ -253,6 +378,46 @@
     if (newVal !== confirmVal) {
       alert('A nova senha e a confirmação não coincidem.');
       confirmInput.focus();
+      return;
+    }
+
+    if (state.serverMode === 'php') {
+      try {
+        const res = await fetch(`${PHP_API_URL}?action=change-password`, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-Token': state.csrfToken || ''
+          },
+          body: JSON.stringify({ currentPassword: currentVal, newPassword: newVal })
+        });
+        const resJson = await res.json().catch(() => ({}));
+        if (res.status === 401) {
+          state.serverAuthenticated = false;
+          showLockScreen();
+          utils.showToast('Sessão expirada. Faça login novamente.', 'warning');
+          return;
+        }
+        if (!res.ok || !resJson.sucesso) {
+          alert(resJson.erro || 'Não foi possível alterar a senha no servidor.');
+          currentInput.focus();
+          return;
+        }
+        currentInput.value = '';
+        newInput.value = '';
+        confirmInput.value = '';
+        utils.showToast(`✅ ${resJson.mensagem || 'Senha atualizada no servidor!'}`, 'success');
+      } catch (err) {
+        alert(`Erro ao comunicar com o servidor: ${err.message}`);
+      }
+      return;
+    }
+
+    const currentHash = await sha256(currentVal);
+    if (currentHash !== getStoredPasswordHash()) {
+      alert('A "Senha Atual" digitada está incorreta.');
+      currentInput.focus();
       return;
     }
 
@@ -266,17 +431,48 @@
     utils.showToast('✅ Senha de acesso alterada com sucesso!', 'success');
   }
 
-  function handleResetPassword() {
-    if (confirm('Deseja realmente redefinir a senha de acesso para o padrão inicial?')) {
-      localStorage.removeItem('conectados_admin_pwd_hash');
-      const currentInput = document.getElementById('pwd-current');
-      const newInput = document.getElementById('pwd-new');
-      const confirmInput = document.getElementById('pwd-confirm');
-      if (currentInput) currentInput.value = '';
-      if (newInput) newInput.value = '';
-      if (confirmInput) confirmInput.value = '';
-      utils.showToast('Senha redefinida para o padrão inicial.', 'success');
+  async function handleResetPassword() {
+    if (!confirm('Deseja realmente redefinir a senha de acesso para o padrão inicial?')) {
+      return;
     }
+
+    if (state.serverMode === 'php') {
+      try {
+        const res = await fetch(`${PHP_API_URL}?action=reset-password`, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-Token': state.csrfToken || ''
+          },
+          body: JSON.stringify({})
+        });
+        const resJson = await res.json().catch(() => ({}));
+        if (!res.ok || !resJson.sucesso) {
+          alert(resJson.erro || 'Não foi possível redefinir a senha no servidor.');
+          return;
+        }
+        const currentInput = document.getElementById('pwd-current');
+        const newInput = document.getElementById('pwd-new');
+        const confirmInput = document.getElementById('pwd-confirm');
+        if (currentInput) currentInput.value = '';
+        if (newInput) newInput.value = '';
+        if (confirmInput) confirmInput.value = '';
+        utils.showToast(resJson.mensagem || 'Senha redefinida para o padrão inicial.', 'success');
+      } catch (err) {
+        alert(`Erro ao comunicar com o servidor: ${err.message}`);
+      }
+      return;
+    }
+
+    localStorage.removeItem('conectados_admin_pwd_hash');
+    const currentInput = document.getElementById('pwd-current');
+    const newInput = document.getElementById('pwd-new');
+    const confirmInput = document.getElementById('pwd-confirm');
+    if (currentInput) currentInput.value = '';
+    if (newInput) newInput.value = '';
+    if (confirmInput) confirmInput.value = '';
+    utils.showToast('Senha redefinida para o padrão inicial.', 'success');
   }
 
   // Prevenir saída com alterações pendentes
@@ -289,6 +485,7 @@
 
   // Inicialização
   async function init() {
+    await detectBackend();
     setupAuth();
     setupNavigation();
     setupModals();
@@ -299,27 +496,87 @@
 
   // Carregamento inicial de dados
   async function loadInitialData() {
-    // 1. Tenta carregar do servidor Python se estiver rodando
+    // 1. Hospedagem PHP: carrega sempre a última versão do servidor
+    if (state.serverMode === 'php') {
+      try {
+        const res = await fetch(`${PHP_API_URL}?action=latest&t=${Date.now()}`, {
+          credentials: 'same-origin',
+          cache: 'no-store'
+        });
+        if (res.ok) {
+          const payload = await res.json();
+          if (payload && payload.sucesso && payload.data) {
+            state.currentVersion = payload.version || null;
+            const label = payload.version
+              ? `Versão v${payload.version} (${payload.filename})`
+              : (payload.filename || 'site-data.json');
+            loadJsonData(payload.data, label, null, { silent: !state.serverAuthenticated });
+            return;
+          }
+        }
+      } catch (e) {}
+    }
+
+    // 2. Servidor local Python (admin/server.py)
+    if (state.serverMode === 'python') {
+      try {
+        const res = await fetch(`/api/latest?t=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) {
+          const payload = await res.json();
+          if (payload && payload.sucesso && payload.data) {
+            state.currentVersion = payload.version || null;
+            const label = payload.version
+              ? `Versão v${payload.version} (${payload.filename})`
+              : (payload.filename || 'site-data.json');
+            loadJsonData(payload.data, label);
+            return;
+          }
+        }
+      } catch (e) {}
+
+      try {
+        const res = await fetch('/api/data', { cache: 'no-store' });
+        if (res.ok) {
+          const json = await res.json();
+          loadJsonData(json, 'site-data.json (Servidor Local)');
+          return;
+        }
+      } catch (e) {}
+    }
+
+    // 3. Tenta ler latest.json estático e abrir a última versão
     try {
-      const res = await fetch('/api/data');
-      if (res.ok) {
-        const json = await res.json();
-        loadJsonData(json, 'site-data.example.json (Servidor Local)');
-        return;
+      const manifestRes = await fetch(`${DATA_DIR_URL}latest.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (manifestRes.ok) {
+        const manifest = await manifestRes.json();
+        if (manifest && manifest.file) {
+          const dataRes = await fetch(`${DATA_DIR_URL}${manifest.file}`);
+          if (dataRes.ok) {
+            const json = await dataRes.json();
+            state.currentVersion = manifest.version || null;
+            const label = manifest.version
+              ? `Versão v${manifest.version} (${manifest.filename || manifest.file})`
+              : manifest.file;
+            loadJsonData(json, label);
+            return;
+          }
+        }
       }
     } catch (e) {}
 
-    // 2. Tenta fazer fetch direto do caminho relativo do site
-    try {
-      const res = await fetch('assets/data/site-data.example.json');
-      if (res.ok) {
-        const json = await res.json();
-        loadJsonData(json, 'assets/data/site-data.example.json');
-        return;
-      }
-    } catch (e) {}
+    // 4. Fallback: fetch direto do JSON padrão
+    for (const candidate of ['site-data.json', 'site-data.example.json']) {
+      try {
+        const res = await fetch(`${DATA_DIR_URL}${candidate}?t=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) {
+          const json = await res.json();
+          loadJsonData(json, `assets/data/${candidate}`);
+          return;
+        }
+      } catch (e) {}
+    }
 
-    // 3. Tenta verificar rascunho anterior no localStorage
+    // 5. Tenta verificar rascunho anterior no localStorage
     try {
       const saved = localStorage.getItem('conectados_site_data_draft') || localStorage.getItem('conectados_last_saved_data');
       if (saved) {
@@ -330,11 +587,11 @@
       }
     } catch (e) {}
 
-    // 4. Se não carregou automaticamente (ex: file:// sem permissão de fetch), orienta o usuário
-    updateFileStatusUI(null, 'Nenhum arquivo carregado ainda. Abra ou arraste o site-data.example.json');
+    // 6. Se não carregou automaticamente (ex: file:// sem permissão de fetch), orienta o usuário
+    updateFileStatusUI(null, 'Nenhum arquivo carregado ainda. Abra ou arraste o arquivo JSON');
   }
 
-  function loadJsonData(json, fileName = 'site-data.example.json', handle = null) {
+  function loadJsonData(json, fileName = 'site-data.json', handle = null, options = {}) {
     if (!json || (!json.professores && !json.turmas)) {
       utils.showToast('Arquivo JSON inválido ou incompatível com o site.', 'danger');
       return;
@@ -347,7 +604,9 @@
     utils.markSaved();
     updateFileStatusUI(fileName);
     renderAll();
-    utils.showToast(`Dados de "${fileName}" carregados com sucesso!`, 'success');
+    if (!options.silent) {
+      utils.showToast(`Dados de "${fileName}" carregados com sucesso!`, 'success');
+    }
 
     // Guarda cópia de segurança no localStorage
     try {
@@ -363,11 +622,28 @@
     if (fileName) {
       label.textContent = fileName;
       if (badge) {
-        badge.className = 'status-badge active';
-        badge.textContent = state.fileHandle ? 'Conectado direto ao arquivo (Disco)' : 'Carregado no Navegador';
+        if (state.serverMode === 'php') {
+          if (!state.serverWritable) {
+            badge.className = 'status-badge inactive';
+            badge.textContent = 'Servidor sem permissão de escrita';
+          } else {
+            badge.className = 'status-badge active';
+            badge.textContent = state.currentVersion
+              ? `Salvo automático no site (v${state.currentVersion})`
+              : 'Conectado ao Servidor';
+          }
+        } else if (state.serverMode === 'python') {
+          badge.className = 'status-badge active';
+          badge.textContent = state.currentVersion
+            ? `Servidor Local (v${state.currentVersion})`
+            : 'Servidor Local';
+        } else {
+          badge.className = 'status-badge active';
+          badge.textContent = state.fileHandle ? 'Conectado direto ao arquivo (Disco)' : 'Carregado no Navegador';
+        }
       }
     } else {
-      label.textContent = customMsg || 'Selecione o arquivo site-data.example.json';
+      label.textContent = customMsg || 'Selecione o arquivo JSON do site';
       if (badge) {
         badge.className = 'status-badge inactive';
         badge.textContent = 'Aguardando arquivo';
@@ -458,10 +734,10 @@
     if (input) input.click();
   }
 
-  // --- GRAVAR ALTERAÇÕES (DIRETO NO ARQUIVO OU DOWNLOAD) ---
+  // --- GRAVAR ALTERAÇÕES (SERVIDOR VERSIONADO, DISCO OU DOWNLOAD) ---
   async function saveAllData() {
     if (!state.data) {
-      alert('Nenhum dado carregado para salvar. Abra o arquivo site-data.example.json primeiro.');
+      alert('Nenhum dado carregado para salvar. Abra o arquivo JSON primeiro.');
       return;
     }
 
@@ -477,44 +753,100 @@
       state.data.atualizadoEm = new Date().toISOString().split('T')[0];
       const jsonString = JSON.stringify(state.data, null, 2) + '\n';
 
-      // 2. Salva backup no navegador (localStorage)
+      // 2. Salva backup no navegador (localStorage) como segurança extra
       saveLocalBrowserBackup(state.data);
+
+      // 3. MODO HOSPEDAGEM PHP: grava nova versão automaticamente no site
+      if (state.serverMode === 'php') {
+        const res = await fetch(`${PHP_API_URL}?action=save`, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-Token': state.csrfToken || ''
+          },
+          body: JSON.stringify({
+            data: state.data,
+            note: 'Salvo pelo painel administrativo'
+          })
+        });
+        const resJson = await res.json().catch(() => ({}));
+
+        if (res.status === 401) {
+          state.serverAuthenticated = false;
+          showLockScreen();
+          utils.showToast('Sessão expirada. Faça login novamente e clique em Salvar (suas alterações foram mantidas na tela).', 'warning');
+          return;
+        }
+
+        if (!res.ok || !resJson.sucesso) {
+          throw new Error(resJson.erro || `Falha ao salvar no servidor (HTTP ${res.status}).`);
+        }
+
+        state.currentVersion = resJson.version || state.currentVersion;
+        state.loadedFileName = resJson.version
+          ? `Versão v${resJson.version} (${resJson.filename})`
+          : (resJson.filename || state.loadedFileName);
+        if (resJson.atualizadoEm) {
+          state.data.atualizadoEm = resJson.atualizadoEm;
+        }
+
+        updateFileStatusUI(state.loadedFileName);
+        utils.markSaved();
+        updateCounters();
+        if (state.activeTab === 'backups') {
+          renderBackups();
+        }
+        utils.showToast(`✅ ${resJson.mensagem || 'Nova versão salva automaticamente no site!'}`, 'success');
+        return;
+      }
 
       let savedDirectly = false;
 
-      // 3. Tenta salvar via servidor Python se estiver rodando
-      try {
+      // 4. MODO SERVIDOR PYTHON LOCAL: salva versão em assets/data/versions/
+      if (state.serverMode === 'python') {
         const res = await fetch('/api/save', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(state.data)
+          body: JSON.stringify({
+            data: state.data,
+            note: 'Salvo pelo painel administrativo (local)'
+          })
         });
-        if (res.ok) {
-          const resJson = await res.json();
-          if (resJson.sucesso) {
-            savedDirectly = true;
+        const resJson = await res.json().catch(() => ({}));
+        if (res.ok && resJson.sucesso) {
+          savedDirectly = true;
+          state.currentVersion = resJson.version || state.currentVersion;
+          if (resJson.filename) {
+            state.loadedFileName = resJson.version
+              ? `Versão v${resJson.version} (${resJson.filename})`
+              : resJson.filename;
+            updateFileStatusUI(state.loadedFileName);
           }
+          if (state.activeTab === 'backups') {
+            renderBackups();
+          }
+          utils.showToast(`✅ ${resJson.mensagem || 'Salvo com sucesso no servidor local!'}`, 'success');
         }
-      } catch (e) {}
+      }
 
-      // 4. Se não salvou por servidor, tenta salvar via File System Access API direto no arquivo do disco
+      // 5. Fallback offline: tenta salvar via File System Access API direto no arquivo do disco
       if (!savedDirectly && state.fileHandle && 'createWritable' in state.fileHandle) {
         try {
           const writable = await state.fileHandle.createWritable();
           await writable.write(jsonString);
           await writable.close();
           savedDirectly = true;
+          utils.showToast(`✅ Arquivo "${state.loadedFileName}" salvo diretamente no disco com sucesso!`, 'success');
         } catch (err) {
           console.warn('createWritable falhou:', err);
         }
       }
 
-      // 5. Se não tem servidor e nem permissão de FileSystem direta, dispara download do arquivo atualizado
+      // 6. Último recurso (offline sem servidor e sem FileSystem API): baixa o JSON
       if (!savedDirectly) {
-        downloadJsonFile(jsonString, state.loadedFileName || 'site-data.example.json');
-        utils.showToast('📥 Arquivo atualizado baixado! Substitua-o na pasta assets/data/', 'success');
-      } else {
-        utils.showToast(`✅ Arquivo "${state.loadedFileName}" salvo diretamente no disco com sucesso!`, 'success');
+        downloadJsonFile(jsonString, 'site-data.json');
+        utils.showToast('📥 Modo offline: arquivo atualizado baixado!', 'success');
       }
 
       utils.markSaved();
@@ -530,14 +862,15 @@
     }
   }
 
-  function downloadJsonFile(content = null, fileName = 'site-data.example.json') {
+  function downloadJsonFile(content = null, fileName = null) {
     if (!state.data) return;
     const text = content || (JSON.stringify(state.data, null, 2) + '\n');
+    const cleanName = fileName || (state.currentVersion ? `site-data.v${String(state.currentVersion).padStart(4, '0')}.json` : 'site-data.json');
     const blob = new Blob([text], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = fileName;
+    a.download = cleanName;
     document.body.appendChild(a);
     a.click();
     setTimeout(() => {
@@ -621,7 +954,8 @@
     const atualizadoEl = document.getElementById('topbar-atualizado');
     if (atualizadoEl && data.atualizadoEm) {
       const [ano, mes, dia] = data.atualizadoEm.split('-');
-      atualizadoEl.textContent = `Atualizado em: ${dia}/${mes}/${ano}`;
+      const vTag = state.currentVersion ? ` • Versão ativa: v${state.currentVersion}` : '';
+      atualizadoEl.textContent = `Atualizado em: ${dia}/${mes}/${ano}${vTag}`;
     }
   }
 
@@ -1231,38 +1565,50 @@
   }
 
   // =========================================================================
-  // ABA 8: HISTÓRICO & BACKUPS
+  // ABA 8: HISTÓRICO & BACKUPS (VERSÕES NO SERVIDOR + RASCUNHOS LOCAIS)
   // =========================================================================
   async function renderBackups() {
     const container = document.getElementById('backups-list');
     if (!container) return;
 
-    let items = [];
+    let serverVersions = [];
+    let localItems = [];
 
-    // Tenta obter do servidor se estiver rodando
-    try {
-      const res = await fetch('/api/backups');
-      if (res.ok) {
-        const json = await res.json();
-        if (json.backups && json.backups.length > 0) {
-          items = json.backups.map(b => ({
-            tipo: 'servidor',
-            nome: b.arquivo,
-            dataHora: b.criadoEm,
-            detalhe: `${(b.tamanho / 1024).toFixed(1)} KB (na pasta backups)`
-          }));
+    // 1. Busca versões salvas no servidor (PHP ou Python local)
+    if (state.serverMode === 'php') {
+      try {
+        const res = await fetch(`${PHP_API_URL}?action=versions&t=${Date.now()}`, {
+          credentials: 'same-origin',
+          cache: 'no-store'
+        });
+        if (res.ok) {
+          const json = await res.json();
+          if (json && json.sucesso && Array.isArray(json.versions)) {
+            serverVersions = json.versions;
+          }
         }
-      }
-    } catch (e) {}
+      } catch (e) {}
+    } else if (state.serverMode === 'python') {
+      try {
+        const res = await fetch(`/api/versions?t=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) {
+          const json = await res.json();
+          const list = json.versions || json.backups || [];
+          if (Array.isArray(list)) {
+            serverVersions = list;
+          }
+        }
+      } catch (e) {}
+    }
 
-    // Sempre junta com os backups locais do navegador
+    // 2. Rascunhos locais do navegador (localStorage)
     try {
       const localBackups = JSON.parse(localStorage.getItem('conectados_backups_history') || '[]');
       localBackups.forEach(lb => {
-        items.push({
+        localItems.push({
           tipo: 'local',
           id: lb.id,
-          nome: `Backup Local (${lb.fileName})`,
+          nome: `Rascunho Local (${lb.fileName || 'site-data.json'})`,
           dataHora: lb.timestamp,
           detalhe: `${lb.turmasCount} turmas, ${lb.profsCount} professores`,
           data: lb.data
@@ -1270,28 +1616,84 @@
       });
     } catch (e) {}
 
-    if (items.length === 0) {
-      container.innerHTML = '<p style="color:var(--text-dim); padding:20px; text-align:center;">Nenhum backup registrado ainda. Eles são criados automaticamente sempre que você clica em "Salvar Alterações".</p>';
+    window._cachedBackups = localItems;
+
+    if (serverVersions.length === 0 && localItems.length === 0) {
+      container.innerHTML = '<p style="color:var(--text-dim); padding:20px; text-align:center;">Nenhuma versão registrada ainda. Uma nova versão é criada automaticamente sempre que você clica em "Salvar Alterações".</p>';
       return;
     }
 
-    container.innerHTML = items.map((b, idx) => `
-      <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 16px; border-bottom:1px solid var(--border-subtle); background:white; border-radius:var(--radius-md); margin-bottom:8px;">
-        <div>
-          <strong>${b.nome}</strong><br>
-          <span style="font-size:12px; color:var(--text-dim);">${b.dataHora} • ${b.detalhe}</span>
-        </div>
-        <div>
-          ${b.tipo === 'servidor' 
-            ? `<button class="btn btn-secondary btn-sm" onclick="app.restoreServerBackup('${b.nome}')">🔄 Restaurar do Disco</button>` 
-            : `<button class="btn btn-secondary btn-sm" onclick="app.restoreLocalBackup(${idx})">🔄 Restaurar Rascunho</button>`
-          }
-        </div>
-      </div>
-    `).join('');
+    let html = '';
 
-    // Armazena temporariamente para restauração
-    window._cachedBackups = items;
+    if (serverVersions.length > 0) {
+      html += `
+        <div style="margin-bottom: 20px;">
+          <h4 style="margin: 0 0 10px 0; color: var(--primary); font-size: 14px;">
+            ☁️ Versões Salvas no Site (${serverVersions.length})
+          </h4>
+          ${serverVersions.map((v) => {
+            const fname = v.filename || v.arquivo;
+            const safeFname = utils.escapeHtml(fname);
+            const vNum = v.version ? `v${v.version}` : 'Backup';
+            const sizeKb = v.size != null ? `${(v.size / 1024).toFixed(1)} KB` : (v.tamanho != null ? `${(v.tamanho / 1024).toFixed(1)} KB` : '');
+            const counts = (v.turmas != null && v.professores != null)
+              ? `${v.turmas} turmas, ${v.professores} professores`
+              : '';
+            const details = [v.criadoEm || v.createdAt || '', sizeKb, counts].filter(Boolean).join(' • ');
+            const noteHtml = v.note
+              ? `<div style="font-size:12px; color:var(--text-muted); margin-top:2px;">${utils.escapeHtml(v.note)}</div>`
+              : '';
+            const currentBadge = v.isCurrent
+              ? '<span style="display:inline-block; background:#e6f6ec; color:#137333; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; margin-left:8px;">● Versão Atual no Site</span>'
+              : '';
+            const restoreBtn = v.isCurrent
+              ? ''
+              : `<button class="btn btn-primary btn-sm" onclick="app.restoreServerBackup('${safeFname}')">🔄 Restaurar esta versão</button>`;
+
+            return `
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:12px 16px; border:1px solid ${v.isCurrent ? '#81c995' : 'var(--border-subtle)'}; background:${v.isCurrent ? '#f7fdf9' : 'white'}; border-radius:var(--radius-md); margin-bottom:8px;">
+                <div>
+                  <div style="display:flex; align-items:center; flex-wrap:wrap; gap:4px;">
+                    <span style="display:inline-block; background:var(--bg-sidebar); color:var(--primary); font-weight:700; font-size:12px; padding:2px 8px; border-radius:6px;">${utils.escapeHtml(vNum)}</span>
+                    <strong style="font-size:13.5px;">${safeFname}</strong>
+                    ${currentBadge}
+                  </div>
+                  <div style="font-size:12px; color:var(--text-dim); margin-top:4px;">${utils.escapeHtml(details)}</div>
+                  ${noteHtml}
+                </div>
+                <div style="display:flex; gap:8px; align-items:center;">
+                  <button class="btn btn-secondary btn-sm" onclick="app.downloadServerVersion('${safeFname}')">📥 Baixar</button>
+                  ${restoreBtn}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    if (localItems.length > 0) {
+      html += `
+        <div>
+          <h4 style="margin: 0 0 10px 0; color: var(--text-muted); font-size: 13px;">
+            💻 Rascunhos Locais deste Navegador (${localItems.length})
+          </h4>
+          ${localItems.map((b, idx) => `
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:10px 14px; border:1px solid var(--border-subtle); background:white; border-radius:var(--radius-md); margin-bottom:8px;">
+              <div>
+                <strong style="font-size:13px;">${utils.escapeHtml(b.nome)}</strong><br>
+                <span style="font-size:12px; color:var(--text-dim);">${utils.escapeHtml(b.dataHora)} • ${utils.escapeHtml(b.detalhe)}</span>
+              </div>
+              <div>
+                <button class="btn btn-secondary btn-sm" onclick="app.restoreLocalBackup(${idx})">🔄 Carregar Rascunho</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    container.innerHTML = html;
   }
 
   // =========================================================================
@@ -2405,21 +2807,50 @@
       utils.markUnsaved();
       renderAll();
     },
+    downloadServerVersion: (fn) => {
+      if (!fn) return;
+      const url = state.serverMode === 'php'
+        ? `${PHP_API_URL}?action=download&file=${encodeURIComponent(fn)}`
+        : `/api/download?file=${encodeURIComponent(fn)}`;
+      window.location.href = url;
+    },
     restoreServerBackup: async (fn) => {
-      if (!confirm(`Restaurar o backup "${fn}" do disco?`)) return;
+      if (!confirm(`Restaurar a versão "${fn}"?\n\nEla será publicada como a nova versão mais recente do site (nenhuma versão anterior será apagada).`)) return;
       try {
-        const res = await fetch('/api/restore', {
+        const endpoint = state.serverMode === 'php'
+          ? `${PHP_API_URL}?action=restore`
+          : '/api/restore';
+        const headers = { 'Content-Type': 'application/json' };
+        if (state.serverMode === 'php' && state.csrfToken) {
+          headers['X-CSRF-Token'] = state.csrfToken;
+        }
+        const res = await fetch(endpoint, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          headers,
           body: JSON.stringify({ arquivo: fn })
         });
-        const json = await res.json();
-        if (json.sucesso) {
-          state.data = json.data;
-          utils.markSaved();
-          renderAll();
-          utils.showToast(json.mensagem, 'success');
+        const json = await res.json().catch(() => ({}));
+        if (res.status === 401 && state.serverMode === 'php') {
+          state.serverAuthenticated = false;
+          showLockScreen();
+          utils.showToast('Sessão expirada. Faça login novamente.', 'warning');
+          return;
         }
+        if (!res.ok || !json.sucesso) {
+          throw new Error(json.erro || 'Não foi possível restaurar a versão.');
+        }
+        state.data = json.data;
+        state.currentVersion = json.version || state.currentVersion;
+        if (json.filename) {
+          state.loadedFileName = json.version
+            ? `Versão v${json.version} (${json.filename})`
+            : json.filename;
+          updateFileStatusUI(state.loadedFileName);
+        }
+        utils.markSaved();
+        renderAll();
+        utils.showToast(`✅ ${json.mensagem || 'Versão restaurada com sucesso!'}`, 'success');
       } catch (err) {
         alert('Erro ao restaurar: ' + err.message);
       }

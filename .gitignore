@@ -1,1 +1,5 @@
 .DS_Store
+api/auth-store.php
+assets/data/.save.lock
+assets/data/.tmp_*
+assets/data/versions/.tmp_*

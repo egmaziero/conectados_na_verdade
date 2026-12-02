@@ -133,13 +133,11 @@
   async function init() {
     setupShareWhatsApp();
     try {
-      const dataUrl = "assets/data/site-data.example.json?v=" + Date.now();
-      const res = await fetch(dataUrl);
-      if (res.ok) {
-        const json = await res.json();
-        if (json && json.planoValores && Array.isArray(json.planoValores.itens)) {
-          renderValores(json.planoValores);
-        }
+      const json = typeof window.loadSiteData === "function"
+        ? await window.loadSiteData("assets/data/")
+        : await fetch("assets/data/site-data.example.json?v=" + Date.now(), { cache: "no-store" }).then((r) => (r.ok ? r.json() : null));
+      if (json && json.planoValores && Array.isArray(json.planoValores.itens)) {
+        renderValores(json.planoValores);
       }
     } catch (e) {
       // Ignora erro de fetch (ex: ambiente offline/file://)

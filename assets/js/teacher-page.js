@@ -278,11 +278,15 @@
     return;
   }
 
-  fetch("assets/data/site-data.example.json")
-    .then((response) => {
-      if (!response.ok) throw new Error("Falha ao carregar os perfis.");
-      return response.json();
-    })
+  const loadData = typeof window.loadSiteData === "function"
+    ? () => window.loadSiteData("assets/data/")
+    : () => fetch("assets/data/site-data.example.json?t=" + Date.now(), { cache: "no-store" })
+        .then((response) => {
+          if (!response.ok) throw new Error("Falha ao carregar os perfis.");
+          return response.json();
+        });
+
+  loadData()
     .then((data) => {
       const turma = turmaParam
         ? (data.turmas || []).find((item) => item.id === turmaParam && item.ativo)

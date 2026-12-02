@@ -61,11 +61,15 @@
     return card;
   };
 
-  fetch(DATA_URL)
-    .then((r) => {
-      if (!r.ok) throw new Error("Falha ao carregar os dados.");
-      return r.json();
-    })
+  const loadData = typeof window.loadSiteData === "function"
+    ? () => window.loadSiteData("../assets/data/")
+    : () => fetch(DATA_URL + "?t=" + Date.now(), { cache: "no-store" })
+        .then((r) => {
+          if (!r.ok) throw new Error("Falha ao carregar os dados.");
+          return r.json();
+        });
+
+  loadData()
     .then((data) => {
       const depoimentos = data.depoimentos ?? [];
       const visíveis = depoimentos.filter((d) => {

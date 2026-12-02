@@ -2,12 +2,14 @@
 """
 Servidor local do Painel Administrativo de Conectados na Verdade.
 Roda em Python 3 puro sem dependências externas.
+Usa a mesma estrutura versionada de produção (assets/data/versions/ + assets/data/latest.json).
 """
 
 import http.server
 import socketserver
 import json
 import os
+import re
 import sys
 import shutil
 import datetime
@@ -19,87 +21,234 @@ import mimetypes
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ADMIN_DIR = os.path.join(BASE_DIR, 'admin')
 DATA_DIR = os.path.join(BASE_DIR, 'assets', 'data')
+VERSIONS_DIR = os.path.join(DATA_DIR, 'versions')
 BACKUP_DIR = os.path.join(DATA_DIR, 'backups')
 
+LATEST_MANIFEST = os.path.join(DATA_DIR, 'latest.json')
 PRIMARY_JSON = os.path.join(DATA_DIR, 'site-data.example.json')
 PRODUCTION_JSON = os.path.join(DATA_DIR, 'site-data.json')
 
+VERSION_FILENAME_RE = re.compile(r'^site-data\.v(\d{1,6})_(\d{8}_\d{6})\.json$')
+
 # Garantir existência de diretórios
-os.makedirs(BACKUP_DIR, exist_ok=True)
+os.makedirs(VERSIONS_DIR, exist_ok=True)
 os.makedirs(os.path.join(BASE_DIR, 'assets', 'img'), exist_ok=True)
 os.makedirs(os.path.join(BASE_DIR, 'assets', 'audio'), exist_ok=True)
 
-def get_active_json_path():
-    """Retorna o caminho do arquivo JSON principal existente."""
-    if os.path.exists(PRIMARY_JSON):
-        return PRIMARY_JSON
-    if os.path.exists(PRODUCTION_JSON):
-        return PRODUCTION_JSON
-    return PRIMARY_JSON
 
-def load_data():
-    """Carrega os dados JSON do arquivo ativo."""
-    path = get_active_json_path()
-    if not os.path.exists(path):
-        return {"erro": "Arquivo de dados não encontrado", "professores": [], "turmas": []}
-    with open(path, 'r', encoding='utf-8') as f:
-        return json.load(f)
+def parse_version_number(filename):
+    m = VERSION_FILENAME_RE.match(filename)
+    return int(m.group(1)) if m else 0
 
-def create_backup():
-    """Cria uma cópia de segurança com timestamp."""
-    source = get_active_json_path()
-    if not os.path.exists(source):
+
+def read_manifest():
+    if not os.path.isfile(LATEST_MANIFEST):
         return None
-    timestamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
-    backup_filename = f"site-data_backup_{timestamp}.json"
-    backup_path = os.path.join(BACKUP_DIR, backup_filename)
-    shutil.copy2(source, backup_path)
-    return backup_filename
-
-def save_data(data):
-    """Salva os dados nos arquivos JSON ativos e cria backup."""
-    # Validação mínima
-    if not isinstance(data, dict):
-        raise ValueError("Os dados enviados devem ser um objeto JSON.")
-    
-    # 1. Cria backup prévio
-    backup_file = create_backup()
-    
-    # 2. Atualiza data de atualização
-    data['atualizadoEm'] = datetime.datetime.now().strftime('%Y-%m-%d')
-    
-    # 3. Salva no arquivo primário
-    with open(PRIMARY_JSON, 'w', encoding='utf-8') as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
-        f.write('\n')
-        
-    # 4. Mantém site-data.json sincronizado caso exista ou seja criado
     try:
-        with open(PRODUCTION_JSON, 'w', encoding='utf-8') as f:
-            json.dump(data, f, indent=2, ensure_ascii=False)
-            f.write('\n')
-    except Exception as e:
-        print(f"Aviso ao sincronizar {PRODUCTION_JSON}: {e}")
-        
+        with open(LATEST_MANIFEST, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+            return data if isinstance(data, dict) else None
+    except Exception:
+        return None
+
+
+def list_versions():
+    manifest = read_manifest()
+    meta_by_file = {}
+    if manifest and isinstance(manifest.get('versions'), list):
+        for entry in manifest['versions']:
+            if isinstance(entry, dict) and entry.get('filename'):
+                meta_by_file[entry['filename']] = entry
+
+    active_file = os.path.basename(manifest.get('file', '')) if manifest else ''
+    items = []
+
+    if os.path.isdir(VERSIONS_DIR):
+        for fname in os.listdir(VERSIONS_DIR):
+            if not VERSION_FILENAME_RE.match(fname):
+                continue
+            fpath = os.path.join(VERSIONS_DIR, fname)
+            if not os.path.isfile(fpath):
+                continue
+            stat = os.stat(fpath)
+            meta = meta_by_file.get(fname, {})
+            created_iso = meta.get('createdAt') or datetime.datetime.fromtimestamp(stat.st_mtime).astimezone().isoformat(timespec='seconds')
+            try:
+                dt = datetime.datetime.fromisoformat(created_iso)
+                criado_em = dt.strftime('%d/%m/%Y %H:%M:%S')
+            except Exception:
+                criado_em = datetime.datetime.fromtimestamp(stat.st_mtime).strftime('%d/%m/%Y %H:%M:%S')
+
+            items.append({
+                "version": parse_version_number(fname),
+                "filename": fname,
+                "arquivo": fname,
+                "file": f"versions/{fname}",
+                "createdAt": created_iso,
+                "criadoEm": criado_em,
+                "size": stat.st_size,
+                "tamanho": stat.st_size,
+                "turmas": meta.get("turmas"),
+                "professores": meta.get("professores"),
+                "note": meta.get("note", ""),
+                "isCurrent": (active_file != '' and fname == active_file),
+            })
+
+    items.sort(key=lambda x: (x['version'], x['filename']), reverse=True)
+    if items and not any(x['isCurrent'] for x in items):
+        items[0]['isCurrent'] = True
+    return items
+
+
+def load_latest():
+    manifest = read_manifest()
+    if manifest and manifest.get('file'):
+        fname = os.path.basename(manifest['file'])
+        vpath = os.path.join(VERSIONS_DIR, fname)
+        if VERSION_FILENAME_RE.match(fname) and os.path.isfile(vpath):
+            with open(vpath, 'r', encoding='utf-8') as f:
+                return {
+                    "version": manifest.get('version', parse_version_number(fname)),
+                    "filename": fname,
+                    "file": f"versions/{fname}",
+                    "updatedAt": manifest.get('updatedAt'),
+                    "data": json.load(f),
+                }
+
+    versions = list_versions()
+    if versions:
+        newest = versions[0]
+        vpath = os.path.join(VERSIONS_DIR, newest['filename'])
+        with open(vpath, 'r', encoding='utf-8') as f:
+            return {
+                "version": newest['version'],
+                "filename": newest['filename'],
+                "file": newest['file'],
+                "updatedAt": newest['createdAt'],
+                "data": json.load(f),
+            }
+
+    for path in (PRODUCTION_JSON, PRIMARY_JSON):
+        if os.path.isfile(path):
+            with open(path, 'r', encoding='utf-8') as f:
+                return {
+                    "version": 0,
+                    "filename": os.path.basename(path),
+                    "file": os.path.basename(path),
+                    "updatedAt": None,
+                    "data": json.load(f),
+                }
+
     return {
-        "sucesso": True,
-        "atualizadoEm": data['atualizadoEm'],
-        "backupCriado": backup_file,
-        "mensagem": "Dados salvos com sucesso!"
+        "version": 0,
+        "filename": "site-data.json",
+        "file": "site-data.json",
+        "updatedAt": None,
+        "data": {"erro": "Arquivo de dados não encontrado", "professores": [], "turmas": []},
     }
 
+
+def atomic_write(target_path, content):
+    directory = os.path.dirname(target_path)
+    os.makedirs(directory, exist_ok=True)
+    tmp_path = os.path.join(directory, f".tmp_{os.getpid()}_{datetime.datetime.now().timestamp()}")
+    with open(tmp_path, 'w', encoding='utf-8') as f:
+        f.write(content)
+    os.replace(tmp_path, target_path)
+
+
+def save_data(data, note="Salvo pelo painel administrativo (local)"):
+    """Salva uma nova versão imutável em assets/data/versions/ e atualiza latest.json."""
+    if not isinstance(data, dict):
+        raise ValueError("Os dados enviados devem ser um objeto JSON.")
+    if not isinstance(data.get('professores'), list) or not isinstance(data.get('turmas'), list):
+        raise ValueError("Estrutura inválida: campos 'professores' e 'turmas' são obrigatórios.")
+
+    existing = list_versions()
+    max_version = max((v['version'] for v in existing), default=0)
+
+    now = datetime.datetime.now().astimezone()
+    now_iso = now.isoformat(timespec='seconds')
+    now_date = now.strftime('%Y-%m-%d')
+    ts = now.strftime('%Y%m%d_%H%M%S')
+
+    next_version = max_version + 1
+    data['atualizadoEm'] = now_date
+    encoded = json.dumps(data, indent=2, ensure_ascii=False) + '\n'
+
+    new_filename = f"site-data.v{next_version:04d}_{ts}.json"
+    new_rel = f"versions/{new_filename}"
+    new_path = os.path.join(VERSIONS_DIR, new_filename)
+
+    # 1. Grava nova versão imutável
+    atomic_write(new_path, encoded)
+
+    # 2. Atualiza manifesto latest.json
+    new_entry = {
+        "version": next_version,
+        "filename": new_filename,
+        "file": new_rel,
+        "createdAt": now_iso,
+        "size": len(encoded.encode('utf-8')),
+        "turmas": len(data.get('turmas', [])),
+        "professores": len(data.get('professores', [])),
+        "note": note or "Salvo pelo painel administrativo (local)",
+    }
+
+    history = [new_entry]
+    for ev in existing:
+        if ev['filename'] == new_filename:
+            continue
+        history.append({
+            "version": ev['version'],
+            "filename": ev['filename'],
+            "file": ev['file'],
+            "createdAt": ev['createdAt'],
+            "size": ev['size'],
+            "turmas": ev['turmas'],
+            "professores": ev['professores'],
+            "note": ev['note'],
+        })
+
+    manifest = {
+        "version": next_version,
+        "filename": new_filename,
+        "file": new_rel,
+        "updatedAt": now_iso,
+        "atualizadoEm": now_date,
+        "note": new_entry['note'],
+        "versions": history,
+    }
+    atomic_write(LATEST_MANIFEST, json.dumps(manifest, indent=2, ensure_ascii=False) + '\n')
+
+    # 3. Sincroniza arquivos legados
+    for legacy_path in (PRODUCTION_JSON, PRIMARY_JSON):
+        try:
+            atomic_write(legacy_path, encoded)
+        except Exception as e:
+            print(f"Aviso ao sincronizar {legacy_path}: {e}")
+
+    return {
+        "sucesso": True,
+        "version": next_version,
+        "filename": new_filename,
+        "file": new_rel,
+        "atualizadoEm": now_date,
+        "updatedAt": now_iso,
+        "mensagem": f"Versão v{next_version} salva com sucesso!",
+    }
+
+
 class AdminHandler(http.server.SimpleHTTPRequestHandler):
-    """Handler HTTP customizado com rotas de API para o CRUD."""
+    """Handler HTTP customizado com rotas de API para o CRUD e versionamento."""
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=BASE_DIR, **kwargs)
 
     def log_message(self, format, *args):
-        # Log mais limpo no terminal
         sys.stdout.write(f"[{datetime.datetime.now().strftime('%H:%M:%S')}] {format % args}\n")
 
     def send_json(self, data, status_code=200):
-        """Envia resposta JSON com headers apropriados."""
         payload = json.dumps(data, ensure_ascii=False).encode('utf-8')
         self.send_response(status_code)
         self.send_header('Content-Type', 'application/json; charset=utf-8')
@@ -110,47 +259,70 @@ class AdminHandler(http.server.SimpleHTTPRequestHandler):
         self.wfile.write(payload)
 
     def do_OPTIONS(self):
-        """Responde requisições de pre-flight CORS se necessário."""
         self.send_response(204)
         self.send_header('Access-Control-Allow-Origin', '*')
         self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
-        self.send_header('Access-Control-Allow-Headers', 'Content-Type')
+        self.send_header('Access-Control-Allow-Headers', 'Content-Type, X-CSRF-Token')
         self.end_headers()
 
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
+        query = urllib.parse.parse_qs(parsed.query)
 
-        # Rotas da API
         if path == '/api/data':
             try:
-                data = load_data()
-                self.send_json(data)
+                latest = load_latest()
+                self.send_json(latest['data'])
             except Exception as e:
                 self.send_json({"erro": str(e)}, status_code=500)
             return
 
-        elif path == '/api/backups':
+        elif path == '/api/latest':
             try:
-                backups = []
-                if os.path.exists(BACKUP_DIR):
-                    for fname in sorted(os.listdir(BACKUP_DIR), reverse=True):
-                        if fname.endswith('.json'):
-                            fpath = os.path.join(BACKUP_DIR, fname)
-                            stat = os.stat(fpath)
-                            backups.append({
-                                "arquivo": fname,
-                                "tamanho": stat.st_size,
-                                "criadoEm": datetime.datetime.fromtimestamp(stat.st_mtime).strftime('%d/%m/%Y %H:%M:%S')
-                            })
-                self.send_json({"backups": backups})
+                latest = load_latest()
+                self.send_json({"sucesso": True, **latest})
             except Exception as e:
-                self.send_json({"erro": str(e)}, status_code=500)
+                self.send_json({"sucesso": False, "erro": str(e)}, status_code=500)
+            return
+
+        elif path in ('/api/versions', '/api/backups'):
+            try:
+                versions = list_versions()
+                active = next((v for v in versions if v['isCurrent']), versions[0] if versions else None)
+                self.send_json({
+                    "sucesso": True,
+                    "activeVersion": active['version'] if active else None,
+                    "activeFile": active['file'] if active else None,
+                    "versions": versions,
+                    "backups": versions,
+                })
+            except Exception as e:
+                self.send_json({"sucesso": False, "erro": str(e)}, status_code=500)
+            return
+
+        elif path == '/api/download':
+            fname = os.path.basename((query.get('file') or [''])[0])
+            if not VERSION_FILENAME_RE.match(fname):
+                self.send_json({"sucesso": False, "erro": "Nome de arquivo inválido."}, status_code=400)
+                return
+            fpath = os.path.join(VERSIONS_DIR, fname)
+            if not os.path.isfile(fpath):
+                self.send_json({"sucesso": False, "erro": "Versão não encontrada."}, status_code=404)
+                return
+            with open(fpath, 'rb') as f:
+                content = f.read()
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json; charset=utf-8')
+            self.send_header('Content-Disposition', f'attachment; filename="{fname}"')
+            self.send_header('Content-Length', str(len(content)))
+            self.end_headers()
+            self.wfile.write(content)
             return
 
         elif path == '/api/stats':
             try:
-                data = load_data()
+                data = load_latest()['data']
                 stats = {
                     "professores": len(data.get("professores", [])),
                     "turmas": len(data.get("turmas", [])),
@@ -165,13 +337,11 @@ class AdminHandler(http.server.SimpleHTTPRequestHandler):
                 self.send_json({"erro": str(e)}, status_code=500)
             return
 
-        # Rota inicial do admin: / ou /admin -> serve admin/index.html
         if path in ('/', '/admin', '/admin/'):
             index_path = os.path.join(ADMIN_DIR, 'index.html')
             self.serve_file(index_path, 'text/html; charset=utf-8')
             return
 
-        # Rota de arquivos do admin (admin.css, admin.js, etc.)
         if path.startswith('/admin/'):
             rel_path = path[len('/admin/'):]
             target_path = os.path.join(ADMIN_DIR, rel_path)
@@ -180,21 +350,25 @@ class AdminHandler(http.server.SimpleHTTPRequestHandler):
                 self.serve_file(target_path, mime or 'application/octet-stream')
                 return
 
-        # Rota normal de arquivos estáticos do site (assets, etc.)
         super().do_GET()
 
     def do_POST(self):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
 
-        # Ler corpo da requisição
         content_length = int(self.headers.get('Content-Length', 0))
         body = self.rfile.read(content_length)
 
         if path == '/api/save':
             try:
                 payload = json.loads(body.decode('utf-8'))
-                res = save_data(payload)
+                if isinstance(payload, dict) and isinstance(payload.get('data'), dict):
+                    data = payload['data']
+                    note = str(payload.get('note', '')).strip()
+                else:
+                    data = payload
+                    note = ''
+                res = save_data(data, note=note)
                 self.send_json(res)
             except Exception as e:
                 self.send_json({"sucesso": False, "erro": str(e)}, status_code=500)
@@ -203,39 +377,26 @@ class AdminHandler(http.server.SimpleHTTPRequestHandler):
         elif path == '/api/restore':
             try:
                 payload = json.loads(body.decode('utf-8'))
-                backup_filename = payload.get('arquivo')
-                if not backup_filename:
-                    self.send_json({"erro": "Nome do arquivo de backup não informado."}, status_code=400)
+                arquivo = os.path.basename(str(payload.get('arquivo', '')))
+                if not VERSION_FILENAME_RE.match(arquivo):
+                    self.send_json({"sucesso": False, "erro": "Nome do arquivo de versão inválido."}, status_code=400)
                     return
 
-                backup_path = os.path.join(BACKUP_DIR, os.path.basename(backup_filename))
-                if not os.path.exists(backup_path):
-                    self.send_json({"erro": "Arquivo de backup não encontrado."}, status_code=404)
+                target_path = os.path.join(VERSIONS_DIR, arquivo)
+                if not os.path.isfile(target_path):
+                    self.send_json({"sucesso": False, "erro": "Arquivo de versão não encontrado."}, status_code=404)
                     return
 
-                # Cria backup de segurança do estado antes de restaurar
-                pre_restore_backup = create_backup()
-
-                # Carrega o arquivo do backup
-                with open(backup_path, 'r', encoding='utf-8') as f:
+                with open(target_path, 'r', encoding='utf-8') as f:
                     restored_data = json.load(f)
 
-                # Salva nos arquivos ativos
-                with open(PRIMARY_JSON, 'w', encoding='utf-8') as f:
-                    json.dump(restored_data, f, indent=2, ensure_ascii=False)
-                    f.write('\n')
-
-                if os.path.exists(PRODUCTION_JSON):
-                    with open(PRODUCTION_JSON, 'w', encoding='utf-8') as f:
-                        json.dump(restored_data, f, indent=2, ensure_ascii=False)
-                        f.write('\n')
-
-                self.send_json({
-                    "sucesso": True,
-                    "mensagem": f"Backup '{backup_filename}' restaurado com sucesso!",
-                    "backupAnterior": pre_restore_backup,
-                    "data": restored_data
-                })
+                src_version = parse_version_number(arquivo)
+                res = save_data(restored_data, note=f"Restaurado da versão v{src_version} ({arquivo})")
+                restored_data['atualizadoEm'] = res['atualizadoEm']
+                res['data'] = restored_data
+                res['restoredFrom'] = arquivo
+                res['mensagem'] = f"Versão v{src_version} restaurada e publicada como nova versão v{res['version']}!"
+                self.send_json(res)
             except Exception as e:
                 self.send_json({"sucesso": False, "erro": str(e)}, status_code=500)
             return
@@ -243,9 +404,8 @@ class AdminHandler(http.server.SimpleHTTPRequestHandler):
         elif path == '/api/upload':
             try:
                 payload = json.loads(body.decode('utf-8'))
-                # payload: { "tipo": "img" | "audio", "subpasta": "...", "nomeArquivo": "...", "conteudoBase64": "..." }
                 import base64
-                tipo = payload.get('tipo', 'img') # 'img' ou 'audio'
+                tipo = payload.get('tipo', 'img')
                 nome_arquivo = payload.get('nomeArquivo')
                 b64_data = payload.get('conteudoBase64')
                 subpasta = payload.get('subpasta', '')
@@ -254,13 +414,10 @@ class AdminHandler(http.server.SimpleHTTPRequestHandler):
                     self.send_json({"erro": "Arquivo ou dados incompletos."}, status_code=400)
                     return
 
-                # Remove cabeçalho data:image/png;base64, se houver
                 if ',' in b64_data:
                     b64_data = b64_data.split(',', 1)[1]
 
                 file_bytes = base64.b64decode(b64_data)
-
-                # Sanitizar nome
                 clean_name = os.path.basename(nome_arquivo).replace(' ', '_')
                 target_folder = os.path.join(BASE_DIR, 'assets', tipo)
                 if subpasta:
@@ -285,7 +442,6 @@ class AdminHandler(http.server.SimpleHTTPRequestHandler):
         self.send_error(404, "Rota POST não encontrada")
 
     def serve_file(self, file_path, content_type):
-        """Serve um arquivo local com o content-type informado."""
         try:
             with open(file_path, 'rb') as f:
                 content = f.read()
@@ -298,8 +454,8 @@ class AdminHandler(http.server.SimpleHTTPRequestHandler):
         except Exception as e:
             self.send_error(500, f"Erro ao ler arquivo: {e}")
 
+
 def find_available_port(start_port=8080, max_attempts=20):
-    """Encontra uma porta disponível a partir da porta inicial."""
     import socket
     for port in range(start_port, start_port + max_attempts):
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
@@ -310,11 +466,11 @@ def find_available_port(start_port=8080, max_attempts=20):
                 continue
     return start_port
 
+
 def run_server():
     port = find_available_port(8080)
     server_address = ('127.0.0.1', port)
 
-    # Permitir reuso rápido da porta
     socketserver.TCPServer.allow_reuse_address = True
     with socketserver.TCPServer(server_address, AdminHandler) as httpd:
         url = f"http://localhost:{port}/"
@@ -324,12 +480,11 @@ def run_server():
         print(f" Servidor iniciado com sucesso!")
         print(f" Endereço: {url}")
         print(f" Pasta de dados: {DATA_DIR}")
-        print(f" Backups automáticos: {BACKUP_DIR}")
+        print(f" Versões salvas: {VERSIONS_DIR}")
         print("-" * 60)
         print(" Pressione Ctrl+C para encerrar o servidor.")
         print("=" * 60)
 
-        # Abrir navegador automaticamente
         try:
             webbrowser.open(url)
         except Exception:
@@ -339,6 +494,7 @@ def run_server():
             httpd.serve_forever()
         except KeyboardInterrupt:
             print("\nEncerrando servidor administrativo. Até logo!")
+
 
 if __name__ == '__main__':
     run_server()

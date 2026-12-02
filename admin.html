@@ -180,15 +180,15 @@
             <!-- GUIA RÁPIDO PARA NÃO TÉCNICOS -->
             <div class="card">
               <div class="card-header">
-                <h3 class="card-title">👋 Como usar este painel sem Python ou Terminal</h3>
+                <h3 class="card-title">👋 Como funciona o salvamento automático</h3>
               </div>
               <p style="margin-bottom: 16px; color: var(--text-muted);">
-                Este arquivo funciona <strong>diretamente no seu navegador</strong>. Ele manipula os dados do site através de formulários visuais simples.
+                O painel carrega automaticamente a <strong>última versão</strong> publicada dos dados do site e salva cada alteração como uma nova versão no servidor.
               </p>
               <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 12px;">
                 <div style="background: var(--bg-sidebar); padding: 16px; border-radius: var(--radius-md); border-left: 4px solid var(--primary);">
-                  <strong>1. Abra o Arquivo</strong>
-                  <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">Clique em <strong>"📂 Abrir Arquivo JSON"</strong> acima (ou arraste o arquivo <code>assets/data/site-data.example.json</code> direto nesta janela).</p>
+                  <strong>1. Carregamento Automático</strong>
+                  <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">Ao entrar no painel, a versão mais recente do JSON já é carregada automaticamente (ou você pode importar um arquivo manualmente).</p>
                 </div>
                 <div style="background: var(--bg-sidebar); padding: 16px; border-radius: var(--radius-md); border-left: 4px solid var(--accent);">
                   <strong>2. Faça as Alterações</strong>
@@ -196,7 +196,7 @@
                 </div>
                 <div style="background: var(--bg-sidebar); padding: 16px; border-radius: var(--radius-md); border-left: 4px solid var(--success);">
                   <strong>3. Clique em Salvar</strong>
-                  <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">O navegador salva diretamente no arquivo do seu computador (no Chrome/Edge) ou disponibiliza o download imediato.</p>
+                  <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">Uma nova versão numerada é salva automaticamente no servidor e o site passa a ler essa versão imediatamente. Versões antigas ficam preservadas em <strong>Histórico &amp; Backups</strong>.</p>
                 </div>
               </div>
             </div>
@@ -626,9 +626,9 @@
             <div class="card">
               <div class="card-header">
                 <div>
-                  <h3 class="card-title">Cópias de Segurança & Histórico</h3>
+                  <h3 class="card-title">Versões Salvas & Histórico</h3>
                   <p style="font-size: 13px; color: var(--text-dim);">
-                    Sempre que você clica em "Salvar Alterações", uma cópia é guardada no histórico para você recuperar se precisar.
+                    Cada salvamento gera uma nova versão numerada no servidor. O site lê sempre a última versão, e você pode restaurar ou baixar qualquer versão anterior sem perder histórico.
                   </p>
                 </div>
                 <div style="display: flex; gap: 8px;">

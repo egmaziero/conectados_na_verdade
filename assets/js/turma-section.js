@@ -18,8 +18,12 @@
     return;
   }
 
-  fetch("assets/data/site-data.example.json")
-    .then((response) => response.json())
+  const loadData = typeof window.loadSiteData === "function"
+    ? () => window.loadSiteData("assets/data/")
+    : () => fetch("assets/data/site-data.example.json?t=" + Date.now(), { cache: "no-store" })
+        .then((response) => response.json());
+
+  loadData()
     .then((data) => {
       const turma = data.turmas.find((item) => item.id === turmaId && item.ativo);
       if (!turma) {
