@@ -1247,6 +1247,16 @@
       ]
     },
     {
+      "id": "the-maker-cientistas",
+      "nome": "The Maker - Cientistas",
+      "cargaSemanalMinutos": 60,
+      "precoCentavos": 5300,
+      "rota": "materia.html?materia=the-maker-cientistas",
+      "ofertaIds": [
+        "the-maker-cientistas"
+      ]
+    },
+	{
       "id": "the-maker-exploradores",
       "nome": "The Maker - Exploradores",
       "cargaSemanalMinutos": 60,
@@ -1254,6 +1264,16 @@
       "rota": "materia.html?materia=the-maker-exploradores",
       "ofertaIds": [
         "the-maker-exploradores"
+      ]
+    },
+	{
+      "id": "the-maker-investigadores",
+      "nome": "The Maker - Investigadores",
+      "cargaSemanalMinutos": 60,
+      "precoCentavos": 5300,
+      "rota": "materia.html?materia=the-maker-investigadores",
+      "ofertaIds": [
+        "the-maker-investigadores"
       ]
     },
     {
@@ -1419,10 +1439,24 @@
       "ativo": true
     },
     {
+      "id": "the-maker-cientistas",
+      "nome": "The Maker cientistas",
+      "materiaId": "the-maker-cientistas",
+      "rota": "turmas/turmas-the-maker-cientistas.html",
+      "ativo": true
+    }
+	{
       "id": "the-maker-exploradores",
       "nome": "The Maker Exploradores",
       "materiaId": "the-maker-exploradores",
       "rota": "turmas/turmas-the-maker-exploradores.html",
+      "ativo": true
+    }
+	{
+      "id": "the-maker-investigadores",
+      "nome": "The Maker investigadores",
+      "materiaId": "the-maker-investigadores",
+      "rota": "turmas/turmas-the-maker-investigadores.html",
       "ativo": true
     }
   ],
