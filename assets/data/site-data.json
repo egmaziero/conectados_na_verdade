@@ -1462,6 +1462,36 @@
   ],
   "turmas": [
     {
+      "id": "ING_11_SEG_A_QUI_MAR",
+      "ofertaId": "ingles",
+      "publico": {
+        "nivel": "iniciante",
+        "idadeMin": 4,
+        "idadeMax": 6
+      },
+      "horaInicio": "16:00",
+      "dias": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "duracaoMinutos": 30,
+      "professorId": "karine-guillem",
+      "ativo": true,
+      "ordem": 10,
+      "audioEpecificoUrl": "assets/audio/turmas/ingles/karine-guillem/ka_audio.ogg",
+      "materialId": "infantil",
+      "fotoEspecificaUrl": "assets/img/karine-guillem.png",
+      "apresentacaoEspecifica": [
+        "Me chamo Karine, tenho 21 anos, sou filha da Tânia e do Ronei e irmã do Lehel.",
+        "Moro em Porto Alegre, RS, e congrego na igreja Brasa Zona Norte, onde sirvo no ministério infantil e de comunicação.",
+        "Sou cristã desde que nasci, alfabetizada em inglês e graduanda em biomedicina. Tive a oportunidade de vivenciar a primeira infância na Inglaterra, aprendendo o inglês como primeira língua.",
+        "Amo ensinar e estou animada para contribuir com o aprendizado da língua inglesa."
+      ],
+      "versiculoEspecifico": ""
+    },
+	{
       "id": "ING_16_SEG_A_QUI_KAR",
       "ofertaId": "ingles",
       "publico": {
@@ -3395,17 +3425,17 @@
       "ativo": true,
       "ordem": 860
     },
-    {
+	{
       "id": "THE_16_00_TER_MAT",
       "ofertaId": "the-maker-cientistas",
       "publico": {
-        "nivel": "",
+        "nivel": "iniciante",
         "idadeMin": 11,
         "idadeMax": 13
       },
       "horaInicio": "16:00",
       "dias": [
-        2
+        4
       ],
       "duracaoMinutos": 60,
       "professorId": "matheus-dias-magnani",
