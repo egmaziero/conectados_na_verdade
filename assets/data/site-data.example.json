@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "atualizadoEm": "2026-11-03",
+  "atualizadoEm": "2026-12-03",
   "configuracao": {
     "moeda": "BRL",
     "idioma": "pt-BR",
@@ -407,6 +407,32 @@
         "Graduado e pós-graduado com ampla experiência na capacitação de famílias e educadores cristãos pela AECEP."
       ],
       "ativo": true
+    },
+    {
+      "id": "michele",
+      "nome": "Michele",
+      "tratamento": "Teacher",
+      "fotoUrl": null,
+      "rota": "professor.html?professor=michele",
+      "biografia": [],
+      "ativo": true
+    },
+    {
+      "id": "matheus-dias-magnani",
+      "nome": "Matheus Dias Magnani",
+      "tratamento": "Professor",
+      "fotoUrl": "assets/audio/turmas/the-maker/matheus-dias-magnani.png",
+      "rota": "professor.html?professor=matheus-dias-magnani",
+      "biografia": [
+        "Escravo de Cristo e apaixonado pelo propósito de glorificar a Deus em todas as áreas da vida. Tenho 24 anos, sou casado com Mariana Ribeiro, com quem completo quatro anos de casamento, e atuo como missionário e líder de jovens. Também participo ativamente de movimentos universitários e colaboro na plantação de uma igreja em Ouro Preto, Minas Gerais.\nTenho experiência no desenvolvimento e na aplicação de projetos Maker e STEAM, tendo atuado em iniciativas como Projeto Circuito STEAM Brasil, Zapty Club Maker, ID BIRD EDUCATION e na renomada Zoom Education for Life.\nPossuo formação nas áreas de Marketing e Design, além de diversos cursos livres em Teologia. Sou apaixonado pelo estudo das Escrituras, pela teologia cristã, pela leitura e pela produção de conhecimento. Tenho como propósito aprofundar minha formação teológica e, futuramente, dedicar-me também à escrita e ao ministério pastoral.\nBusco integrar a ciência, criatividade e fé cristã, sempre considerando a centralidade de Jesus e os princípios e valores das Escrituras em minha atuação educacional e ministerial. Quero despertar nas crianças, jovens e adolescentes, o senso de propósito e admiração pela Criação e pelo Criador."
+      ],
+      "ativo": true,
+      "versiculo": "“Em todas estas coisas, porém, somos mais que vencedores, por meio daquele que nos amou. Porque eu estou bem certo de que nem a morte, nem a vida, nem os anjos, nem os principados, nem as coisas do presente, nem do porvir, nem os poderes, nem a altura, nem a profundidade, nem qualquer outra criatura poderá separar-nos do amor de Deus, que está em Cristo Jesus, nosso Senhor.” Romanos 8:37-39",
+      "audio": {
+        "url": "assets/audio/turmas/the-maker/matheus-dias-magnani.ogg",
+        "descricao": "Conheça o professor Matheus em sua própria voz."
+      },
+      "instagram": "matheusdmagnani"
     }
   ],
   "depoimentos": [
@@ -1219,6 +1245,36 @@
       "ofertaIds": [
         "historia"
       ]
+    },
+    {
+      "id": "the-maker-exploradores",
+      "nome": "The Maker - Exploradores",
+      "cargaSemanalMinutos": 60,
+      "precoCentavos": 5300,
+      "rota": "materia.html?materia=the-maker-exploradores",
+      "ofertaIds": [
+        "the-maker-exploradores"
+      ]
+    },
+    {
+      "id": "espanhol-i",
+      "nome": "Espanhol I",
+      "cargaSemanalMinutos": 60,
+      "precoCentavos": 5300,
+      "rota": "materia.html?materia=espanhol-i",
+      "ofertaIds": [
+        "espanhol-i"
+      ]
+    },
+    {
+      "id": "projeto-de-vida",
+      "nome": "Projeto de Vida e Empreendedorismo",
+      "cargaSemanalMinutos": 60,
+      "precoCentavos": 530000,
+      "rota": "materia.html?materia=projeto-de-vida",
+      "ofertaIds": [
+        "projeto-de-vida"
+      ]
     }
   ],
   "ofertas": [
@@ -1314,10 +1370,10 @@
       "ativo": true
     },
     {
-      "id": "clube-leitura",
-      "nome": "Clube da Leitura",
-      "materiaId": "clube-leitura",
-      "rota": "turmas/turmas-clube-leitura.html",
+      "id": "book-club",
+      "nome": "Book Club",
+      "materiaId": "",
+      "rota": "turmas/turmas-book-club.html",
       "ativo": true
     },
     {
@@ -1354,39 +1410,23 @@
       "materiaId": "xadrez",
       "rota": "turmas/turmas-xadrez.html",
       "ativo": true
+    },
+    {
+      "id": "projeto-de-vida",
+      "nome": "Projeto de Vida e Empreendedorismo",
+      "materiaId": "projeto-de-vida",
+      "rota": "turmas/turmas-projeto-de-vida.html",
+      "ativo": true
+    },
+    {
+      "id": "the-maker-exploradores",
+      "nome": "The Maker Exploradores",
+      "materiaId": "the-maker-exploradores",
+      "rota": "turmas/turmas-the-maker-exploradores.html",
+      "ativo": true
     }
   ],
   "turmas": [
-    {
-      "id": "ING_11_SEG_A_QUI_MAR",
-      "ofertaId": "ingles",
-      "publico": {
-        "nivel": "iniciante",
-        "idadeMin": 4,
-        "idadeMax": 6
-      },
-      "horaInicio": "11:00",
-      "dias": [
-        1,
-        2,
-        3,
-        4
-      ],
-      "duracaoMinutos": 30,
-      "professorId": "mariana-lacerda",
-      "ativo": true,
-      "ordem": 10,
-      "audioEpecificoUrl": "assets/audio/turmas/ingles/mariana-lacerda/ING_11_SEG_A_QUI_MAR.ogg",
-      "materialId": "infantil",
-      "fotoEspecificaUrl": "assets/img/mariana-lacerda.png",
-      "apresentacaoEspecifica": [
-        "Sou casada há 2 anos com o Davi e mãe da Ana Cecília, de 9 meses.",
-        "Moro em Porto Alegre, RS, e congrego na igreja Brasa Zona Norte, onde sirvo nos ministérios de crianças e adolescentes.",
-        "Sou filha de Deus, cristã desde berço. Sou missionária em tempo integral há 6 anos e foi no campo missionário que descobri o chamado para ensinar.",
-        "Atuo há 6 anos como professora de português e inglês, mas também tenho experiência com turmas de educação infantil e ensino fundamental."
-      ],
-      "versiculoEspecifico": ""
-    },
     {
       "id": "ING_16_SEG_A_QUI_KAR",
       "ofertaId": "ingles",
@@ -1421,11 +1461,11 @@
       "id": "ING_10_30_SEG_A_QUI_MAR",
       "ofertaId": "ingles",
       "publico": {
-        "nivel": "iniciante",
+        "nivel": "Iniciante - Toddlers",
         "idadeMin": 6,
         "idadeMax": 8
       },
-      "horaInicio": "10:30",
+      "horaInicio": "8:30",
       "dias": [
         1,
         2,
@@ -1437,7 +1477,6 @@
       "ativo": true,
       "ordem": 30,
       "audioEpecificoUrl": "assets/audio/turmas/ingles/mariana-lacerda/ING_10_30_SEG_A_QUI_MAR.ogg",
-      "materialId": "infantil",
       "fotoEspecificaUrl": "assets/img/mariana-lacerda.png",
       "apresentacaoEspecifica": [
         "Sou casada há 2 anos com o Davi e mãe da Ana Cecília, de 9 meses.",
@@ -1445,39 +1484,7 @@
         "Sou filha de Deus, cristã desde berço. Sou missionária em tempo integral há 6 anos e foi no campo missionário que descobri o chamado para ensinar.",
         "Atuo há 6 anos como professora de português e inglês, mas também tenho experiência com turmas de educação infantil e ensino fundamental."
       ],
-      "versiculoEspecifico": ""
-    },
-    {
-      "id": "ING_13_30_SEG_A_QUI_TAN",
-      "ofertaId": "ingles",
-      "publico": {
-        "nivel": "iniciante",
-        "idadeMin": 8,
-        "idadeMax": 10
-      },
-      "horaInicio": "13:30",
-      "dias": [
-        1,
-        2,
-        3,
-        4
-      ],
-      "duracaoMinutos": 30,
-      "professorId": "tania-guillem",
-      "ativo": true,
-      "ordem": 40,
-      "audioEpecificoUrl": "assets/audio/turmas/ingles/tania-guillem/tania_audio.ogg",
-      "materialId": "infantil",
-      "fotoEspecificaUrl": "assets/img/tania-guillem.png",
-      "apresentacaoEspecifica": [
-        "Sou formada em Letras – Português/ Inglês e suas respectivas Literaturas.",
-        "Pós graduada em Gestão Escolar e em Orientação. Leciono Inglês há 20 anos. ",
-        "Deus me deu a oportunidade de morar por 2 anos e 4 meses na Inglaterra. ",
-        "Neste período estudei na escola Open Heart fazendo um curso de extensão e servi na igreja Hub Church atuando como líder do ministério Infantil.",
-        "Por este tempo, obtive minha certificação de proficiência da Universidade de Cambridge em UK.",
-        "Amo trabalhar com o ensino da Língua Inglesa com os pequenos e acredito no grande potencial que cada um deles tem para a aquisição de um novo idioma."
-      ],
-      "versiculoEspecifico": ""
+      "precoCentavos": 10200
     },
     {
       "id": "ING_14_00_SEG_A_QUI_TAN",
@@ -1540,36 +1547,6 @@
         "Neste período estudei na escola Open Heart fazendo um curso de extensão e servi na igreja Hub Church atuando como líder do ministério Infantil.",
         "Por este tempo, obtive minha certificação de proficiência da Universidade de Cambridge em UK.",
         "Amo trabalhar com o ensino da Língua Inglesa com os pequenos e acredito no grande potencial que cada um deles tem para a aquisição de um novo idioma."
-      ],
-      "versiculoEspecifico": ""
-    },
-    {
-      "id": "ING_08_SEG_A_QUI_MAR",
-      "ofertaId": "ingles",
-      "publico": {
-        "nivel": "básico",
-        "idadeMin": 8,
-        "idadeMax": 12
-      },
-      "horaInicio": "08:00",
-      "dias": [
-        1,
-        2,
-        3,
-        4
-      ],
-      "duracaoMinutos": 30,
-      "professorId": "mariana-lacerda",
-      "ativo": true,
-      "ordem": 70,
-      "audioEpecificoUrl": "assets/audio/turmas/ingles/mariana-lacerda/ING_08_SEG_A_QUI_MAR.ogg",
-      "materialId": "material-teens",
-      "fotoEspecificaUrl": "assets/img/mariana-lacerda.png",
-      "apresentacaoEspecifica": [
-        "Sou casada há 2 anos com o Davi e mãe da Ana Cecília, de 9 meses.",
-        "Moro em Porto Alegre, RS, e congrego na igreja Brasa Zona Norte, onde sirvo nos ministérios de crianças e adolescentes.",
-        "Sou filha de Deus, cristã desde berço. Sou missionária em tempo integral há 6 anos e foi no campo missionário que descobri o chamado para ensinar.",
-        "Atuo há 6 anos como professora de português e inglês, mas também tenho experiência com turmas de educação infantil e ensino fundamental."
       ],
       "versiculoEspecifico": ""
     },
@@ -1660,35 +1637,6 @@
         "Moro em Porto Alegre, RS, e congrego na igreja Brasa Zona Norte, onde sirvo no ministério infantil e de comunicação.",
         "Sou cristã desde que nasci, alfabetizada em inglês e graduanda em biomedicina. Tive a oportunidade de vivenciar a primeira infância na Inglaterra, aprendendo o inglês como primeira língua.",
         "Amo ensinar e estou animada para contribuir com o aprendizado da língua inglesa."
-      ],
-      "versiculoEspecifico": ""
-    },
-    {
-      "id": "ING_07_30_SEG_A_QUI_MAR",
-      "ofertaId": "ingles",
-      "publico": {
-        "nivel": "médio com gramática",
-        "rotulo": "Adolescentes e Adultos"
-      },
-      "horaInicio": "07:30",
-      "dias": [
-        1,
-        2,
-        3,
-        4
-      ],
-      "duracaoMinutos": 30,
-      "professorId": "mariana-lacerda",
-      "ativo": true,
-      "ordem": 110,
-      "audioEpecificoUrl": "assets/audio/turmas/ingles/mariana-lacerda/ING_07_30_SEG_A_QUI_MAR.ogg",
-      "materialId": "material-teens",
-      "fotoEspecificaUrl": "assets/img/mariana-lacerda.png",
-      "apresentacaoEspecifica": [
-        "Sou casada há 2 anos com o Davi e mãe da Ana Cecília, de 9 meses.",
-        "Moro em Porto Alegre, RS, e congrego na igreja Brasa Zona Norte, onde sirvo nos ministérios de crianças e adolescentes.",
-        "Sou filha de Deus, cristã desde berço. Sou missionária em tempo integral há 6 anos e foi no campo missionário que descobri o chamado para ensinar.",
-        "Atuo há 6 anos como professora de português e inglês, mas também tenho experiência com turmas de educação infantil e ensino fundamental."
       ],
       "versiculoEspecifico": ""
     },
@@ -1813,7 +1761,8 @@
         "Sou serva do Altíssimo, esposa, mãe de 4 filhos. Há mais de 15 anos me dedico à vocação de ensinar, somando vivência no ensino regular e no ministério infantil. Atualmente, leciono Ciências, Química e Física online para alunos a partir de 8 anos utilizando recursos que promovem a iniciação científica através do deslumbramento.",
         "Praticante da AEP, junto a fé e rigor acadêmico através da minha formação em Pedagogia, Licenciatura em Química, Tecnologia de Alimentos e estudos Teológicos pela Escola Charles Spurgeon."
       ],
-      "versiculoEspecifico": "João 3:16"
+      "versiculoEspecifico": "João 3:16",
+      "precoCentavos": 10200
     },
     {
       "id": "IFQ_13_30_QUI_LUC",
@@ -1832,14 +1781,14 @@
       "professorId": "luciana-guimaraes",
       "ativo": true,
       "ordem": 210,
-      "materialId": "material-teens",
       "audioEpecificoUrl": "assets/audio/turmas/fisica-quimica/luciana-guimaraes/int_qui_fis_audio_luciana.ogg",
       "fotoEspecificaUrl": "assets/img/luciana-guimaraes.png",
       "apresentacaoEspecifica": [
         "Sou serva do Altíssimo, esposa, mãe de 4 filhos. Há mais de 15 anos me dedico à vocação de ensinar, somando vivência no ensino regular e no ministério infantil. Atualmente, leciono Ciências, Química e Física online para alunos a partir de 8 anos utilizando recursos que promovem a iniciação científica através do deslumbramento.",
         "Praticante da AEP, junto a fé e rigor acadêmico através da minha formação em Pedagogia, Licenciatura em Química, Tecnologia de Alimentos e estudos Teológicos pela Escola Charles Spurgeon."
       ],
-      "versiculoEspecifico": "João 3:16"
+      "versiculoEspecifico": "João 3:16",
+      "precoCentavos": 10200
     },
     {
       "id": "IFQ_13_30_QUA_LUC",
@@ -1858,14 +1807,14 @@
       "professorId": "luciana-guimaraes",
       "ativo": true,
       "ordem": 220,
-      "materialId": "material-teens",
       "audioEpecificoUrl": "assets/audio/turmas/fisica-quimica/luciana-guimaraes/int_qui_fis_audio_luciana.ogg",
       "fotoEspecificaUrl": "assets/img/luciana-guimaraes.png",
       "apresentacaoEspecifica": [
         "Sou serva do Altíssimo, esposa, mãe de 4 filhos. Há mais de 15 anos me dedico à vocação de ensinar, somando vivência no ensino regular e no ministério infantil. Atualmente, leciono Ciências, Química e Física online para alunos a partir de 8 anos utilizando recursos que promovem a iniciação científica através do deslumbramento.",
         "Praticante da AEP, junto a fé e rigor acadêmico através da minha formação em Pedagogia, Licenciatura em Química, Tecnologia de Alimentos e estudos Teológicos pela Escola Charles Spurgeon."
       ],
-      "versiculoEspecifico": "João 3:16"
+      "versiculoEspecifico": "João 3:16",
+      "precoCentavos": 10200
     },
     {
       "id": "ESP_17_QUI_FUL",
@@ -2130,7 +2079,8 @@
         "Margaret é voluntária da JOCUM há mais de 35 anos, dedicando-se com fervor tanto no Brasil quanto no exterior. Casada e mãe de família, tem um desejo ardente de ver a palavra de Deus acessível aos povos em sua língua materna.",
         "Margaret agora é Mestre em Linguística Aplicada à Tradução Bíblica pela University of the Nations. Ela concentra seus esforços no ministério da tradução oral da Bíblia para uma comunidade no Mato Grosso."
       ],
-      "versiculoEspecifico": "Josué 1:8"
+      "versiculoEspecifico": "Josué 1:8",
+      "precoCentavos": 5300
     },
     {
       "id": "HEB_17_QUI_MAR",
@@ -2341,10 +2291,9 @@
       },
       "horaInicio": "GRAV",
       "dias": [
-        2,
-        4
+        1
       ],
-      "duracaoMinutos": 120,
+      "duracaoMinutos": 20,
       "professorId": "luisa-dresch",
       "ativo": true,
       "ordem": 410,
@@ -2352,7 +2301,7 @@
       "apresentacaoEspecifica": [
         "Arquiteta, pedagoga com especialização em língua inglesa, cursando especialização por princípios pela faculdade Dunamis, tem mais de 15 anos de experiência em aulas de inglês, esposa e mãe e acima de tudo é discípula de Jesus."
       ],
-      "versiculoEspecifico": ""
+      "precoCentavos": 20300
     },
     {
       "id": "POR_13_30_TER_QUI_LUI",
@@ -2376,7 +2325,7 @@
       "apresentacaoEspecifica": [
         "Arquiteta, pedagoga com especialização em língua inglesa, cursando especialização por princípios pela faculdade Dunamis, tem mais de 15 anos de experiência em aulas de inglês, esposa e mãe e acima de tudo é discípula de Jesus."
       ],
-      "versiculoEspecifico": ""
+      "precoCentavos": 20300
     },
     {
       "id": "POR_13_30_TER_QUI_LUZ",
@@ -2405,7 +2354,8 @@
         "Sou cristã e tenho como propósito ensinar a língua Portuguesa para anunciar o amor de Jesus.",
         "Sou professora licenciada em Língua Portuguesa, inglesa e literatura desde 2010, pós graduada em metodologia de ensino de língua estrangeira e Portuguesa e tenho cursos de formação na área. Trabalho com aulas online desde 2020."
       ],
-      "versiculoEspecifico": "Marcos 16:15"
+      "versiculoEspecifico": "Marcos 16:15",
+      "precoCentavos": 20300
     },
     {
       "id": "POR_8_30_TER_QUI_XXX",
@@ -2422,9 +2372,10 @@
         4
       ],
       "duracaoMinutos": 120,
-      "professorId": "a-definir",
+      "professorId": "michele",
       "ativo": true,
-      "ordem": 440
+      "ordem": 440,
+      "precoCentavos": 20300
     },
     {
       "id": "POR_8_30_SEG_QUA_XXX",
@@ -2440,10 +2391,11 @@
         1,
         3
       ],
-      "duracaoMinutos": 120,
+      "duracaoMinutos": 240,
       "professorId": "a-definir",
       "ativo": true,
-      "ordem": 450
+      "ordem": 450,
+      "precoCentavos": 20300
     },
     {
       "id": "MAT_GRA_SEG_QUA_LUI",
@@ -2454,12 +2406,11 @@
         "idadeMax": 7,
         "rotulo": "Crianças de 5 a 7 anos – 1º ano"
       },
-      "horaInicio": "GRAV",
+      "horaInicio": "GRAVAÇÃO",
       "dias": [
-        1,
-        3
+        2
       ],
-      "duracaoMinutos": 120,
+      "duracaoMinutos": 20,
       "professorId": "luisa-dresch",
       "ativo": true,
       "ordem": 460,
@@ -2467,7 +2418,7 @@
       "apresentacaoEspecifica": [
         "Arquiteta, pedagoga com especialização em língua inglesa, cursando especialização por princípios pela faculdade Dunamis, tem mais de 15 anos de experiência em aulas de inglês, esposa e mãe e acima de tudo é discípula de Jesus."
       ],
-      "versiculoEspecifico": ""
+      "precoCentavos": 20300
     },
     {
       "id": "MAT_13_30_SEG_QUA_LUI",
@@ -2491,7 +2442,7 @@
       "apresentacaoEspecifica": [
         "Arquiteta, pedagoga com especialização em língua inglesa, cursando especialização por princípios pela faculdade Dunamis, tem mais de 15 anos de experiência em aulas de inglês, esposa e mãe e acima de tudo é discípula de Jesus."
       ],
-      "versiculoEspecifico": ""
+      "precoCentavos": 20300
     },
     {
       "id": "MAT_13_30_SEG_QUA_FIL",
@@ -2520,7 +2471,8 @@
         "Moro em Ribeirão Preto - SP, sou casado, papai de duas filhas.",
         "Pós Graduado em Educação Empreendedora e em Ensino Religioso. Bacharel e Licenciado em História, Geografia e Pedagogia. Experiência como Professor Universitário, Educação Básica e Produção de Materiais Didáticos. Coordenador Pedagógico da Alicerces do Ensino – Conectados na Verdade – membro da Gestão do Conhecimento da AECEP."
       ],
-      "versiculoEspecifico": "Salmos 127:3"
+      "versiculoEspecifico": "Salmos 127:3",
+      "precoCentavos": 20300
     },
     {
       "id": "MAT_8_30_SEG_QUA_XXX",
@@ -2539,7 +2491,8 @@
       "duracaoMinutos": 120,
       "professorId": "a-definir",
       "ativo": true,
-      "ordem": 490
+      "ordem": 490,
+      "precoCentavos": 20300
     },
     {
       "id": "MAT_8_30_TER_QUI_XXX",
@@ -2555,10 +2508,11 @@
         2,
         4
       ],
-      "duracaoMinutos": 120,
+      "duracaoMinutos": 240,
       "professorId": "a-definir",
       "ativo": true,
-      "ordem": 500
+      "ordem": 500,
+      "precoCentavos": 20300
     },
     {
       "id": "CIE_8_30_QUA_TIC",
@@ -2586,7 +2540,8 @@
         "Sou cristão e busco ensinar considerando a centralidade de Cristo e os valores bíblicos. Sou professor, palestrante e ministro cursos livres nas áreas de ciência e fé, história e teologia.",
         "Tenho formação em teologia (Seminário Teológico de Gamado), graduação em história (UNIVATES) e pós-graduação em geografia (Centro Universitário Barão de Mauá)."
       ],
-      "versiculoEspecifico": "Porque dele, por meio dele e para ele são todas as coisas. A Ele, pois, a glória eternamente. Amém. Romanos 11:36"
+      "versiculoEspecifico": "Porque dele, por meio dele e para ele são todas as coisas. A Ele, pois, a glória eternamente. Amém. Romanos 11:36",
+      "precoCentavos": 10200
     },
     {
       "id": "CIE_13_30_QUA_TIC",
@@ -2612,7 +2567,8 @@
         "Sou cristão e busco ensinar considerando a centralidade de Cristo e os valores bíblicos. Sou professor, palestrante e ministro cursos livres nas áreas de ciência e fé, história e teologia.",
         "Tenho formação em teologia (Seminário Teológico de Gamado), graduação em história (UNIVATES) e pós-graduação em geografia (Centro Universitário Barão de Mauá)."
       ],
-      "versiculoEspecifico": "Porque dele, por meio dele e para ele são todas as coisas. A Ele, pois, a glória eternamente. Amém. Romanos 11:36"
+      "versiculoEspecifico": "Porque dele, por meio dele e para ele são todas as coisas. A Ele, pois, a glória eternamente. Amém. Romanos 11:36",
+      "precoCentavos": 10200
     },
     {
       "id": "CIE_13_30_TER_EDI",
@@ -2625,9 +2581,9 @@
       },
       "horaInicio": "13:30",
       "dias": [
-        2
+        3
       ],
-      "duracaoMinutos": 60,
+      "duracaoMinutos": 120,
       "professorId": "edilaine-santichi",
       "ativo": true,
       "ordem": 530,
@@ -2639,7 +2595,8 @@
         "Formada em Biomedicina, após 10 anos atuando na área clínica me apaixonei pelo ensino de ciências.",
         "Atuo como professora de Ciências do projeto Conectados e busco ensinar através daquilo que Deus criou, pois, 'cheia está a terra das suas riquezas'."
       ],
-      "versiculoEspecifico": "Salmos 104:24"
+      "versiculoEspecifico": "Salmos 104:24",
+      "precoCentavos": 10200
     },
     {
       "id": "GEO_8_30_TER_TIC",
@@ -2667,7 +2624,8 @@
         "Sou cristão e busco ensinar considerando a centralidade de Cristo e os valores bíblicos. Sou professor, palestrante e ministro cursos livres nas áreas de ciência e fé, história e teologia.",
         "Tenho formação em teologia (Seminário Teológico de Gamado), graduação em história (UNIVATES) e pós-graduação em geografia (Centro Universitário Barão de Mauá)."
       ],
-      "versiculoEspecifico": "Porque dele, por meio dele e para ele são todas as coisas. A Ele, pois, a glória eternamente. Amém. Romanos 11:36"
+      "versiculoEspecifico": "Porque dele, por meio dele e para ele são todas as coisas. A Ele, pois, a glória eternamente. Amém. Romanos 11:36",
+      "precoCentavos": 10200
     },
     {
       "id": "GEO_13_30_TER_TIC",
@@ -2693,7 +2651,8 @@
         "Sou cristão e busco ensinar considerando a centralidade de Cristo e os valores bíblicos. Sou professor, palestrante e ministro cursos livres nas áreas de ciência e fé, história e teologia.",
         "Tenho formação em teologia (Seminário Teológico de Gamado), graduação em história (UNIVATES) e pós-graduação em geografia (Centro Universitário Barão de Mauá)."
       ],
-      "versiculoEspecifico": "Porque dele, por meio dele e para ele são todas as coisas. A Ele, pois, a glória eternamente. Amém. Romanos 11:36"
+      "versiculoEspecifico": "Porque dele, por meio dele e para ele são todas as coisas. A Ele, pois, a glória eternamente. Amém. Romanos 11:36",
+      "precoCentavos": 10200
     },
     {
       "id": "GEO_13_30_QUI_FIL",
@@ -2704,11 +2663,11 @@
         "idadeMax": 15,
         "rotulo": "Crianças de 13 a 15 anos – 9º ano"
       },
-      "horaInicio": "13:30",
+      "horaInicio": "8:30",
       "dias": [
         4
       ],
-      "duracaoMinutos": 60,
+      "duracaoMinutos": 120,
       "professorId": "filipe-carota",
       "ativo": true,
       "ordem": 560,
@@ -2719,7 +2678,8 @@
         "Moro em Ribeirão Preto - SP, sou casado, papai de duas filhas.",
         "Pós Graduado em Educação Empreendedora e em Ensino Religioso. Bacharel e Licenciado em História, Geografia e Pedagogia. Experiência como Professor Universitário, Educação Básica e Produção de Materiais Didáticos. Coordenador Pedagógico da Alicerces do Ensino – Conectados na Verdade – membro da Gestão do Conhecimento da AECEP."
       ],
-      "versiculoEspecifico": "Salmos 127:3"
+      "versiculoEspecifico": "Salmos 127:3",
+      "precoCentavos": 10200
     },
     {
       "id": "HIS_8_30_SEG_TIC",
@@ -2747,7 +2707,8 @@
         "Sou cristão e busco ensinar considerando a centralidade de Cristo e os valores bíblicos. Sou professor, palestrante e ministro cursos livres nas áreas de ciência e fé, história e teologia.",
         "Tenho formação em teologia (Seminário Teológico de Gamado), graduação em história (UNIVATES) e pós-graduação em geografia (Centro Universitário Barão de Mauá)."
       ],
-      "versiculoEspecifico": "Porque dele, por meio dele e para ele são todas as coisas. A Ele, pois, a glória eternamente. Amém. Romanos 11:36"
+      "versiculoEspecifico": "Porque dele, por meio dele e para ele são todas as coisas. A Ele, pois, a glória eternamente. Amém. Romanos 11:36",
+      "precoCentavos": 10200
     },
     {
       "id": "HIS_13_30_SEG_TIC",
@@ -2773,7 +2734,8 @@
         "Sou cristão e busco ensinar considerando a centralidade de Cristo e os valores bíblicos. Sou professor, palestrante e ministro cursos livres nas áreas de ciência e fé, história e teologia.",
         "Tenho formação em teologia (Seminário Teológico de Gamado), graduação em história (UNIVATES) e pós-graduação em geografia (Centro Universitário Barão de Mauá)."
       ],
-      "versiculoEspecifico": "Porque dele, por meio dele e para ele são todas as coisas. A Ele, pois, a glória eternamente. Amém. Romanos 11:36"
+      "versiculoEspecifico": "Porque dele, por meio dele e para ele são todas as coisas. A Ele, pois, a glória eternamente. Amém. Romanos 11:36",
+      "precoCentavos": 10200
     },
     {
       "id": "AEF_16_00_QUA_TIC",
@@ -2799,7 +2761,8 @@
         "Já lidero ministérios de ciência e fé há mais de 10 anos. Fui palestrante em eventos, organizador de acampamentos de ciência e fé junto ao TeachBeyond Brasil, líder de grupos e co-organizador de eventos junto à Associação de Cristãos na Ciência e organizador de eventos próprios em parceria com TeachBeyond Brasil promovendo o diálogo entre ciência e fé.",
         "A astronomia sempre foi um tópico importante e foco de muitos dos eventos descritos, além de sempre ter sido um interesse pessoal que desenvolvi junto à minha formação como historiador, trabalhando com invenções, registros e história da astronomia."
       ],
-      "versiculoEspecifico": "²⁶ Ergam os olhos e olhem para as alturas. Quem criou tudo isso? Aquele que põe em marcha cada estrela do seu exército celestial e a todas chama pelo nome. Tão grande é o seu poder e tão imensa a sua força que nenhuma delas deixa de comparecer! Isaías 40:26"
+      "versiculoEspecifico": "²⁶ Ergam os olhos e olhem para as alturas. Quem criou tudo isso? Aquele que põe em marcha cada estrela do seu exército celestial e a todas chama pelo nome. Tão grande é o seu poder e tão imensa a sua força que nenhuma delas deixa de comparecer! Isaías 40:26",
+      "precoCentavos": 5300
     },
     {
       "id": "AEF_17_00_QUA_TIC",
@@ -2825,7 +2788,8 @@
         "Já lidero ministérios de ciência e fé há mais de 10 anos. Fui palestrante em eventos, organizador de acampamentos de ciência e fé junto ao TeachBeyond Brasil, líder de grupos e co-organizador de eventos junto à Associação de Cristãos na Ciência e organizador de eventos próprios em parceria com TeachBeyond Brasil promovendo o diálogo entre ciência e fé.",
         "A astronomia sempre foi um tópico importante e foco de muitos dos eventos descritos, além de sempre ter sido um interesse pessoal que desenvolvi junto à minha formação como historiador, trabalhando com invenções, registros e história da astronomia."
       ],
-      "versiculoEspecifico": "²⁶ Ergam os olhos e olhem para as alturas. Quem criou tudo isso? Aquele que põe em marcha cada estrela do seu exército celestial e a todas chama pelo nome. Tão grande é o seu poder e tão imensa a sua força que nenhuma delas deixa de comparecer! Isaías 40:26"
+      "versiculoEspecifico": "²⁶ Ergam os olhos e olhem para as alturas. Quem criou tudo isso? Aquele que põe em marcha cada estrela do seu exército celestial e a todas chama pelo nome. Tão grande é o seu poder e tão imensa a sua força que nenhuma delas deixa de comparecer! Isaías 40:26",
+      "precoCentavos": 5300
     },
     {
       "id": "HIS_13_30_QUI_FIL",
@@ -2836,11 +2800,11 @@
         "idadeMax": 15,
         "rotulo": "Crianças de 13 a 15 anos – 9º ano"
       },
-      "horaInicio": "13:30",
+      "horaInicio": "8:30",
       "dias": [
-        4
+        2
       ],
-      "duracaoMinutos": 60,
+      "duracaoMinutos": 120,
       "professorId": "filipe-carota",
       "ativo": true,
       "ordem": 590,
@@ -2851,7 +2815,8 @@
         "Moro em Ribeirão Preto - SP, sou casado, papai de duas filhas.",
         "Pós Graduado em Educação Empreendedora e em Ensino Religioso. Bacharel e Licenciado em História, Geografia e Pedagogia. Experiência como Professor Universitário, Educação Básica e Produção de Materiais Didáticos. Coordenador Pedagógico da Alicerces do Ensino – Conectados na Verdade – membro da Gestão do Conhecimento da AECEP."
       ],
-      "versiculoEspecifico": "Salmos 127:3"
+      "versiculoEspecifico": "Salmos 127:3",
+      "precoCentavos": 10200
     },
     {
       "id": "CLE_17_AAA_xxx",
@@ -2870,7 +2835,7 @@
     },
     {
       "id": "CLE_16_AAA_xxx",
-      "ofertaId": "clube-leitura",
+      "ofertaId": "book-club",
       "publico": {
         "nivel": "5º ano",
         "idadeMin": 9,
@@ -2878,10 +2843,14 @@
         "rotulo": "Crianças de 9 a 11 anos – 5º ano"
       },
       "horaInicio": "16:00",
-      "dias": [],
+      "dias": [
+        1
+      ],
       "duracaoMinutos": 60,
-      "professorId": "a-definir",
-      "ativo": true
+      "professorId": "luisa-dresch",
+      "ativo": true,
+      "precoCentavos": 5300,
+      "ordem": 10
     },
     {
       "id": "CLE_17_BBB_xxx",
@@ -3046,7 +3015,9 @@
       "dias": [],
       "duracaoMinutos": 60,
       "professorId": "a-definir",
-      "ativo": true
+      "ativo": true,
+      "precoCentavos": 5300,
+      "ordem": 10
     },
     {
       "id": "LAT_16_AAA_xxx",
@@ -3121,7 +3092,9 @@
       "dias": [],
       "duracaoMinutos": 60,
       "professorId": "a-definir",
-      "ativo": true
+      "ativo": true,
+      "precoCentavos": 5300,
+      "ordem": 10
     },
     {
       "id": "ROB_17_BBB_xxx",
@@ -3181,7 +3154,9 @@
       "dias": [],
       "duracaoMinutos": 60,
       "professorId": "a-definir",
-      "ativo": true
+      "ativo": true,
+      "precoCentavos": 5300,
+      "ordem": 10
     },
     {
       "id": "XAD_17_BBB_xxx",
@@ -3212,6 +3187,251 @@
       "duracaoMinutos": 60,
       "professorId": "a-definir",
       "ativo": true
+    },
+    {
+      "id": "POR_GRA_TER_QUI_LUI_COPIA",
+      "ofertaId": "portugues",
+      "publico": {
+        "nivel": "1º ano",
+        "idadeMin": 5,
+        "idadeMax": 7,
+        "rotulo": "Crianças de 5 a 7 anos – 1º ano"
+      },
+      "horaInicio": "AO VIVO",
+      "dias": [
+        3
+      ],
+      "duracaoMinutos": 30,
+      "professorId": "luisa-dresch",
+      "precoCentavos": 20300,
+      "ativo": true,
+      "ordem": 410,
+      "fotoEspecificaUrl": "assets/img/luisa-dresch.png",
+      "apresentacaoEspecifica": [
+        "Arquiteta, pedagoga com especialização em língua inglesa, cursando especialização por princípios pela faculdade Dunamis, tem mais de 15 anos de experiência em aulas de inglês, esposa e mãe e acima de tudo é discípula de Jesus."
+      ]
+    },
+    {
+      "id": "MAT_GRA_SEG_QUA_LUI_COPIA",
+      "ofertaId": "matematica",
+      "publico": {
+        "nivel": "1º ano",
+        "idadeMin": 5,
+        "idadeMax": 7,
+        "rotulo": "Crianças de 5 a 7 anos – 1º ano"
+      },
+      "horaInicio": "AO VIVO",
+      "dias": [
+        4
+      ],
+      "duracaoMinutos": 30,
+      "professorId": "luisa-dresch",
+      "precoCentavos": 20300,
+      "ativo": true,
+      "ordem": 460,
+      "fotoEspecificaUrl": "assets/img/luisa-dresch.png",
+      "apresentacaoEspecifica": [
+        "Arquiteta, pedagoga com especialização em língua inglesa, cursando especialização por princípios pela faculdade Dunamis, tem mais de 15 anos de experiência em aulas de inglês, esposa e mãe e acima de tudo é discípula de Jesus."
+      ]
+    },
+    {
+      "id": "MUS_17_00_DAN",
+      "ofertaId": "musica",
+      "publico": {
+        "nivel": "",
+        "idadeMin": 6,
+        "idadeMax": 8
+      },
+      "horaInicio": "17:00",
+      "dias": [
+        3
+      ],
+      "duracaoMinutos": 60,
+      "professorId": "danni-dallagnol",
+      "precoCentavos": 1020000,
+      "ativo": true,
+      "ordem": 800
+    },
+    {
+      "id": "ESP_17_00_FUL",
+      "ofertaId": "espanhol",
+      "publico": {
+        "nivel": "Iniciante",
+        "idadeMin": 6,
+        "idadeMax": 8
+      },
+      "horaInicio": "17:00",
+      "dias": [
+        4
+      ],
+      "duracaoMinutos": 60,
+      "professorId": "fulvia-cortez",
+      "precoCentavos": 5300,
+      "ativo": true,
+      "ordem": 810
+    },
+    {
+      "id": "CLE_16_AAA_xxx_COPIA",
+      "ofertaId": "book-club",
+      "publico": {
+        "nivel": "5º ano",
+        "idadeMin": 9,
+        "idadeMax": 11,
+        "rotulo": "Crianças de 9 a 11 anos – 5º ano"
+      },
+      "horaInicio": "17:00",
+      "dias": [
+        1
+      ],
+      "duracaoMinutos": 60,
+      "professorId": "michele",
+      "precoCentavos": 5300,
+      "ativo": true,
+      "ordem": 10
+    },
+    {
+      "id": "MUS_17_00_DAN",
+      "ofertaId": "musica",
+      "publico": {
+        "nivel": "iniciante",
+        "idadeMin": 6,
+        "idadeMax": 8
+      },
+      "horaInicio": "17:00",
+      "dias": [
+        3
+      ],
+      "duracaoMinutos": 60,
+      "professorId": "danni-dallagnol",
+      "precoCentavos": 5300,
+      "ativo": true,
+      "ordem": 830
+    },
+    {
+      "id": "ESP_17_00_FUL",
+      "ofertaId": "espanhol",
+      "publico": {
+        "nivel": "iniciante",
+        "idadeMin": 6,
+        "idadeMax": 8
+      },
+      "horaInicio": "17:00",
+      "dias": [
+        4
+      ],
+      "duracaoMinutos": 60,
+      "professorId": "fulvia-cortez",
+      "precoCentavos": 5300,
+      "ativo": true,
+      "ordem": 840
+    },
+    {
+      "id": "HEB_16_00_MAR",
+      "ofertaId": "hebraico",
+      "publico": {
+        "nivel": "iniciante",
+        "idadeMin": 6,
+        "idadeMax": 8
+      },
+      "horaInicio": "16:00",
+      "dias": [
+        4
+      ],
+      "duracaoMinutos": 60,
+      "professorId": "margaret-muniz",
+      "precoCentavos": 5300,
+      "ativo": true,
+      "ordem": 850
+    },
+    {
+      "id": "PRO_16_00_FIL",
+      "ofertaId": "projeto-de-vida",
+      "publico": {
+        "nivel": "iniciante",
+        "idadeMin": 7,
+        "idadeMax": 15
+      },
+      "horaInicio": "16:00",
+      "dias": [
+        4
+      ],
+      "duracaoMinutos": 60,
+      "professorId": "filipe-carota",
+      "precoCentavos": 5300,
+      "ativo": true,
+      "ordem": 860
+    },
+    {
+      "id": "THE_16_00_TER_MAT",
+      "ofertaId": "the-maker-cientistas",
+      "publico": {
+        "nivel": "",
+        "idadeMin": 11,
+        "idadeMax": 13
+      },
+      "horaInicio": "16:00",
+      "dias": [
+        2
+      ],
+      "duracaoMinutos": 60,
+      "professorId": "matheus-dias-magnani",
+      "precoCentavos": 5300,
+      "ativo": true,
+      "ordem": 870
+    },
+    {
+      "id": "THE_17_00_TER_MAT",
+      "ofertaId": "the-maker-cientistas",
+      "publico": {
+        "nivel": "",
+        "idadeMin": 13,
+        "idadeMax": 16
+      },
+      "horaInicio": "17:00",
+      "dias": [
+        2
+      ],
+      "duracaoMinutos": 60,
+      "professorId": "matheus-dias-magnani",
+      "precoCentavos": 5300,
+      "ativo": true,
+      "ordem": 880
+    }
+	{
+      "id": "THE_17_00_A-D",
+      "ofertaId": "the-maker-exploradores",
+      "publico": {
+        "nivel": "",
+        "idadeMin": 9,
+        "idadeMax": 11
+      },
+      "horaInicio": "17:00",
+      "dias": [
+        2
+      ],
+      "duracaoMinutos": 60,
+      "professorId": "a-definir",
+      "precoCentavos": 5300,
+      "ativo": true,
+      "ordem": 890
+    }
+	{
+      "id": "THE_17_00_A-D",
+      "ofertaId": "the-maker-investigadores",
+      "publico": {
+        "nivel": "",
+        "idadeMin": 9,
+        "idadeMax": 11
+      },
+      "horaInicio": "17:00",
+      "dias": [
+        2
+      ],
+      "duracaoMinutos": 60,
+      "professorId": "a-definir",
+      "precoCentavos": 5300,
+      "ativo": true,
+      "ordem": 900
     }
   ],
   "series": [
