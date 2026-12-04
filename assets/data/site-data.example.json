@@ -1251,7 +1251,7 @@
       "nome": "The Maker - Cientistas",
       "cargaSemanalMinutos": 60,
       "precoCentavos": 5300,
-      "rota": "materia.html?materia=the-maker-cientistas",
+      "rota": "materia.html?materia=the-maker",
       "ofertaIds": [
         "the-maker-cientistas"
       ]
@@ -1261,7 +1261,7 @@
       "nome": "The Maker - Exploradores",
       "cargaSemanalMinutos": 60,
       "precoCentavos": 5300,
-      "rota": "materia.html?materia=the-maker-exploradores",
+      "rota": "materia.html?materia=the-maker",
       "ofertaIds": [
         "the-maker-exploradores"
       ]
@@ -1271,7 +1271,7 @@
       "nome": "The Maker - Investigadores",
       "cargaSemanalMinutos": 60,
       "precoCentavos": 5300,
-      "rota": "materia.html?materia=the-maker-investigadores",
+      "rota": "materia.html?materia=the-maker",
       "ofertaIds": [
         "the-maker-investigadores"
       ]
@@ -1281,7 +1281,7 @@
       "nome": "Espanhol I",
       "cargaSemanalMinutos": 60,
       "precoCentavos": 5300,
-      "rota": "materia.html?materia=espanhol-i",
+      "rota": "materia.html?materia=espanhol",
       "ofertaIds": [
         "espanhol-i"
       ]
