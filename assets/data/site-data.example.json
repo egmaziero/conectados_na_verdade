@@ -1444,14 +1444,14 @@
       "materiaId": "the-maker-cientistas",
       "rota": "turmas/turmas-the-maker-cientistas.html",
       "ativo": true
-    }
+    },
 	{
       "id": "the-maker-exploradores",
       "nome": "The Maker Exploradores",
       "materiaId": "the-maker-exploradores",
       "rota": "turmas/turmas-the-maker-exploradores.html",
       "ativo": true
-    }
+    },
 	{
       "id": "the-maker-investigadores",
       "nome": "The Maker investigadores",
@@ -3460,9 +3460,9 @@
       "precoCentavos": 5300,
       "ativo": true,
       "ordem": 880
-    }
+    },
 	{
-      "id": "THE_17_00_A-D",
+      "id": "THE_17_00_A",
       "ofertaId": "the-maker-exploradores",
       "publico": {
         "nivel": "",
@@ -3478,9 +3478,9 @@
       "precoCentavos": 5300,
       "ativo": true,
       "ordem": 890
-    }
+    },
 	{
-      "id": "THE_17_00_A-D",
+      "id": "THE_17_00_B",
       "ofertaId": "the-maker-investigadores",
       "publico": {
         "nivel": "",
