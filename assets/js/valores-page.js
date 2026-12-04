@@ -29,7 +29,7 @@
       { materia: "Xadrez", carga: "4h aula + 1,3h", comAlianca: "R$ 53,00", semAlianca: "R$ 59,00" },
       { materia: "Artes", carga: "4h aula + 1,3h", comAlianca: "R$ 53,00", semAlianca: "R$ 59,00" },
       { materia: "Leitura", carga: "4h aula + 1,3h", comAlianca: "R$ 53,00", semAlianca: "R$ 59,00" },
-      { materia: "The maker", carga: "4h aula + 1,3h", comAlianca: "R$ 53,00", semAlianca: "R$ 59,00" },
+      { materia: "The Maker", carga: "4h aula + 1,3h", comAlianca: "R$ 53,00", semAlianca: "R$ 59,00" },
       { materia: "Clube de Eva", carga: "4h aula + 1,3h", comAlianca: "R$ 0,00", semAlianca: "R$ 0,00" },
       { materia: "Clube de Adão", carga: "4h aula + 1,3h", comAlianca: "R$ 0,00", semAlianca: "R$ 0,00" }
     ],
