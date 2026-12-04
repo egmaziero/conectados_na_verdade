@@ -3238,7 +3238,7 @@
       "ativo": true
     },
     {
-      "id": "THE_16_00_TER_MAT",
+      "id": "XAD_16_BBB_xxx",
       "ofertaId": "xadrez",
       "publico": {
         "nivel": "9º ano",
@@ -3273,7 +3273,7 @@
       "fotoEspecificaUrl": "assets/img/luisa-dresch.png",
       "apresentacaoEspecifica": [
         "Arquiteta, pedagoga com especialização em língua inglesa, cursando especialização por princípios pela faculdade Dunamis, tem mais de 15 anos de experiência em aulas de inglês, esposa e mãe e acima de tudo é discípula de Jesus."
-      ]
+      ],
     },
     {
       "id": "MAT_GRA_SEG_QUA_LUI_COPIA",
@@ -3296,7 +3296,7 @@
       "fotoEspecificaUrl": "assets/img/luisa-dresch.png",
       "apresentacaoEspecifica": [
         "Arquiteta, pedagoga com especialização em língua inglesa, cursando especialização por princípios pela faculdade Dunamis, tem mais de 15 anos de experiência em aulas de inglês, esposa e mãe e acima de tudo é discípula de Jesus."
-      ]
+      ],
     },
     {
       "id": "MUS_17_00_DAN",
@@ -3496,7 +3496,7 @@
       "precoCentavos": 5300,
       "ativo": true,
       "ordem": 900
-    }
+    },
   ],
   "series": [
     {
