@@ -1442,21 +1442,21 @@
       "id": "the-maker-cientistas",
       "nome": "The Maker cientistas",
       "materiaId": "the-maker-cientistas",
-      "rota": "turmas/turmas-the-maker-cientistas.html",
+      "rota": "turmas/turmas-the-maker.html",
       "ativo": true
     },
 	{
       "id": "the-maker-exploradores",
       "nome": "The Maker Exploradores",
       "materiaId": "the-maker-exploradores",
-      "rota": "turmas/turmas-the-maker-exploradores.html",
+      "rota": "turmas/turmas-the-maker.html",
       "ativo": true
     },
 	{
       "id": "the-maker-investigadores",
       "nome": "The Maker investigadores",
       "materiaId": "the-maker-investigadores",
-      "rota": "turmas/turmas-the-maker-investigadores.html",
+      "rota": "turmas/turmas-the-maker.html",
       "ativo": true
     }
   ],
