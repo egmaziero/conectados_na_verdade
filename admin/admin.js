@@ -20,7 +20,6 @@
   // Estado global da aplicação
   const state = {
     data: null,
-    fileHandle: null,
     loadedFileName: 'Banco de Dados MySQL',
     serverMode: 'local', // 'php' | 'local'
     storage: 'mysql',
@@ -486,7 +485,6 @@
     setupNavigation();
     setupModals();
     setupGlobalActions();
-    setupDragAndDrop();
     await loadInitialData();
   }
 
@@ -607,7 +605,7 @@
           const label = payload.version
             ? `MySQL • Versão v${payload.version}`
             : 'Banco de Dados MySQL';
-          loadJsonData(payload.data, label, null, { silent: !state.serverAuthenticated });
+          loadJsonData(payload.data, label, { silent: !state.serverAuthenticated });
           return;
         }
         const errMsg = (payload && payload.erro) || `Erro HTTP ${res.status} ao carregar dados do MySQL.`;
@@ -629,21 +627,20 @@
     updateFileStatusUI(null, 'API PHP/MySQL indisponível neste endereço. Acesse o painel pelo servidor web.');
   }
 
-  function loadJsonData(json, fileName = 'Banco de Dados MySQL', handle = null, options = {}) {
+  function loadJsonData(json, label = 'Banco de Dados MySQL', options = {}) {
     if (!json || (!json.professores && !json.turmas)) {
-      utils.showToast('Arquivo JSON inválido ou incompatível com o site.', 'danger');
+      utils.showToast('Dados inválidos ou incompatíveis retornados pelo banco de dados.', 'danger');
       return;
     }
 
     state.data = json;
-    state.loadedFileName = fileName;
-    if (handle) state.fileHandle = handle;
+    state.loadedFileName = label;
 
     utils.markSaved();
-    updateFileStatusUI(fileName);
+    updateFileStatusUI(label);
     renderAll();
     if (!options.silent) {
-      utils.showToast(`Dados de "${fileName}" carregados com sucesso!`, 'success');
+      utils.showToast(`Dados de "${label}" carregados com sucesso!`, 'success');
     }
 
     // Guarda cópia de segurança no localStorage
@@ -652,13 +649,13 @@
     } catch (e) {}
   }
 
-  function updateFileStatusUI(fileName, customMsg = null) {
+  function updateFileStatusUI(statusLabel, customMsg = null) {
     const label = document.getElementById('active-file-label');
     const badge = document.getElementById('active-file-badge');
     if (!label) return;
 
-    if (fileName) {
-      label.textContent = fileName;
+    if (statusLabel) {
+      label.textContent = statusLabel;
       if (badge) {
         if (state.serverMode === 'php') {
           if (!state.dbConnected) {
@@ -673,18 +670,13 @@
               ? `MySQL conectado (v${state.currentVersion})`
               : 'MySQL conectado';
           }
-        } else if (state.serverMode === 'python') {
-          badge.className = 'status-badge active';
-          badge.textContent = state.currentVersion
-            ? `Servidor Local (v${state.currentVersion})`
-            : 'Servidor Local';
         } else {
-          badge.className = 'status-badge active';
-          badge.textContent = state.fileHandle ? 'Conectado direto ao arquivo (Disco)' : 'Carregado no Navegador';
+          badge.className = 'status-badge inactive';
+          badge.textContent = 'Servidor indisponível';
         }
       }
     } else {
-      label.textContent = customMsg || 'Selecione o arquivo JSON do site';
+      label.textContent = customMsg || 'Conectando ao MySQL...';
       if (badge) {
         badge.className = 'status-badge inactive';
         if (state.serverMode === 'php') {
@@ -692,99 +684,30 @@
             ? 'MySQL não conectado'
             : (state.migrationsPending > 0 ? 'Migração pendente' : 'Aguardando dados do MySQL');
         } else {
-          badge.textContent = 'Aguardando arquivo';
+          badge.textContent = 'Servidor indisponível';
         }
       }
     }
   }
 
-  // --- ARRASTAR E SOLTAR (DRAG & DROP) ---
-  function setupDragAndDrop() {
-    const overlay = document.getElementById('drag-overlay');
-
-    window.addEventListener('dragover', (e) => {
-      e.preventDefault();
-      if (overlay) overlay.classList.add('active');
-    });
-
-    window.addEventListener('dragleave', (e) => {
-      if (e.relatedTarget === null && overlay) {
-        overlay.classList.remove('active');
-      }
-    });
-
-    window.addEventListener('drop', async (e) => {
-      e.preventDefault();
-      if (overlay) overlay.classList.remove('active');
-
-      const items = e.dataTransfer.items;
-      if (items && items[0]) {
-        // Tenta obter o FileSystemHandle se suportado
-        if ('getAsFileSystemHandle' in items[0]) {
-          try {
-            const handle = await items[0].getAsFileSystemHandle();
-            if (handle && handle.kind === 'file') {
-              const file = await handle.getFile();
-              const text = await file.text();
-              const json = JSON.parse(text);
-              loadJsonData(json, file.name, handle);
-              return;
-            }
-          } catch (err) {
-            console.warn('Fallback para File padrão:', err);
-          }
-        }
-      }
-
-      const files = e.dataTransfer.files;
-      if (files && files[0]) {
-        const file = files[0];
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            const json = JSON.parse(reader.result);
-            loadJsonData(json, file.name);
-          } catch (err) {
-            alert(`Falha ao ler o arquivo JSON: ${err.message}`);
-          }
-        };
-        reader.readAsText(file);
-      }
-    });
-  }
-
-  // --- SELECIONAR ARQUIVO COM FILE PICKER NATIVO ---
-  async function pickJsonFile() {
-    // 1. Tenta API moderna File System Access (Chrome/Edge/Brave)
-    if ('showOpenFilePicker' in window) {
-      try {
-        const [handle] = await window.showOpenFilePicker({
-          types: [{
-            description: 'Arquivos de Dados JSON',
-            accept: { 'application/json': ['.json'] }
-          }],
-          multiple: false
-        });
-        const file = await handle.getFile();
-        const text = await file.text();
-        const json = JSON.parse(text);
-        loadJsonData(json, file.name, handle);
+  // --- RECARREGAR DADOS DIRETAMENTE DO MYSQL ---
+  async function reloadFromDatabase() {
+    if (state.hasUnsavedChanges) {
+      if (!confirm('Você tem alterações não salvas na tela. Deseja descartá-las e recarregar os dados atuais do MySQL?')) {
         return;
-      } catch (err) {
-        if (err.name === 'AbortError') return; // Usuário cancelou
-        console.warn('showOpenFilePicker falhou, usando input clássico:', err);
       }
     }
-
-    // 2. Fallback: clica no input file invisível
-    const input = document.getElementById('input-open-json');
-    if (input) input.click();
+    await detectBackend();
+    await loadInitialData();
+    if (state.activeTab === 'backups') {
+      renderBackups();
+    }
   }
 
-  // --- GRAVAR ALTERAÇÕES (SERVIDOR VERSIONADO, DISCO OU DOWNLOAD) ---
+  // --- GRAVAR ALTERAÇÕES NO MYSQL ---
   async function saveAllData() {
     if (!state.data) {
-      alert('Nenhum dado carregado para salvar. Abra o arquivo JSON primeiro.');
+      alert('Nenhum dado carregado do MySQL para salvar.');
       return;
     }
 
@@ -798,12 +721,11 @@
     try {
       // 1. Atualiza data
       state.data.atualizadoEm = new Date().toISOString().split('T')[0];
-      const jsonString = JSON.stringify(state.data, null, 2) + '\n';
 
-      // 2. Salva backup no navegador (localStorage) como segurança extra
+      // 2. Salva rascunho no navegador (localStorage) como segurança extra
       saveLocalBrowserBackup(state.data);
 
-      // 3. MODO HOSPEDAGEM PHP: grava nova versão automaticamente no site
+      // 3. Salva transacionalmente no MySQL via API PHP
       if (state.serverMode === 'php') {
         const res = await fetch(`${PHP_API_URL}?action=save`, {
           method: 'POST',
@@ -827,7 +749,7 @@
         }
 
         if (!res.ok || !resJson.sucesso) {
-          throw new Error(resJson.erro || `Falha ao salvar no servidor (HTTP ${res.status}).`);
+          throw new Error(resJson.erro || `Falha ao salvar no MySQL (HTTP ${res.status}).`);
         }
 
         state.currentVersion = resJson.version || state.currentVersion;
@@ -844,16 +766,11 @@
         if (state.activeTab === 'backups') {
           renderBackups();
         }
-        utils.showToast(`✅ ${resJson.mensagem || 'Nova versão salva automaticamente no site!'}`, 'success');
+        utils.showToast(`✅ ${resJson.mensagem || 'Alterações salvas no MySQL com sucesso!'}`, 'success');
         return;
       }
 
-      // 4. Sem conexão com a API PHP/MySQL: permite apenas baixar cópia de backup local
-      downloadJsonFile(jsonString, 'backup-conectados.json');
-      utils.showToast('⚠️ API MySQL indisponível: backup local baixado para segurança.', 'warning');
-
-      utils.markSaved();
-      updateCounters();
+      throw new Error('API PHP/MySQL indisponível neste endereço. Acesse o painel pelo servidor web.');
     } catch (err) {
       console.error(err);
       utils.showToast(`Erro ao salvar: ${err.message}`, 'danger');
@@ -863,23 +780,6 @@
         saveBtn.disabled = false;
       }
     }
-  }
-
-  function downloadJsonFile(content = null, fileName = null) {
-    if (!state.data) return;
-    const text = content || (JSON.stringify(state.data, null, 2) + '\n');
-    const cleanName = fileName || (state.currentVersion ? `backup-mysql-v${String(state.currentVersion).padStart(4, '0')}.json` : 'backup-conectados.json');
-    const blob = new Blob([text], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = cleanName;
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(() => {
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }, 100);
   }
 
   function saveLocalBrowserBackup(data) {
@@ -1627,37 +1527,35 @@
             ${serverHeading}
           </h4>
           ${serverVersions.map((v) => {
-            const fname = v.filename || v.arquivo;
-            const safeFname = utils.escapeHtml(fname);
-            const vNum = v.version ? `v${v.version}` : 'Backup';
-            const sizeKb = v.size != null ? `${(v.size / 1024).toFixed(1)} KB` : (v.tamanho != null ? `${(v.tamanho / 1024).toFixed(1)} KB` : '');
+            const vId = Number(v.version || 0);
+            const vNum = vId ? `v${vId}` : 'Backup';
+            const titleLabel = vId ? `Versão ${vId} no MySQL` : 'Versão no MySQL';
             const counts = (v.turmas != null && v.professores != null)
               ? `${v.turmas} turmas, ${v.professores} professores`
               : '';
-            const details = [v.criadoEm || v.createdAt || '', sizeKb, counts].filter(Boolean).join(' • ');
+            const details = [v.criadoEm || v.createdAt || '', counts].filter(Boolean).join(' • ');
             const noteHtml = v.note
               ? `<div style="font-size:12px; color:var(--text-muted); margin-top:2px;">${utils.escapeHtml(v.note)}</div>`
               : '';
             const currentBadge = v.isCurrent
-              ? '<span style="display:inline-block; background:#e6f6ec; color:#137333; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; margin-left:8px;">● Versão Atual no Site</span>'
+              ? '<span style="display:inline-block; background:#e6f6ec; color:#137333; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; margin-left:8px;">● Versão Atual no MySQL</span>'
               : '';
             const restoreBtn = v.isCurrent
               ? ''
-              : `<button class="btn btn-primary btn-sm" onclick="app.restoreServerBackup('${safeFname}')">🔄 Restaurar esta versão</button>`;
+              : `<button class="btn btn-primary btn-sm" onclick="app.restoreServerBackup(${vId})">🔄 Restaurar esta versão</button>`;
 
             return `
               <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:12px 16px; border:1px solid ${v.isCurrent ? '#81c995' : 'var(--border-subtle)'}; background:${v.isCurrent ? '#f7fdf9' : 'white'}; border-radius:var(--radius-md); margin-bottom:8px;">
                 <div>
-                  <div style="display:flex; align-items:center; flex-wrap:wrap; gap:4px;">
+                  <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
                     <span style="display:inline-block; background:var(--bg-sidebar); color:var(--primary); font-weight:700; font-size:12px; padding:2px 8px; border-radius:6px;">${utils.escapeHtml(vNum)}</span>
-                    <strong style="font-size:13.5px;">${safeFname}</strong>
+                    <strong style="font-size:13.5px;">${utils.escapeHtml(titleLabel)}</strong>
                     ${currentBadge}
                   </div>
                   <div style="font-size:12px; color:var(--text-dim); margin-top:4px;">${utils.escapeHtml(details)}</div>
                   ${noteHtml}
                 </div>
                 <div style="display:flex; gap:8px; align-items:center;">
-                  <button class="btn btn-secondary btn-sm" onclick="app.downloadServerVersion('${safeFname}')">📥 Baixar</button>
                   ${restoreBtn}
                 </div>
               </div>
@@ -2643,28 +2541,8 @@
   function setupGlobalActions() {
     document.getElementById('btn-save-global')?.addEventListener('click', saveAllData);
     document.getElementById('btn-save-unsaved-bar')?.addEventListener('click', saveAllData);
-
-    document.getElementById('btn-pick-file')?.addEventListener('click', pickJsonFile);
-    document.getElementById('btn-download-backup')?.addEventListener('click', () => downloadJsonFile());
-
-    // Input file tradicional fallback
-    const inputOpen = document.getElementById('input-open-json');
-    if (inputOpen) {
-      inputOpen.addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            const json = JSON.parse(reader.result);
-            loadJsonData(json, file.name);
-          } catch (err) {
-            alert(`Falha ao ler o arquivo JSON: ${err.message}`);
-          }
-        };
-        reader.readAsText(file);
-      });
-    }
+    document.getElementById('btn-reload-db')?.addEventListener('click', reloadFromDatabase);
+    document.getElementById('btn-refresh-backups')?.addEventListener('click', renderBackups);
 
     document.getElementById('btn-add-turma')?.addEventListener('click', () => openTurmaModal());
     document.getElementById('btn-add-professor')?.addEventListener('click', () => openProfessorModal());
@@ -2685,31 +2563,6 @@
     document.getElementById('btn-save-plano-promo')?.addEventListener('click', savePlanoPromocao);
 
     document.getElementById('search-plano-valores')?.addEventListener('input', () => renderPlanoValores());
-
-    document.getElementById('btn-export-json')?.addEventListener('click', () => downloadJsonFile());
-
-    const importInput = document.getElementById('input-import-json');
-    if (importInput) {
-      importInput.addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            const imported = JSON.parse(reader.result);
-            if (!imported.professores || !imported.turmas) {
-              throw new Error('Arquivo JSON inválido.');
-            }
-            if (confirm('Carregar este arquivo JSON na tela? Suas alterações não salvas serão substituídas.')) {
-              loadJsonData(imported, file.name);
-            }
-          } catch (err) {
-            alert(`Falha ao ler arquivo: ${err.message}`);
-          }
-        };
-        reader.readAsText(file);
-      });
-    }
   }
 
   // Funções expostas para chamadas inline (onclick="app...")
@@ -2718,9 +2571,8 @@
     logout: handleLogout,
     changePassword: handleChangePassword,
     resetPassword: handleResetPassword,
-    pickFile: pickJsonFile,
+    reloadData: reloadFromDatabase,
     saveData: saveAllData,
-    downloadFile: downloadJsonFile,
     editTurma: (idx) => openTurmaModal(idx, false),
     duplicateTurma: (idx) => openTurmaModal(idx, true),
     deleteTurma: (idx) => {
@@ -2803,12 +2655,10 @@
       renderAll();
     },
     runMigrations: runPendingMigrations,
-    downloadServerVersion: (fn) => {
-      if (!fn) return;
-      window.location.href = `${PHP_API_URL}?action=download&file=${encodeURIComponent(fn)}`;
-    },
-    restoreServerBackup: async (fn) => {
-      if (!confirm(`Restaurar a versão "${fn}"?\n\nEla será publicada no MySQL como a nova versão mais recente do site (nenhuma versão anterior será apagada).`)) return;
+    restoreServerBackup: async (versionNum) => {
+      const vId = Number(versionNum || 0);
+      if (!vId) return;
+      if (!confirm(`Restaurar a Versão v${vId} do MySQL?\n\nEla será publicada como a nova versão mais recente do site (nenhuma versão anterior será apagada).`)) return;
       try {
         const headers = { 'Content-Type': 'application/json' };
         if (state.csrfToken) {
@@ -2818,7 +2668,7 @@
           method: 'POST',
           credentials: 'same-origin',
           headers,
-          body: JSON.stringify({ arquivo: fn })
+          body: JSON.stringify({ version: vId })
         });
         const json = await res.json().catch(() => ({}));
         if (res.status === 401) {

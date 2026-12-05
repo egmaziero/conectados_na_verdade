@@ -28,15 +28,6 @@
       </div>
     </div>
 
-    <!-- OVERLAY PARA ARRASTAR E SOLTAR ARQUIVO -->
-    <div id="drag-overlay" class="drag-overlay">
-      <span style="font-size: 48px; margin-bottom: 12px;">📥</span>
-      <span>Solte um arquivo de <strong>backup JSON</strong> aqui para importar!</span>
-    </div>
-
-    <!-- INPUT DE ARQUIVO INVISÍVEL -->
-    <input type="file" id="input-open-json" accept=".json" style="display: none;" />
-
     <div class="admin-layout">
       <!-- SIDEBAR -->
       <aside class="sidebar">
@@ -114,8 +105,8 @@
             <span id="active-file-badge" class="status-badge inactive">Conectando</span>
           </div>
           <div class="file-sync-actions">
-            <button id="btn-download-backup" class="btn btn-secondary btn-sm" title="Exportar backup dos dados do MySQL em JSON">
-              <span>📥</span> Exportar Backup
+            <button id="btn-reload-db" class="btn btn-secondary btn-sm" title="Recarregar dados atuais do MySQL">
+              <span>🔄</span> Recarregar do MySQL
             </button>
             <button id="btn-save-global" class="btn btn-success btn-sm" title="Salvar alterações no MySQL">
               <span>💾</span> Salvar Alterações
@@ -185,7 +176,7 @@
               <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 12px;">
                 <div style="background: var(--bg-sidebar); padding: 16px; border-radius: var(--radius-md); border-left: 4px solid var(--primary);">
                   <strong>1. Carregamento do MySQL</strong>
-                  <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">Ao entrar no painel, os dados atuais do banco MySQL são carregados automaticamente (ou você pode importar um backup JSON manualmente).</p>
+                  <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">Ao entrar no painel, os dados atuais do banco de dados MySQL são carregados automaticamente.</p>
                 </div>
                 <div style="background: var(--bg-sidebar); padding: 16px; border-radius: var(--radius-md); border-left: 4px solid var(--accent);">
                   <strong>2. Faça as Alterações</strong>
@@ -625,14 +616,11 @@
                 <div>
                   <h3 class="card-title">Versões Salvas & Histórico</h3>
                   <p style="font-size: 13px; color: var(--text-dim);">
-                    Cada salvamento gera uma nova versão numerada no servidor. O site lê sempre a última versão, e você pode restaurar ou baixar qualquer versão anterior sem perder histórico.
+                    Cada salvamento atualiza as tabelas do MySQL atomicamente e grava uma nova versão numerada no histórico. Você pode restaurar qualquer versão anterior sem perder dados.
                   </p>
                 </div>
                 <div style="display: flex; gap: 8px;">
-                  <button id="btn-export-json" class="btn btn-secondary btn-sm">📥 Baixar JSON Atual</button>
-                  <label class="btn btn-secondary btn-sm" style="cursor: pointer;">
-                    📤 Importar JSON <input type="file" id="input-import-json" accept=".json" style="display: none;" />
-                  </label>
+                  <button id="btn-refresh-backups" class="btn btn-secondary btn-sm">🔄 Atualizar Histórico</button>
                 </div>
               </div>
               <div id="backups-list">
