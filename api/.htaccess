@@ -1,6 +1,6 @@
 Options -Indexes
 
-<FilesMatch "^(auth-store\.php|\..*)$">
+<FilesMatch "^(auth-store\.php|db\.php|db-config\.php|db-config\.example\.php|\..*)$">
   <IfModule mod_authz_core.c>
     Require all denied
   </IfModule>

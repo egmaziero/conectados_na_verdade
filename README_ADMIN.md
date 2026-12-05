@@ -1,45 +1,84 @@
-# Painel Administrativo — Conectados na Verdade
+# Painel Administrativo — Conectados na Verdade (MySQL)
 
-Este painel permite gerenciar e atualizar todas as informações do site **Conectados na Verdade** de forma visual, com **salvamento automático no servidor** e **versionamento completo** dos arquivos JSON.
-
----
-
-## 🌐 Como Funciona no Site Hospedado (PHP)
-
-1. Publique os arquivos do projeto na hospedagem (incluindo as pastas `api/` e `assets/data/versions/`).
-2. Garanta que o PHP (7.4+) tenha permissão de escrita nas pastas:
-   - `assets/data/`
-   - `assets/data/versions/`
-   - `api/` *(para salvar a senha personalizada quando alterada pelo painel)*
-3. Acesse `https://seudominio.com.br/admin.html` (ou `https://seudominio.com.br/admin/`).
-4. Digite a senha do administrador (a validação acontece no servidor via sessão PHP).
-5. Faça as edições desejadas e clique em **"💾 Salvar Alterações"**:
-   - Uma nova versão imutável é gravada automaticamente em `assets/data/versions/site-data.vXXXX_AAAAMMDD_HHMMSS.json`.
-   - O ponteiro `assets/data/latest.json` é atualizado automaticamente para apontar para essa nova versão.
-   - Todas as páginas do site passam a ler a última versão imediatamente (sem problemas de cache antigo).
-   - Nenhuma versão anterior é apagada.
+Este painel gerencia todas as informações do site **Conectados na Verdade** diretamente no banco de dados **MySQL**, com **salvamento transacional** em tabelas relacionais e **histórico completo de versões** para restauração.
 
 ---
 
-## 🔄 Histórico e Restauração de Versões
+## 🗄️ Arquitetura no Banco de Dados (MySQL)
+
+- **Tabelas relacionais:** `site_configuracao`, `professores`, `materias`, `ofertas`, `materiais`, `turmas`, `depoimentos`, `series`, `plano_valores_itens`, `site_programas`
+- **Histórico & Backups:** `site_versoes` (cada salvamento gera uma nova versão numerada imutável)
+- **Autenticação do Painel:** `admin_auth` (hash seguro via `password_hash`)
+- **Controle de Migrações:** `schema_migrations` (gerenciado no Git em `database/migrations/`)
+- **Leitura no Site Público:** todas as páginas leem diretamente do MySQL via `api/site-data.php?action=latest` (sem fallback para arquivos JSON).
+
+---
+
+## 🚀 Implantação no Servidor (PHP 7.4+ + MySQL)
+
+### 1. Subir os arquivos do projeto
+Envie o projeto para a hospedagem, incluindo as pastas `api/` e `database/`.
+Verifique que a extensão PHP **`pdo_mysql`** está ativa.
+
+### 2. Configurar as credenciais do MySQL diretamente no servidor
+Na pasta `api/` do servidor, copie `api/db-config.example.php` para **`api/db-config.php`** e preencha suas credenciais reais:
+
+```php
+<?php
+return [
+    'host' => 'localhost',
+    'port' => 3306,
+    'database' => 'NOME_DO_BANCO',
+    'username' => 'USUARIO_MYSQL',
+    'password' => 'SENHA_MYSQL',
+    'charset' => 'utf8mb4',
+];
+```
+
+> **Segurança:** `api/db-config.php` está no `.gitignore` (nunca vai para o Git) e bloqueado para acesso externo via `api/.htaccess`. A pasta `database/` também está bloqueada para acesso web em `database/.htaccess`.
+> Como alternativa ao arquivo, você também pode configurar as variáveis de ambiente `CNV_DB_HOST`, `CNV_DB_PORT`, `CNV_DB_NAME`, `CNV_DB_USER` e `CNV_DB_PASS`.
+
+### 3. Executar as migrações iniciais (criação das tabelas + carga dos dados)
+
+Escolha **uma** das três formas abaixo:
+
+- **Opção A — Pelo próprio Painel Admin (sem precisar de SSH):**
+  1. Acesse `https://seudominio.com.br/admin.html` e faça login.
+  2. Um aviso de **Migrações pendentes no MySQL** aparecerá no topo do painel.
+  3. Clique em **"🚀 Executar Migrações Agora"** — as tabelas serão criadas e os dados de `assets/data/site-data.json` serão importados automaticamente como `v1`.
+
+- **Opção B — Via SSH / Terminal no servidor:**
+  ```bash
+  php database/migrate.php --status
+  php database/migrate.php
+  ```
+
+- **Opção C — Via phpMyAdmin (importação SQL manual):**
+  1. Importe `database/migrations/001_initial_schema.sql`.
+  2. Importe `database/seed_initial_data.sql`.
+
+---
+
+## 🔄 Histórico, Backups e Restauração
 
 Na aba **💾 Histórico & Backups**:
-- Veja todas as versões salvas no servidor, com número (`v1`, `v2`, ...), data/hora, tamanho e observação.
-- A versão em uso aparece marcada como **● Versão Atual no Site**.
-- Clique em **📥 Baixar** para baixar o JSON de qualquer versão específica.
-- Clique em **🔄 Restaurar esta versão** para reativar uma versão anterior — o sistema cria uma nova versão no topo do histórico com os dados restaurados, preservando todo o histórico sem perdas.
+- Veja todas as versões gravadas na tabela `site_versoes` (`v1`, `v2`, ...), com data/hora, tamanho e observação.
+- Clique em **📥 Baixar** para exportar o JSON de qualquer versão específica.
+- Clique em **🔄 Restaurar esta versão** para republicar uma versão anterior — todas as tabelas relacionais são atualizadas atomicamente e uma nova versão é registrada no topo do histórico sem apagar as anteriores.
 
 ---
 
 ## 🔒 Proteção por Senha
 
-- **Autenticação no Servidor:** No site hospedado em PHP, o login valida a senha no servidor (`api/site-data.php`), cria uma sessão segura (`HttpOnly` / `SameSite=Lax`) e exige token CSRF para salvar, restaurar ou alterar a senha.
-- **Como Alterar a Senha:** Na aba **⚙️ Configurações & PIX**, use o bloco **"Segurança & Senha de Acesso"**. A nova senha é salva com hash seguro (`password_hash`) em `api/auth-store.php` (bloqueado para acesso externo via `.htaccess`).
+- **Autenticação no Servidor:** `api/site-data.php` valida a senha no servidor contra a tabela `admin_auth`, cria sessão segura (`HttpOnly` / `SameSite=Lax`) e exige token CSRF para salvar, restaurar, rodar migrações ou alterar a senha.
+- **Alterar a Senha:** Na aba **⚙️ Configurações & PIX**, use o bloco **"Segurança & Senha de Acesso"**. A nova senha é salva com `password_hash()` no MySQL (`admin_auth`).
 - **Bloqueio Manual:** Clique em **"🔒 Bloquear / Sair"** no menu lateral para encerrar a sessão imediatamente.
 
 ---
 
-## 🖥️ Uso Local (Desenvolvimento)
+## 🧩 Novas Migrações Futuras (via Git)
 
-- **Servidor Local (Python):** Execute `./iniciar_admin.sh` ou dê duplo-clique em [`iniciar_admin.command`](file:///Users/erickmaziero/Documents/conectados_na_verdade/iniciar_admin.command). O servidor local usa o mesmo esquema de versões (`assets/data/versions/` e `assets/data/latest.json`).
-- **Modo Offline (sem servidor):** Caso abra `admin.html` diretamente pelo arquivo (`file://`), o painel continua funcionando com abertura/gravação direta no disco ou download do JSON.
+Para evoluir o schema no futuro:
+1. Adicione um novo arquivo numerado em `database/migrations/` (ex.: `003_adicionar_matriculas.sql` ou `003_ajustar_dados.php`).
+2. Faça commit/push no Git e publique no servidor.
+3. Execute `php database/migrate.php` no servidor ou clique em **"Executar Migrações Agora"** no painel admin autenticado.

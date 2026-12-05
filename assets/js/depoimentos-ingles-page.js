@@ -1,5 +1,5 @@
 (() => {
-  const DATA_URL = "../assets/data/site-data.example.json";
+  const API_URL = "../api/site-data.php";
 
   const professorId = new URLSearchParams(window.location.search).get("professor");
   const materiaParam = new URLSearchParams(window.location.search).get("materia");
@@ -62,11 +62,17 @@
   };
 
   const loadData = typeof window.loadSiteData === "function"
-    ? () => window.loadSiteData("../assets/data/")
-    : () => fetch(DATA_URL + "?t=" + Date.now(), { cache: "no-store" })
+    ? () => window.loadSiteData()
+    : () => fetch(API_URL + "?action=latest&t=" + Date.now(), { cache: "no-store" })
         .then((r) => {
-          if (!r.ok) throw new Error("Falha ao carregar os dados.");
+          if (!r.ok) throw new Error("Falha ao carregar os dados do banco de dados.");
           return r.json();
+        })
+        .then((payload) => {
+          if (!payload || !payload.sucesso || !payload.data) {
+            throw new Error((payload && payload.erro) || "Falha ao carregar os dados.");
+          }
+          return payload.data;
         });
 
   loadData()

@@ -1,102 +1,88 @@
 /**
  * site-data-loader.js
- * Carregador centralizado da última versão publicada do JSON do site.
+ * Carregador centralizado dos dados do site diretamente do MySQL via API PHP (api/site-data.php).
  *
- * Fluxo:
- * 1. Busca assets/data/latest.json sem cache (?t=...) para descobrir o arquivo da última versão.
- * 2. Carrega o arquivo imutável da versão (ex.: assets/data/versions/site-data.v0002_....json).
- * 3. Caso latest.json não exista, faz fallback para site-data.json e site-data.example.json.
+ * Sem fallback para arquivos JSON estáticos.
  */
 (() => {
   const scriptEl =
     document.currentScript ||
     document.querySelector('script[src*="site-data-loader.js"]');
 
-  let detectedDataDir = "assets/data/";
+  let detectedApiUrl = "api/site-data.php";
   if (scriptEl && scriptEl.src) {
     try {
-      detectedDataDir = new URL("../data/", scriptEl.src).href;
+      detectedApiUrl = new URL("../../api/site-data.php", scriptEl.src).href;
     } catch (e) {
-      detectedDataDir = "assets/data/";
+      detectedApiUrl = "api/site-data.php";
     }
   }
 
   let cachedPromise = null;
 
-  async function fetchJsonNoCache(url) {
-    const sep = url.includes("?") ? "&" : "?";
-    const res = await fetch(`${url}${sep}t=${Date.now()}`, { cache: "no-store" });
+  function resolveApiUrl(customApiUrl) {
+    if (typeof customApiUrl === "string" && /\.php(\?|$)/i.test(customApiUrl.trim())) {
+      return customApiUrl.trim();
+    }
+    return detectedApiUrl;
+  }
+
+  async function loadLatestSiteData(customApiUrl) {
+    const apiUrl = resolveApiUrl(customApiUrl);
+    const sep = apiUrl.includes("?") ? "&" : "?";
+    const res = await fetch(`${apiUrl}${sep}action=latest&t=${Date.now()}`, {
+      cache: "no-store",
+    });
+
     if (!res.ok) {
-      throw new Error(`HTTP ${res.status} ao carregar ${url}`);
-    }
-    return res.json();
-  }
-
-  async function fetchVersionedFile(url) {
-    const res = await fetch(url);
-    if (!res.ok) {
-      throw new Error(`HTTP ${res.status} ao carregar ${url}`);
-    }
-    return res.json();
-  }
-
-  function resolveDataDir(customBasePath) {
-    if (!customBasePath) return detectedDataDir;
-    return customBasePath.endsWith("/") ? customBasePath : `${customBasePath}/`;
-  }
-
-  async function loadLatestSiteData(customBasePath) {
-    const dataDir = resolveDataDir(customBasePath);
-
-    // 1. Tenta ler o manifesto latest.json (sem cache) e abrir a última versão imutável
-    try {
-      const manifest = await fetchJsonNoCache(`${dataDir}latest.json`);
-      if (manifest && typeof manifest.file === "string" && manifest.file.trim()) {
-        const versionPath = manifest.file.replace(/^\/+/, "");
-        const data = await fetchVersionedFile(`${dataDir}${versionPath}`);
-        if (data && typeof data === "object") {
-          window.__siteDataMeta = {
-            version: manifest.version || null,
-            file: versionPath,
-            updatedAt: manifest.updatedAt || null,
-          };
-          return data;
-        }
-      }
-    } catch (err) {
-      // Prossegue para os fallbacks locais
-    }
-
-    // 2. Fallback para site-data.json e site-data.example.json
-    const fallbacks = [`${dataDir}site-data.json`, `${dataDir}site-data.example.json`];
-    let lastError = null;
-    for (const url of fallbacks) {
+      let errMsg = `HTTP ${res.status} ao carregar dados do banco de dados.`;
       try {
-        const data = await fetchJsonNoCache(url);
-        if (data && typeof data === "object") {
-          return data;
+        const errPayload = await res.json();
+        if (errPayload && errPayload.erro) {
+          errMsg = errPayload.erro;
         }
-      } catch (err) {
-        lastError = err;
-      }
+      } catch (e) {}
+      throw new Error(errMsg);
     }
 
-    throw lastError || new Error("Não foi possível carregar os dados do site.");
+    const payload = await res.json();
+    if (!payload || !payload.sucesso || !payload.data || typeof payload.data !== "object") {
+      throw new Error(
+        (payload && payload.erro) || "Resposta inválida da API do banco de dados."
+      );
+    }
+
+    window.__siteDataMeta = {
+      source: payload.source || "mysql",
+      version: payload.version || null,
+      file: payload.filename || payload.file || null,
+      updatedAt: payload.updatedAt || null,
+    };
+
+    return payload.data;
   }
 
-  window.loadSiteData = function (customBasePath, options = {}) {
-    if (!options.forceReload && !customBasePath && cachedPromise) {
+  window.loadSiteData = function (customApiUrl, options = {}) {
+    const explicitApi =
+      typeof customApiUrl === "string" && /\.php(\?|$)/i.test(customApiUrl.trim())
+        ? customApiUrl.trim()
+        : null;
+
+    if (!options.forceReload && !explicitApi && cachedPromise) {
       return cachedPromise;
     }
-    const promise = loadLatestSiteData(customBasePath).catch((err) => {
-      if (!customBasePath && cachedPromise === promise) {
+
+    const promise = loadLatestSiteData(explicitApi).catch((err) => {
+      if (!explicitApi && cachedPromise === promise) {
         cachedPromise = null;
       }
       throw err;
     });
-    if (!customBasePath && !options.forceReload) {
+
+    if (!explicitApi && !options.forceReload) {
       cachedPromise = promise;
     }
+
     return promise;
   };
 })();

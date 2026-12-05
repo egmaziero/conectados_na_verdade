@@ -183,17 +183,18 @@
     renderModalContent(card, FALLBACK_PLANO_DATA);
     setupEvents(modal);
 
-    // Tenta carregar a última versão publicada dos dados do site
+    // Carrega a versão publicada diretamente do banco de dados MySQL via API PHP
     try {
       const json = typeof window.loadSiteData === "function"
-        ? await window.loadSiteData("assets/data/")
-        : await fetch("assets/data/site-data.example.json?v=" + Date.now(), { cache: "no-store" }).then((r) => (r.ok ? r.json() : null));
+        ? await window.loadSiteData()
+        : await fetch("api/site-data.php?action=latest&t=" + Date.now(), { cache: "no-store" })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((p) => (p && p.sucesso ? p.data : null));
       if (json && json.planoValores && Array.isArray(json.planoValores.itens)) {
         renderModalContent(card, json.planoValores);
       }
     } catch (e) {
-      // Ignora erro de fetch (ex: ambiente file://), dados de fallback já estão renderizados
-      console.warn("Plano de valores carregado via fallback local.", e);
+      console.warn("Não foi possível atualizar o plano de valores a partir do banco de dados.", e);
     }
   }
 

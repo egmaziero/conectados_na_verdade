@@ -270,6 +270,49 @@ class AdminHandler(http.server.SimpleHTTPRequestHandler):
         path = parsed.path
         query = urllib.parse.parse_qs(parsed.query)
 
+        if path == '/api/site-data.php':
+            action = (query.get('action') or ['latest'])[0].strip().lower()
+            try:
+                if action == 'latest':
+                    latest = load_latest()
+                    self.send_json({
+                        "sucesso": True,
+                        "source": "local-json",
+                        **latest,
+                    })
+                elif action == 'session':
+                    latest = load_latest()
+                    self.send_json({
+                        "sucesso": True,
+                        "serverMode": "python-local",
+                        "storage": "local-json",
+                        "dbConnected": True,
+                        "dbError": None,
+                        "migrationsPending": 0,
+                        "authenticated": True,
+                        "csrfToken": "local-dev",
+                        "currentVersion": latest.get("version"),
+                        "latestFile": latest.get("filename"),
+                        "updatedAt": latest.get("updatedAt"),
+                        "writable": True,
+                        "hasCustomPassword": False,
+                    })
+                elif action == 'versions':
+                    versions = list_versions()
+                    active = next((v for v in versions if v['isCurrent']), versions[0] if versions else None)
+                    self.send_json({
+                        "sucesso": True,
+                        "source": "local-json",
+                        "activeVersion": active['version'] if active else None,
+                        "activeFile": active['filename'] if active else None,
+                        "versions": versions,
+                    })
+                else:
+                    self.send_json({"sucesso": False, "erro": f"Ação não suportada no modo local: {action}"}, status_code=404)
+            except Exception as e:
+                self.send_json({"sucesso": False, "erro": str(e)}, status_code=500)
+            return
+
         if path == '/api/data':
             try:
                 latest = load_latest()

@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cronograma de horários | Conectados na Verdade</title>
+    <link rel="stylesheet" href="assets/css/style.css" />
+    <link rel="stylesheet" href="assets/css/animations.css" />
+    <link rel="stylesheet" href="assets/css/responsive.css" />
+    <script src="assets/js/site-data-loader.js" defer></script>
+    <script src="assets/js/horarios-page.js" defer></script>
+    <script src="assets/js/home-button.js" defer></script>
+    <style>
+      /* Estilos específicos da página dinâmica de horários (validação à parte) */
+      .schedule-switcher {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+        margin: 0 0 12px;
+      }
+      .schedule-switcher a {
+        padding: 6px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(118, 82, 58, 0.28);
+        background: rgba(255, 250, 242, 0.92);
+        color: #5c4632;
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+      }
+      .schedule-switcher a:hover {
+        background: #f1e2cd;
+      }
+      .schedule-switcher a.is-active {
+        background: #21471f;
+        border-color: #d2ab61;
+        color: #fffaf2;
+      }
+
+      .schedule-status {
+        margin: 18px 8px;
+        padding: 16px 14px;
+        border-radius: 14px;
+        background: #f8efe2;
+        border: 1px solid #e4d2ba;
+        color: #5c4632;
+        font-size: 13px;
+        line-height: 1.45;
+      }
+      .schedule-status.is-error {
+        background: #fdeeee;
+        border-color: #e6b4b4;
+        color: #7d2424;
+      }
+
+      .schedule-table .class-sem-aula {
+        background: #ebe3d6;
+        color: #776a5a;
+      }
+      .schedule-table .class-sem-aula strong {
+        font-weight: 700;
+        opacity: 0.85;
+      }
+      .schedule-table .class-multi {
+        padding: 3px;
+        background: transparent;
+      }
+      .schedule-cell-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .schedule-stack-item {
+        display: block;
+        padding: 6px 3px;
+        border-radius: 7px;
+        color: #40382e;
+        text-decoration: none;
+      }
+      .schedule-stack-item:hover {
+        filter: brightness(0.96);
+      }
+
+      /* Quando houver 5 ou mais dias na semana, compacta levemente para caber bem no celular */
+      .schedule-table.is-dense {
+        border-spacing: 3px 6px;
+      }
+      .schedule-table.is-dense th,
+      .schedule-table.is-dense td {
+        padding: 6px 2px;
+      }
+      .schedule-table.is-dense thead th {
+        font-size: 9.5px;
+      }
+      .schedule-table.is-dense thead th:first-child {
+        width: 34px;
+      }
+      .schedule-table.is-dense tbody th {
+        font-size: 11.5px;
+      }
+      .schedule-table.is-dense td strong {
+        font-size: 9.5px;
+      }
+      .schedule-table.is-dense td span {
+        font-size: 9px;
+      }
+
+      /* Painel recolhível de validação (visível apenas para conferência) */
+      .schedule-validation {
+        margin-top: 14px;
+        border-radius: 18px;
+        border: 1px dashed rgba(118, 82, 58, 0.35);
+        background: rgba(255, 250, 242, 0.9);
+        padding: 10px 12px;
+        text-align: left;
+        font-size: 12px;
+        color: #4b3a2b;
+      }
+      .schedule-validation summary {
+        cursor: pointer;
+        font-weight: 700;
+        color: #21471f;
+        list-style: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .schedule-validation summary::-webkit-details-marker {
+        display: none;
+      }
+      .schedule-validation-body {
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid rgba(118, 82, 58, 0.16);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .schedule-validation-toggles {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 8px 10px;
+        border-radius: 10px;
+        background: #f6ecde;
+      }
+      .schedule-validation-toggles label {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        cursor: pointer;
+        font-size: 12px;
+      }
+      .schedule-validation-alerts {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .schedule-validation-alerts li {
+        padding: 6px 8px;
+        border-radius: 8px;
+        background: #fff3d6;
+        border: 1px solid #e6c47a;
+        color: #6b4b0a;
+        line-height: 1.35;
+      }
+      .schedule-validation-list {
+        margin: 0;
+        padding-left: 16px;
+        line-height: 1.45;
+      }
+      .schedule-validation-meta {
+        font-size: 11px;
+        color: #776453;
+      }
+      .schedule-validation-compare {
+        display: inline-block;
+        margin-top: 4px;
+        padding: 6px 10px;
+        border-radius: 8px;
+        background: #efe2cf;
+        color: #4a3424;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      .schedule-validation-compare:hover {
+        background: #e5d1b5;
+      }
+    </style>
+  </head>
+
+  <body>
+    <main class="page-shell">
+      <section class="phone-frame">
+        <div class="screen schedule-screen">
+          <div class="topbar">
+            <a
+              class="back"
+              href="javascript:history.back()"
+              aria-label="Voltar às turmas"
+              >←</a
+            >
+            <div class="topbar-title"><strong>Voltar</strong></div>
+          </div>
+
+          <nav
+            class="schedule-switcher"
+            id="schedule-switcher"
+            aria-label="Selecionar ano para validação"
+          ></nav>
+
+          <section class="schedule-card" aria-live="polite">
+            <div class="online-mark" aria-hidden="true">
+              <img src="assets/img/logo_conectados.png" alt="" />
+            </div>
+            <p class="kicker" id="schedule-kicker">Carregando série…</p>
+            <h1>Cronograma<br />de horários</h1>
+            <p class="schedule-notice">
+              <strong
+                >Obs.: Clique em cima das matérias (abaixo) para obter mais
+                informações!</strong
+              >
+            </p>
+
+            <div class="schedule-table-wrap" id="schedule-table-wrap">
+              <div class="schedule-status">
+                Carregando horários do banco de dados…
+              </div>
+            </div>
+
+            <div id="schedule-ctas"></div>
+          </section>
+
+          <details class="schedule-validation" id="schedule-validation" hidden>
+            <summary>
+              <span>🔍 Diagnóstico de validação (MySQL)</span>
+              <span id="schedule-validation-badge"></span>
+            </summary>
+            <div class="schedule-validation-body" id="schedule-validation-body"></div>
+          </details>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

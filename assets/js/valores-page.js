@@ -134,14 +134,15 @@
     setupShareWhatsApp();
     try {
       const json = typeof window.loadSiteData === "function"
-        ? await window.loadSiteData("assets/data/")
-        : await fetch("assets/data/site-data.example.json?v=" + Date.now(), { cache: "no-store" }).then((r) => (r.ok ? r.json() : null));
+        ? await window.loadSiteData()
+        : await fetch("api/site-data.php?action=latest&t=" + Date.now(), { cache: "no-store" })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((p) => (p && p.sucesso ? p.data : null));
       if (json && json.planoValores && Array.isArray(json.planoValores.itens)) {
         renderValores(json.planoValores);
       }
     } catch (e) {
-      // Ignora erro de fetch (ex: ambiente offline/file://)
-      console.warn("Valores carregados a partir do fallback local.", e);
+      console.warn("Não foi possível carregar os valores a partir do banco de dados.", e);
     }
   }
 

@@ -183,12 +183,12 @@
                 <h3 class="card-title">👋 Como funciona o salvamento automático</h3>
               </div>
               <p style="margin-bottom: 16px; color: var(--text-muted);">
-                O painel carrega automaticamente a <strong>última versão</strong> publicada dos dados do site e salva cada alteração como uma nova versão no servidor.
+                O painel lê e grava os dados diretamente no banco de dados <strong>MySQL</strong>, mantendo um histórico versionado de todas as publicações.
               </p>
               <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 12px;">
                 <div style="background: var(--bg-sidebar); padding: 16px; border-radius: var(--radius-md); border-left: 4px solid var(--primary);">
-                  <strong>1. Carregamento Automático</strong>
-                  <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">Ao entrar no painel, a versão mais recente do JSON já é carregada automaticamente (ou você pode importar um arquivo manualmente).</p>
+                  <strong>1. Carregamento do MySQL</strong>
+                  <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">Ao entrar no painel, os dados atuais do banco MySQL são carregados automaticamente (ou você pode importar um backup JSON manualmente).</p>
                 </div>
                 <div style="background: var(--bg-sidebar); padding: 16px; border-radius: var(--radius-md); border-left: 4px solid var(--accent);">
                   <strong>2. Faça as Alterações</strong>
@@ -196,7 +196,7 @@
                 </div>
                 <div style="background: var(--bg-sidebar); padding: 16px; border-radius: var(--radius-md); border-left: 4px solid var(--success);">
                   <strong>3. Clique em Salvar</strong>
-                  <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">Uma nova versão numerada é salva automaticamente no servidor e o site passa a ler essa versão imediatamente. Versões antigas ficam preservadas em <strong>Histórico &amp; Backups</strong>.</p>
+                  <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">As tabelas do MySQL são atualizadas atomicamente e uma nova versão é salva em <strong>Histórico &amp; Backups</strong>, permitindo restaurar quando quiser.</p>
                 </div>
               </div>
             </div>

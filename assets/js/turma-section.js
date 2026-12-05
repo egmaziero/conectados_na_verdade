@@ -19,9 +19,18 @@
   }
 
   const loadData = typeof window.loadSiteData === "function"
-    ? () => window.loadSiteData("assets/data/")
-    : () => fetch("assets/data/site-data.example.json?t=" + Date.now(), { cache: "no-store" })
-        .then((response) => response.json());
+    ? () => window.loadSiteData()
+    : () => fetch("api/site-data.php?action=latest&t=" + Date.now(), { cache: "no-store" })
+        .then((response) => {
+          if (!response.ok) throw new Error("Falha ao carregar os dados do banco de dados.");
+          return response.json();
+        })
+        .then((payload) => {
+          if (!payload || !payload.sucesso || !payload.data) {
+            throw new Error((payload && payload.erro) || "Falha ao carregar os dados.");
+          }
+          return payload.data;
+        });
 
   loadData()
     .then((data) => {
