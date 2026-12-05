@@ -34,6 +34,7 @@ function db_load_config(): array
             'username' => isset($cfg['username']) ? (string)$cfg['username'] : '',
             'password' => isset($cfg['password']) ? (string)$cfg['password'] : '',
             'charset' => isset($cfg['charset']) && $cfg['charset'] !== '' ? (string)$cfg['charset'] : 'utf8mb4',
+            'unix_socket' => isset($cfg['unix_socket']) && is_string($cfg['unix_socket']) && $cfg['unix_socket'] !== '' ? $cfg['unix_socket'] : null,
             'ssl_ca' => isset($cfg['ssl_ca']) && is_string($cfg['ssl_ca']) ? $cfg['ssl_ca'] : null,
         ];
     }
@@ -45,6 +46,7 @@ function db_load_config(): array
         $envPort = getenv('CNV_DB_PORT');
         $envPass = getenv('CNV_DB_PASS');
         $envCharset = getenv('CNV_DB_CHARSET');
+        $envSocket = getenv('CNV_DB_SOCKET');
         $envSslCa = getenv('CNV_DB_SSL_CA');
         return [
             'host' => (string)$envHost,
@@ -53,6 +55,7 @@ function db_load_config(): array
             'username' => (string)$envUser,
             'password' => $envPass !== false ? (string)$envPass : '',
             'charset' => ($envCharset !== false && $envCharset !== '') ? (string)$envCharset : 'utf8mb4',
+            'unix_socket' => ($envSocket !== false && $envSocket !== '') ? (string)$envSocket : null,
             'ssl_ca' => ($envSslCa !== false && $envSslCa !== '') ? (string)$envSslCa : null,
         ];
     }
@@ -81,14 +84,6 @@ function db_connect(): PDO
         throw new RuntimeException('Credenciais do MySQL incompletas em api/db-config.php (verifique database e username).');
     }
 
-    $dsn = sprintf(
-        'mysql:host=%s;port=%d;dbname=%s;charset=%s',
-        $cfg['host'],
-        $cfg['port'],
-        $cfg['database'],
-        $cfg['charset']
-    );
-
     $options = [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
@@ -99,15 +94,69 @@ function db_connect(): PDO
         $options[PDO::MYSQL_ATTR_SSL_CA] = $cfg['ssl_ca'];
     }
 
-    try {
-        $pdo = new PDO($dsn, $cfg['username'], $cfg['password'], $options);
-        $pdo->exec("SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci");
-        $pdo->exec("SET time_zone = '-03:00'");
-    } catch (PDOException $e) {
-        throw new RuntimeException('Não foi possível conectar ao banco de dados MySQL. Verifique as credenciais e o servidor.');
+    // Monta lista ordenada de DSNs candidatos (resolve diferenças de UNIX socket em servidores Nginx + MariaDB)
+    $dsnList = [];
+    if (!empty($cfg['unix_socket'])) {
+        $dsnList[] = sprintf(
+            'mysql:unix_socket=%s;dbname=%s;charset=%s',
+            $cfg['unix_socket'],
+            $cfg['database'],
+            $cfg['charset']
+        );
+    } else {
+        $dsnList[] = sprintf(
+            'mysql:host=%s;port=%d;dbname=%s;charset=%s',
+            $cfg['host'],
+            $cfg['port'],
+            $cfg['database'],
+            $cfg['charset']
+        );
+
+        if (strtolower($cfg['host']) === 'localhost') {
+            $commonSockets = [
+                '/tmp/mysql.sock',
+                '/run/mysqld/mysqld.sock',
+                '/var/run/mysqld/mysqld.sock',
+                '/var/lib/mysql/mysql.sock',
+            ];
+            foreach ($commonSockets as $sock) {
+                if (@file_exists($sock)) {
+                    $dsnList[] = sprintf(
+                        'mysql:unix_socket=%s;dbname=%s;charset=%s',
+                        $sock,
+                        $cfg['database'],
+                        $cfg['charset']
+                    );
+                }
+            }
+            $dsnList[] = sprintf(
+                'mysql:host=127.0.0.1;port=%d;dbname=%s;charset=%s',
+                $cfg['port'],
+                $cfg['database'],
+                $cfg['charset']
+            );
+        }
     }
 
-    return $pdo;
+    $lastException = null;
+    foreach ($dsnList as $dsn) {
+        try {
+            $pdo = new PDO($dsn, $cfg['username'], $cfg['password'], $options);
+            $pdo->exec("SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci");
+            $pdo->exec("SET time_zone = '-03:00'");
+            return $pdo;
+        } catch (PDOException $e) {
+            $lastException = $e;
+            // Se o erro for de autenticação (1045) ou banco inexistente (1049), não adianta tentar outro socket
+            $msg = $e->getMessage();
+            if (strpos($msg, '[1045]') !== false || strpos($msg, '[1049]') !== false) {
+                break;
+            }
+        }
+    }
+
+    $detail = $lastException ? $lastException->getMessage() : 'erro desconhecido';
+    throw new RuntimeException('Não foi possível conectar ao MySQL: ' . $detail);
 }
 
 /**

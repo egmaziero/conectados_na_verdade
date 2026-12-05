@@ -173,7 +173,9 @@ try {
                 $currentMeta = db_get_current_version_meta($pdo);
                 $hasCustomPwd = db_has_custom_password($pdo);
             } catch (Throwable $dbEx) {
-                $dbError = $dbEx->getMessage();
+                $dbError = $authed
+                    ? $dbEx->getMessage()
+                    : 'Não foi possível conectar ao banco de dados MySQL.';
             }
 
             send_json([
