@@ -45,7 +45,7 @@ Escolha **uma** das três formas abaixo:
 - **Opção A — Pelo próprio Painel Admin (sem precisar de SSH):**
   1. Acesse `https://seudominio.com.br/admin.html` e faça login.
   2. Um aviso de **Migrações pendentes no MySQL** aparecerá no topo do painel.
-  3. Clique em **"🚀 Executar Migrações Agora"** — as tabelas serão criadas e os dados de `assets/data/site-data.json` serão importados automaticamente como `v1`.
+  3. Clique em **"🚀 Executar Migrações Agora"** — as tabelas serão criadas e os dados iniciais de `database/seed_initial_data.sql` serão importados automaticamente como `v1`.
 
 - **Opção B — Via SSH / Terminal no servidor:**
   ```bash

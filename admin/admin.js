@@ -1,6 +1,5 @@
 /**
- * CONECTADOS NA VERDADE - PAINEL ADMINISTRATIVO (100% PURO JS / STANDALONE & API)
- * Funciona diretamente no navegador (sem necessidade de Python) e também com o servidor local.
+ * CONECTADOS NA VERDADE - PAINEL ADMINISTRATIVO (MySQL via API PHP)
  */
 
 (() => {
@@ -17,15 +16,14 @@
     }
   }
   const PHP_API_URL = `${SITE_ROOT_URL}api/site-data.php`;
-  const DATA_DIR_URL = `${SITE_ROOT_URL}assets/data/`;
 
   // Estado global da aplicação
   const state = {
     data: null,
     fileHandle: null,
-    loadedFileName: 'site-data.json',
-    serverMode: 'local', // 'php' | 'python' | 'local'
-    storage: 'local', // 'mysql' | 'json' | 'local'
+    loadedFileName: 'Banco de Dados MySQL',
+    serverMode: 'local', // 'php' | 'local'
+    storage: 'mysql',
     dbConnected: false,
     dbError: null,
     migrationsPending: 0,
@@ -200,10 +198,9 @@
     if (lockInput) lockInput.value = '';
   }
 
-  // Detecta se o painel está rodando em hospedagem PHP, servidor Python local ou modo offline
+  // Detecta se a API PHP + MySQL está acessível
   async function detectBackend() {
     if (window.location.protocol !== 'file:') {
-      // 1. Tenta API PHP (hospedagem)
       try {
         const res = await fetch(`${PHP_API_URL}?action=session&t=${Date.now()}`, {
           credentials: 'same-origin',
@@ -222,21 +219,6 @@
             state.csrfToken = info.csrfToken || null;
             state.currentVersion = info.currentVersion || null;
             state.serverWritable = info.writable !== false;
-            return;
-          }
-        }
-      } catch (e) {}
-
-      // 2. Tenta servidor Python local (admin/server.py)
-      try {
-        const res = await fetch('/api/latest', { cache: 'no-store' });
-        const contentType = (res.headers.get('content-type') || '').toLowerCase();
-        if (res.ok && contentType.includes('application/json')) {
-          const info = await res.json();
-          if (info && info.sucesso && info.data) {
-            state.serverMode = 'python';
-            state.currentVersion = info.version || null;
-            state.serverWritable = true;
             return;
           }
         }
@@ -643,81 +625,11 @@
       return;
     }
 
-    // 2. Servidor local Python (admin/server.py)
-    if (state.serverMode === 'python') {
-      try {
-        const res = await fetch(`/api/latest?t=${Date.now()}`, { cache: 'no-store' });
-        if (res.ok) {
-          const payload = await res.json();
-          if (payload && payload.sucesso && payload.data) {
-            state.currentVersion = payload.version || null;
-            const label = payload.version
-              ? `Versão v${payload.version} (${payload.filename})`
-              : (payload.filename || 'site-data.json');
-            loadJsonData(payload.data, label);
-            return;
-          }
-        }
-      } catch (e) {}
-
-      try {
-        const res = await fetch('/api/data', { cache: 'no-store' });
-        if (res.ok) {
-          const json = await res.json();
-          loadJsonData(json, 'site-data.json (Servidor Local)');
-          return;
-        }
-      } catch (e) {}
-    }
-
-    // 3. Tenta ler latest.json estático e abrir a última versão
-    try {
-      const manifestRes = await fetch(`${DATA_DIR_URL}latest.json?t=${Date.now()}`, { cache: 'no-store' });
-      if (manifestRes.ok) {
-        const manifest = await manifestRes.json();
-        if (manifest && manifest.file) {
-          const dataRes = await fetch(`${DATA_DIR_URL}${manifest.file}`);
-          if (dataRes.ok) {
-            const json = await dataRes.json();
-            state.currentVersion = manifest.version || null;
-            const label = manifest.version
-              ? `Versão v${manifest.version} (${manifest.filename || manifest.file})`
-              : manifest.file;
-            loadJsonData(json, label);
-            return;
-          }
-        }
-      }
-    } catch (e) {}
-
-    // 4. Fallback: fetch direto do JSON padrão
-    for (const candidate of ['site-data.json', 'site-data.example.json']) {
-      try {
-        const res = await fetch(`${DATA_DIR_URL}${candidate}?t=${Date.now()}`, { cache: 'no-store' });
-        if (res.ok) {
-          const json = await res.json();
-          loadJsonData(json, `assets/data/${candidate}`);
-          return;
-        }
-      } catch (e) {}
-    }
-
-    // 5. Tenta verificar rascunho anterior no localStorage
-    try {
-      const saved = localStorage.getItem('conectados_site_data_draft') || localStorage.getItem('conectados_last_saved_data');
-      if (saved) {
-        const json = JSON.parse(saved);
-        loadJsonData(json, 'Rascunho recuperado do navegador');
-        utils.showToast('Rascunho anterior recuperado do seu navegador!', 'warning');
-        return;
-      }
-    } catch (e) {}
-
-    // 6. Se não carregou automaticamente (ex: file:// sem permissão de fetch), orienta o usuário
-    updateFileStatusUI(null, 'Nenhum arquivo carregado ainda. Abra ou arraste o arquivo JSON');
+    // Sem API PHP disponível (ex.: aberto via file://)
+    updateFileStatusUI(null, 'API PHP/MySQL indisponível neste endereço. Acesse o painel pelo servidor web.');
   }
 
-  function loadJsonData(json, fileName = 'site-data.json', handle = null, options = {}) {
+  function loadJsonData(json, fileName = 'Banco de Dados MySQL', handle = null, options = {}) {
     if (!json || (!json.professores && !json.turmas)) {
       utils.showToast('Arquivo JSON inválido ou incompatível com o site.', 'danger');
       return;
@@ -936,53 +848,9 @@
         return;
       }
 
-      let savedDirectly = false;
-
-      // 4. MODO SERVIDOR PYTHON LOCAL: salva versão em assets/data/versions/
-      if (state.serverMode === 'python') {
-        const res = await fetch('/api/save', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            data: state.data,
-            note: 'Salvo pelo painel administrativo (local)'
-          })
-        });
-        const resJson = await res.json().catch(() => ({}));
-        if (res.ok && resJson.sucesso) {
-          savedDirectly = true;
-          state.currentVersion = resJson.version || state.currentVersion;
-          if (resJson.filename) {
-            state.loadedFileName = resJson.version
-              ? `Versão v${resJson.version} (${resJson.filename})`
-              : resJson.filename;
-            updateFileStatusUI(state.loadedFileName);
-          }
-          if (state.activeTab === 'backups') {
-            renderBackups();
-          }
-          utils.showToast(`✅ ${resJson.mensagem || 'Salvo com sucesso no servidor local!'}`, 'success');
-        }
-      }
-
-      // 5. Fallback offline: tenta salvar via File System Access API direto no arquivo do disco
-      if (!savedDirectly && state.fileHandle && 'createWritable' in state.fileHandle) {
-        try {
-          const writable = await state.fileHandle.createWritable();
-          await writable.write(jsonString);
-          await writable.close();
-          savedDirectly = true;
-          utils.showToast(`✅ Arquivo "${state.loadedFileName}" salvo diretamente no disco com sucesso!`, 'success');
-        } catch (err) {
-          console.warn('createWritable falhou:', err);
-        }
-      }
-
-      // 6. Último recurso (offline sem servidor e sem FileSystem API): baixa o JSON
-      if (!savedDirectly) {
-        downloadJsonFile(jsonString, 'site-data.json');
-        utils.showToast('📥 Modo offline: arquivo atualizado baixado!', 'success');
-      }
+      // 4. Sem conexão com a API PHP/MySQL: permite apenas baixar cópia de backup local
+      downloadJsonFile(jsonString, 'backup-conectados.json');
+      utils.showToast('⚠️ API MySQL indisponível: backup local baixado para segurança.', 'warning');
 
       utils.markSaved();
       updateCounters();
@@ -1000,7 +868,7 @@
   function downloadJsonFile(content = null, fileName = null) {
     if (!state.data) return;
     const text = content || (JSON.stringify(state.data, null, 2) + '\n');
-    const cleanName = fileName || (state.currentVersion ? `site-data.v${String(state.currentVersion).padStart(4, '0')}.json` : 'site-data.json');
+    const cleanName = fileName || (state.currentVersion ? `backup-mysql-v${String(state.currentVersion).padStart(4, '0')}.json` : 'backup-conectados.json');
     const blob = new Blob([text], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -1709,7 +1577,7 @@
     let serverVersions = [];
     let localItems = [];
 
-    // 1. Busca versões salvas no servidor (PHP ou Python local)
+    // 1. Busca versões salvas no MySQL via API PHP
     if (state.serverMode === 'php') {
       try {
         const res = await fetch(`${PHP_API_URL}?action=versions&t=${Date.now()}`, {
@@ -1723,17 +1591,6 @@
           }
         }
       } catch (e) {}
-    } else if (state.serverMode === 'python') {
-      try {
-        const res = await fetch(`/api/versions?t=${Date.now()}`, { cache: 'no-store' });
-        if (res.ok) {
-          const json = await res.json();
-          const list = json.versions || json.backups || [];
-          if (Array.isArray(list)) {
-            serverVersions = list;
-          }
-        }
-      } catch (e) {}
     }
 
     // 2. Rascunhos locais do navegador (localStorage)
@@ -1743,7 +1600,7 @@
         localItems.push({
           tipo: 'local',
           id: lb.id,
-          nome: `Rascunho Local (${lb.fileName || 'site-data.json'})`,
+          nome: `Rascunho Local (${lb.fileName || 'MySQL'})`,
           dataHora: lb.timestamp,
           detalhe: `${lb.turmasCount} turmas, ${lb.profsCount} professores`,
           data: lb.data
@@ -2948,29 +2805,23 @@
     runMigrations: runPendingMigrations,
     downloadServerVersion: (fn) => {
       if (!fn) return;
-      const url = state.serverMode === 'php'
-        ? `${PHP_API_URL}?action=download&file=${encodeURIComponent(fn)}`
-        : `/api/download?file=${encodeURIComponent(fn)}`;
-      window.location.href = url;
+      window.location.href = `${PHP_API_URL}?action=download&file=${encodeURIComponent(fn)}`;
     },
     restoreServerBackup: async (fn) => {
-      if (!confirm(`Restaurar a versão "${fn}"?\n\nEla será publicada como a nova versão mais recente do site (nenhuma versão anterior será apagada).`)) return;
+      if (!confirm(`Restaurar a versão "${fn}"?\n\nEla será publicada no MySQL como a nova versão mais recente do site (nenhuma versão anterior será apagada).`)) return;
       try {
-        const endpoint = state.serverMode === 'php'
-          ? `${PHP_API_URL}?action=restore`
-          : '/api/restore';
         const headers = { 'Content-Type': 'application/json' };
-        if (state.serverMode === 'php' && state.csrfToken) {
+        if (state.csrfToken) {
           headers['X-CSRF-Token'] = state.csrfToken;
         }
-        const res = await fetch(endpoint, {
+        const res = await fetch(`${PHP_API_URL}?action=restore`, {
           method: 'POST',
           credentials: 'same-origin',
           headers,
           body: JSON.stringify({ arquivo: fn })
         });
         const json = await res.json().catch(() => ({}));
-        if (res.status === 401 && state.serverMode === 'php') {
+        if (res.status === 401) {
           state.serverAuthenticated = false;
           showLockScreen();
           utils.showToast('Sessão expirada. Faça login novamente.', 'warning');
@@ -2981,10 +2832,8 @@
         }
         state.data = json.data;
         state.currentVersion = json.version || state.currentVersion;
-        if (json.filename) {
-          state.loadedFileName = state.serverMode === 'php' && json.version
-            ? `MySQL • Versão v${json.version}`
-            : (json.version ? `Versão v${json.version} (${json.filename})` : json.filename);
+        if (json.version) {
+          state.loadedFileName = `MySQL • Versão v${json.version}`;
           updateFileStatusUI(state.loadedFileName);
         }
         utils.markSaved();

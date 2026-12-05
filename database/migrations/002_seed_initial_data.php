@@ -1,10 +1,10 @@
 <?php
 /**
- * Migration 002: Importação inicial dos dados de assets/data/site-data.json para o MySQL.
+ * Migration 002: Carga inicial dos dados do site a partir de database/seed_initial_data.sql.
  *
  * Idempotente: só importa se a tabela `site_configuracao` ainda estiver vazia.
- * Se você já populou o banco manualmente (ex.: via seed_initial_data.sql no phpMyAdmin),
- * esta migração apenas se registra como concluída sem sobrescrever nada.
+ * Se você já populou o banco manualmente (ex.: via phpMyAdmin), esta migração
+ * apenas se registra como concluída sem sobrescrever nenhum registro.
  */
 
 declare(strict_types=1);
@@ -12,50 +12,35 @@ declare(strict_types=1);
 return function (PDO $pdo, string $baseDir): string {
     $count = (int)$pdo->query('SELECT COUNT(*) FROM site_configuracao')->fetchColumn();
     if ($count > 0) {
-        return 'Tabelas já possuem dados; importação inicial ignorada sem sobrescrever.';
+        return 'Tabelas já possuem dados; carga inicial ignorada sem sobrescrever.';
     }
 
-    $candidates = [
-        $baseDir . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'data' . DIRECTORY_SEPARATOR . 'site-data.json',
-        $baseDir . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'data' . DIRECTORY_SEPARATOR . 'site-data.example.json',
-    ];
+    $seedPath = $baseDir . DIRECTORY_SEPARATOR . 'database' . DIRECTORY_SEPARATOR . 'seed_initial_data.sql';
+    if (!is_file($seedPath)) {
+        throw new RuntimeException('Arquivo database/seed_initial_data.sql não encontrado.');
+    }
 
-    $sourcePath = null;
-    foreach ($candidates as $path) {
-        if (is_file($path)) {
-            $sourcePath = $path;
-            break;
+    $sql = file_get_contents($seedPath);
+    if ($sql === false) {
+        throw new RuntimeException('Não foi possível ler database/seed_initial_data.sql.');
+    }
+
+    $statements = migrations_split_sql($sql);
+    $executed = 0;
+
+    foreach ($statements as $statement) {
+        $upper = strtoupper(ltrim($statement));
+        // Evita conflito com o controle de transação/schema_migrations gerenciado por migrate.php
+        if (
+            strpos($upper, 'START TRANSACTION') === 0 ||
+            strpos($upper, 'COMMIT') === 0 ||
+            strpos($upper, 'INSERT IGNORE INTO `SCHEMA_MIGRATIONS`') === 0
+        ) {
+            continue;
         }
+        $pdo->exec($statement);
+        $executed++;
     }
 
-    if ($sourcePath === null) {
-        throw new RuntimeException(
-            'Arquivo assets/data/site-data.json não encontrado para a importação inicial.'
-        );
-    }
-
-    $raw = file_get_contents($sourcePath);
-    if ($raw === false) {
-        throw new RuntimeException('Não foi possível ler o arquivo: ' . $sourcePath);
-    }
-
-    $data = json_decode($raw, true);
-    if (!is_array($data)) {
-        throw new RuntimeException('Arquivo JSON inicial inválido: ' . json_last_error_msg());
-    }
-
-    $saved = db_save_site_data(
-        $pdo,
-        $data,
-        'Importação inicial do JSON (' . basename($sourcePath) . ')',
-        true
-    );
-
-    return sprintf(
-        'Dados importados de %s (%d professores, %d turmas, versão v%d).',
-        basename($sourcePath),
-        count($data['professores'] ?? []),
-        count($data['turmas'] ?? []),
-        (int)$saved['version']
-    );
+    return sprintf('Carga inicial aplicada via seed_initial_data.sql (%d instruções SQL).', $executed);
 };

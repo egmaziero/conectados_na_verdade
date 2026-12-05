@@ -21,7 +21,7 @@ Também há links locais sem arquivo correspondente: `nosso-chamado.html`, `como
 
 ## Modelo recomendado
 
-Usar uma única fonte publicada em `assets/data/site-data.v1.json`, baseada em IDs estáveis e referências entre entidades. O arquivo de exemplo está em `assets/data/site-data.example.json`.
+Usar uma única fonte no banco de dados **MySQL** (schema em `database/migrations/001_initial_schema.sql`), exposta pela API `api/site-data.php?action=latest` e carregada no frontend via `assets/js/site-data-loader.js`, baseada em IDs estáveis e referências entre entidades.
 
 Princípios:
 
@@ -75,8 +75,7 @@ Os campos `rota` do JSON já exemplificam esse formato. De preferência, o JavaS
 Para preservar a navegação rápida, não fragmentar inicialmente em muitos JSONs. O catálogo atual é pequeno e um único arquivo minificado, gzip/brotli, será muito menor que imagens e evita várias requisições. Publique-o com nome versionado (`site-data.v1.json`, depois `site-data.v2.json`) e cache longo/imutável. Cada HTML pode antecipar a única requisição:
 
 ```html
-<link rel="preload" href="assets/data/site-data.v1.json" as="fetch" crossorigin>
-<script src="assets/js/data-loader.js" defer></script>
+<script src="assets/js/site-data-loader.js" defer></script>
 ```
 
 Para páginas dentro de `turmas/`, o caminho é `../assets/...`. Em produção o site precisa ser servido por HTTP(S); `fetch()` costuma falhar ao abrir HTML diretamente por `file://`. Durante a migração, pode-se manter os valores atuais no HTML como fallback: a página aparece imediatamente e o JavaScript apenas atualiza os campos quando o JSON chegar.

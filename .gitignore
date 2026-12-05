@@ -1,6 +1,3 @@
 .DS_Store
-api/auth-store.php
+__pycache__/
 api/db-config.php
-assets/data/.save.lock
-assets/data/.tmp_*
-assets/data/versions/.tmp_*

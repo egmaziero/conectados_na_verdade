@@ -1062,7 +1062,7 @@
     const metaInfo = window.__siteDataMeta || {};
     const metaEl = document.createElement("div");
     metaEl.className = "schedule-validation-meta";
-    const sourceLabel = metaInfo.source === "local-json" ? "Local (JSON)" : "MySQL";
+    const sourceLabel = "MySQL";
     const versionPart = metaInfo.version ? `v${metaInfo.version}` : "live";
     const updatedPart = state.siteData?.atualizadoEm || metaInfo.updatedAt || "";
     metaEl.textContent = `Fonte: ${sourceLabel} (${versionPart})${updatedPart ? ` • Atualizado em ${updatedPart}` : ""} • Dias exibidos: ${
