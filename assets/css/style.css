@@ -963,3 +963,32 @@ textarea { min-height: 92px; resize: vertical; }
   flex-shrink: 0;
   margin-top: 1px;
 }
+#btn-share-whatsapp {
+  appearance: none;
+  -webkit-appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 54px;
+  padding: 15px;
+  border: 1px solid rgba(255,255,255,.85);
+  border-radius: 22px;
+  background: rgba(255,250,242,.9);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+#btn-share-whatsapp .icon {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+}
+
+#btn-share-whatsapp .label {
+  text-align: center;
+}

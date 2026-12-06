@@ -220,12 +220,24 @@
           content.append(container);
 
           // Botão para voltar para a página da turma
+          // const backBtn = document.createElement("a");
+          // backBtn.className = "cta";
+          // backBtn.href = `professor-turma.html?turma=${encodeURIComponent(turma.id)}`;
+          // backBtn.style.marginTop = "20px";
+          // backBtn.style.textAlign = "center";
+          // backBtn.style.display = "block";
+          // backBtn.textContent = "Voltar para Opções da Turma";
+          // content.append(backBtn);
+
+          // Botão para voltar para a página da turma
           const backBtn = document.createElement("a");
           backBtn.className = "cta";
           backBtn.href = `professor-turma.html?turma=${encodeURIComponent(turma.id)}`;
           backBtn.style.marginTop = "20px";
+          backBtn.style.display = "flex";
+          backBtn.style.alignItems = "center";
+          backBtn.style.justifyContent = "center";
           backBtn.style.textAlign = "center";
-          backBtn.style.display = "block";
           backBtn.textContent = "Voltar para Opções da Turma";
           content.append(backBtn);
 
