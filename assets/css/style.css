@@ -458,6 +458,8 @@ button.cta {
   text-decoration: none;
 }
 .schedule-table .class-history { background: #ffb362; }
+.schedule-table .class-hebraico { background: #62ffda; }
+.schedule-table .class-espanhol { background: #62daff; }
 .schedule-table .class-geography { background: #b9d9ec; }
 .schedule-table .class-science { background: #cccc10; }
 .schedule-table .class-physics { background: #d3c4e2; }
