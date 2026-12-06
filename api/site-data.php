@@ -7,7 +7,6 @@
  * - Leitura do estado publicado diretamente das tabelas relacionais do MySQL
  * - Salvamento transacional nas tabelas relacionais + histórico imutável em site_versoes
  * - Listagem, download e restauração de versões anteriores (sem perda de histórico)
- * - Consulta e execução autenticada de migrações pendentes (database/migrations/)
  *
  * Compatível com PHP 7.4+ sem dependências externas (requer extensão pdo_mysql).
  */
@@ -16,9 +15,7 @@ declare(strict_types=1);
 
 date_default_timezone_set('America/Sao_Paulo');
 
-$BASE_DIR = dirname(__DIR__);
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'db.php';
-require_once $BASE_DIR . DIRECTORY_SEPARATOR . 'database' . DIRECTORY_SEPARATOR . 'migrate.php';
 
 // Hash SHA-256 da senha inicial (usado apenas enquanto nenhuma senha personalizada foi salva em admin_auth)
 $DEFAULT_PASSWORD_SHA256 = '6c906a9e40cea00ff2e5fa3c81eb8bc371628edf2e70b499488ed2d6ab1fabf9';
@@ -163,13 +160,10 @@ try {
             $dbError = null;
             $currentMeta = null;
             $hasCustomPwd = false;
-            $migrationsPending = 0;
 
             try {
                 $pdo = db_connect();
                 $dbConnected = true;
-                $migStatus = migrations_get_status($pdo, $BASE_DIR);
-                $migrationsPending = (int)$migStatus['pending'];
                 $currentMeta = db_get_current_version_meta($pdo);
                 $hasCustomPwd = db_has_custom_password($pdo);
             } catch (Throwable $dbEx) {
@@ -184,13 +178,12 @@ try {
                 'storage' => 'mysql',
                 'dbConnected' => $dbConnected,
                 'dbError' => $dbError,
-                'migrationsPending' => $migrationsPending,
                 'authenticated' => $authed,
                 'csrfToken' => $authed ? ensure_csrf_token() : null,
                 'currentVersion' => $currentMeta ? (int)$currentMeta['version'] : null,
                 'latestFile' => $currentMeta ? (string)$currentMeta['filename'] : null,
                 'updatedAt' => $currentMeta ? (string)$currentMeta['updatedAt'] : null,
-                'writable' => $dbConnected && $migrationsPending === 0,
+                'writable' => $dbConnected,
                 'hasCustomPassword' => $hasCustomPwd,
             ]);
             break;
@@ -420,28 +413,6 @@ try {
             $saved['restoredFrom'] = $sourceFile;
             $saved['mensagem'] = "Versão v{$sourceVersion} restaurada e publicada no MySQL como versão v{$saved['version']}!";
             send_json($saved);
-            break;
-
-        case 'migrations-status':
-            require_auth(false);
-            $pdo = db_connect();
-            send_json([
-                'sucesso' => true,
-                'status' => migrations_get_status($pdo, $BASE_DIR),
-            ]);
-            break;
-
-        case 'migrate':
-            if ($method !== 'POST') {
-                send_json(['sucesso' => false, 'erro' => 'Método não permitido.'], 405);
-            }
-            require_auth(true);
-            $pdo = db_connect();
-            $result = migrations_run_pending($pdo, $BASE_DIR);
-            $result['mensagem'] = $result['executedCount'] > 0
-                ? sprintf('%d migração(ões) aplicada(s) no MySQL com sucesso!', $result['executedCount'])
-                : 'O banco de dados já está atualizado (nenhuma migração pendente).';
-            send_json($result);
             break;
 
         default:

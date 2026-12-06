@@ -26,7 +26,6 @@
     dbConnected: false,
     dbError: null,
     backendError: null,
-    migrationsPending: 0,
     serverAuthenticated: false,
     serverWritable: true,
     csrfToken: null,
@@ -215,7 +214,6 @@
             state.storage = info.storage || 'mysql';
             state.dbConnected = Boolean(info.dbConnected);
             state.dbError = info.dbError || null;
-            state.migrationsPending = Number(info.migrationsPending || 0);
             state.serverAuthenticated = Boolean(info.authenticated);
             state.csrfToken = info.csrfToken || null;
             state.currentVersion = info.currentVersion || null;
@@ -291,12 +289,9 @@
           state.csrfToken = resJson.csrfToken || null;
           hideLockScreen();
           utils.showToast('Acesso autorizado no servidor! Bem-vindo(a).', 'success');
-          // Atualiza diagnóstico autenticado do banco (dbConnected, dbError, migrationsPending)
+          // Atualiza diagnóstico autenticado do banco
           await detectBackend();
-          renderMigrationBanner();
-          if (state.migrationsPending > 0 && state.dbConnected) {
-            utils.showToast(`Existem ${state.migrationsPending} migração(ões) pendente(s) no MySQL.`, 'warning');
-          } else if (!state.dbConnected) {
+          if (!state.dbConnected) {
             utils.showToast(
               state.dbError || 'Configure api/db-config.php no servidor para conectar ao MySQL.',
               'warning'
@@ -497,104 +492,10 @@
     await loadInitialData();
   }
 
-  // Exibe banner no topo do painel quando há migrações pendentes ou erro de conexão MySQL
-  function renderMigrationBanner() {
-    let banner = document.getElementById('mysql-status-banner');
-    const container = document.querySelector('.content-area') || document.body;
-
-    if (state.serverMode !== 'php' || (state.dbConnected && state.migrationsPending === 0)) {
-      if (banner) banner.remove();
-      return;
-    }
-
-    if (!banner) {
-      banner = document.createElement('div');
-      banner.id = 'mysql-status-banner';
-      banner.style.cssText =
-        'margin: 16px 28px 0 28px; padding: 14px 18px; border-radius: 10px; border: 1px solid #f59e0b; background: #fffbeb; color: #78350f; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13.5px;';
-      const topbar = container.querySelector('.topbar');
-      if (topbar && topbar.parentNode) {
-        topbar.parentNode.insertBefore(banner, topbar.nextSibling);
-      } else {
-        container.prepend(banner);
-      }
-    }
-
-    if (!state.dbConnected) {
-      banner.innerHTML = `
-        <div>
-          <strong>⚠️ Banco MySQL não conectado:</strong>
-          <span>${utils.escapeHtml(state.dbError || 'Configure o arquivo api/db-config.php no servidor com as credenciais do MySQL.')}</span>
-        </div>
-        <button class="btn btn-secondary btn-sm" onclick="window.location.reload()">🔄 Tentar novamente</button>
-      `;
-    } else if (state.migrationsPending > 0) {
-      banner.innerHTML = `
-        <div>
-          <strong>🗄️ Migrações pendentes no MySQL (${state.migrationsPending}):</strong>
-          <span>Clique para aplicar as atualizações pendentes no banco de dados.</span>
-        </div>
-        <button class="btn btn-primary btn-sm" id="btn-run-migrations" onclick="app.runMigrations()">🚀 Executar Migrações Agora</button>
-      `;
-    }
-  }
-
-  async function runPendingMigrations() {
-    if (state.serverMode !== 'php') return;
-    if (!state.serverAuthenticated) {
-      showLockScreen();
-      return;
-    }
-
-    const btn = document.getElementById('btn-run-migrations');
-    if (btn) {
-      btn.disabled = true;
-      btn.textContent = '⏳ Executando migrações...';
-    }
-
-    try {
-      const res = await fetch(`${PHP_API_URL}?action=migrate`, {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-CSRF-Token': state.csrfToken || ''
-        },
-        body: JSON.stringify({})
-      });
-      const resJson = await res.json().catch(() => ({}));
-      if (res.status === 401) {
-        state.serverAuthenticated = false;
-        showLockScreen();
-        utils.showToast('Sessão expirada. Faça login novamente.', 'warning');
-        return;
-      }
-      if (!res.ok || !resJson.sucesso) {
-        throw new Error(resJson.erro || 'Falha ao executar migrações no MySQL.');
-      }
-
-      state.migrationsPending = Number(resJson.status?.pending || 0);
-      state.serverWritable = state.dbConnected && state.migrationsPending === 0;
-      renderMigrationBanner();
-      utils.showToast(`✅ ${resJson.mensagem || 'Migrações aplicadas com sucesso!'}`, 'success');
-      await loadInitialData();
-      if (state.activeTab === 'backups') {
-        renderBackups();
-      }
-    } catch (err) {
-      utils.showToast(`Erro ao migrar: ${err.message}`, 'danger');
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = '🚀 Executar Migrações Agora';
-      }
-    }
-  }
-
   // Carregamento inicial de dados
   async function loadInitialData() {
-    // 1. Hospedagem PHP: carrega exclusivamente do banco de dados MySQL (sem fallback para JSON)
+    // 1. Hospedagem PHP: carrega exclusivamente do banco de dados MySQL
     if (state.serverMode === 'php') {
-      renderMigrationBanner();
       if (!state.dbConnected) {
         updateFileStatusUI(null, state.dbError || 'Configure api/db-config.php no servidor para conectar ao MySQL');
         return;
@@ -613,12 +514,10 @@
           loadJsonData(payload.data, label, { silent: !state.serverAuthenticated });
           return;
         }
-        const errMsg = state.migrationsPending > 0
-          ? `${state.migrationsPending} migração(ões) pendente(s) no MySQL — clique em "Executar Migrações Agora".`
-          : ((payload && payload.erro) || `Erro HTTP ${res.status} ao carregar dados do MySQL.`);
+        const errMsg = (payload && payload.erro) || `Erro HTTP ${res.status} ao carregar dados do MySQL.`;
         updateFileStatusUI(null, errMsg);
         if (state.serverAuthenticated) {
-          utils.showToast(errMsg, state.migrationsPending > 0 ? 'warning' : 'danger');
+          utils.showToast(errMsg, 'danger');
         }
       } catch (e) {
         const errMsg = `Erro ao consultar o banco de dados MySQL: ${e.message}`;
@@ -668,9 +567,6 @@
           if (!state.dbConnected) {
             badge.className = 'status-badge inactive';
             badge.textContent = 'MySQL não conectado';
-          } else if (state.migrationsPending > 0) {
-            badge.className = 'status-badge inactive';
-            badge.textContent = `MySQL (${state.migrationsPending} migração pendente)`;
           } else {
             badge.className = 'status-badge active';
             badge.textContent = state.currentVersion
@@ -689,7 +585,7 @@
         if (state.serverMode === 'php') {
           badge.textContent = !state.dbConnected
             ? 'MySQL não conectado'
-            : (state.migrationsPending > 0 ? 'Migração pendente' : 'Aguardando dados do MySQL');
+            : 'Aguardando dados do MySQL';
         } else {
           badge.textContent = 'Servidor indisponível';
         }
@@ -2661,7 +2557,6 @@
       utils.markUnsaved();
       renderAll();
     },
-    runMigrations: runPendingMigrations,
     restoreServerBackup: async (versionNum) => {
       const vId = Number(versionNum || 0);
       if (!vId) return;
