@@ -16,6 +16,7 @@
     }
   }
   const PHP_API_URL = `${SITE_ROOT_URL}api/site-data.php`;
+  const PHP_MEDIA_API_URL = `${SITE_ROOT_URL}api/media.php`;
 
   // Estado global da aplicação
   const state = {
@@ -35,6 +36,28 @@
     filterTurmas: { search: '', oferta: '', professor: '', status: '' },
     filterProfessores: { search: '', status: '' },
     filterDepoimentos: { search: '', professor: '', tipo: '' },
+    filterMedia: { search: '', type: 'all', folder: '', usage: '', sort: 'path', view: 'grid' },
+    media: {
+      files: [],
+      folders: ['assets/img', 'assets/icons', 'assets/audio', 'assets/depoimentos'],
+      roots: ['assets/img', 'assets/icons', 'assets/audio', 'assets/depoimentos'],
+      stats: null,
+      limits: null,
+      writable: true,
+      loaded: false,
+      loading: false,
+      error: null,
+      versionBust: {}
+    },
+    mediaPicker: {
+      targetInputId: null,
+      targetInputEl: null,
+      category: 'all',
+      defaultFolder: 'assets/img',
+      search: '',
+      folder: ''
+    },
+    mediaReplaceTargetPath: null,
     editingTurmaIndex: null,
     editingProfIndex: null,
     editingDepoimentoIndex: null,
@@ -98,6 +121,73 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#039;');
+    },
+
+    normalizeRelPath(path) {
+      if (!path) return '';
+      return String(path)
+        .trim()
+        .replace(/\\/g, '/')
+        .replace(/^(\.\/|\/)+/, '');
+    },
+
+    resolveAssetUrl(path, bustTs = null) {
+      if (!path) return '';
+      const trimmed = String(path).trim();
+      if (/^(https?:|data:|blob:)/i.test(trimmed)) return trimmed;
+      const clean = utils.normalizeRelPath(trimmed);
+      const encoded = clean
+        .split('/')
+        .map(seg => encodeURIComponent(seg))
+        .join('/');
+      const bust = bustTs || state.media.versionBust[clean] || null;
+      const base = `${SITE_ROOT_URL}${encoded}`;
+      return bust ? `${base}?v=${bust}` : base;
+    },
+
+    formatBytes(bytes) {
+      const num = Number(bytes || 0);
+      if (num < 1024) return `${num} B`;
+      if (num < 1024 * 1024) return `${(num / 1024).toFixed(1)} KB`;
+      if (num < 1024 * 1024 * 1024) return `${(num / (1024 * 1024)).toFixed(2)} MB`;
+      return `${(num / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+    },
+
+    guessAudioMimeFromPath(path) {
+      const ext = (String(path || '').split('.').pop() || '').toLowerCase();
+      const map = {
+        ogg: 'audio/ogg; codecs=opus',
+        opus: 'audio/ogg; codecs=opus',
+        mp3: 'audio/mpeg',
+        m4a: 'audio/mp4',
+        mp4: 'audio/mp4',
+        wav: 'audio/wav',
+        aac: 'audio/aac',
+        webm: 'audio/webm'
+      };
+      return map[ext] || 'audio/ogg; codecs=opus';
+    },
+
+    async copyToClipboard(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (e) {}
+      }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (e) {}
+      ta.remove();
+      return ok;
     },
 
     showToast(message, type = 'success') {
@@ -302,6 +392,7 @@
           } else if (state.activeTab === 'backups') {
             renderBackups();
           }
+          loadMediaFiles(true);
         } else {
           if (lockError) {
             lockError.textContent = resJson.erro || 'Senha incorreta. Tente novamente.';
@@ -489,7 +580,11 @@
     setupNavigation();
     setupModals();
     setupGlobalActions();
+    setupMediaEvents();
     await loadInitialData();
+    if (state.serverMode === 'php' && state.serverAuthenticated) {
+      loadMediaFiles(false);
+    }
   }
 
   // Carregamento inicial de dados
@@ -737,6 +832,9 @@
       case 'plano-valores':
         renderPlanoValores();
         break;
+      case 'arquivos':
+        renderArquivos();
+        break;
       case 'configuracao':
         renderConfiguracao();
         break;
@@ -756,6 +854,10 @@
     document.getElementById('badge-materiais').textContent = (data.materiais || []).length;
     const badgePlano = document.getElementById('badge-plano-valores');
     if (badgePlano) badgePlano.textContent = (data.planoValores?.itens || []).length;
+    const badgeArquivos = document.getElementById('badge-arquivos');
+    if (badgeArquivos && state.media.loaded) {
+      badgeArquivos.textContent = (state.media.files || []).length;
+    }
     
     const atualizadoEl = document.getElementById('topbar-atualizado');
     if (atualizadoEl && data.atualizadoEm) {
@@ -794,11 +896,21 @@
       depoimentos: 'Depoimentos de Famílias e Alunos',
       materiais: 'Materiais Didáticos',
       'plano-valores': 'Plano de Valores & Promoção',
+      arquivos: 'Gerenciador de Arquivos (Áudios & Imagens)',
       configuracao: 'Configurações do Site & PIX',
       backups: 'Histórico & Cópias de Segurança'
     };
     const titleEl = document.getElementById('topbar-view-title');
     if (titleEl) titleEl.textContent = titles[tabId] || 'Administração';
+
+    if (tabId === 'arquivos') {
+      if (!state.media.loaded && !state.media.loading) {
+        loadMediaFiles(false);
+      } else {
+        renderArquivos();
+      }
+      return;
+    }
 
     renderAll();
   }
@@ -979,12 +1091,12 @@
       const profTurmas = (data.turmas || []).filter(t => t.professorId === p.id);
       const turmasCount = profTurmas.length;
       const avatarHtml = p.fotoUrl 
-        ? `<img class="teacher-avatar" src="${p.fotoUrl}" alt="${p.nome}" onerror="this.onerror=null; this.src='assets/icons/teacher-1.png';">`
+        ? `<img class="teacher-avatar" src="${utils.resolveAssetUrl(p.fotoUrl)}" alt="${utils.escapeHtml(p.nome)}" onerror="this.onerror=null; this.src='${utils.resolveAssetUrl('assets/icons/teacher-1.png')}';">`
         : `<div class="teacher-avatar-placeholder">${p.nome.charAt(0)}</div>`;
 
       const audioHtml = p.audio?.url ? `
         <div class="mini-player" style="margin-top: 8px;">
-          <audio controls preload="none" src="${p.audio.url}"></audio>
+          <audio controls preload="none" src="${utils.resolveAssetUrl(p.audio.url)}"></audio>
         </div>
       ` : '';
 
@@ -1034,7 +1146,7 @@
       const materiasLinksHtml = materiaMap.size > 0 ? `
         <div style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px;">
           ${Array.from(materiaMap.values()).map(m => `
-            <a href="professor.html?professor=${encodeURIComponent(p.id)}&materia=${encodeURIComponent(m.id)}"
+            <a href="${SITE_ROOT_URL}professor.html?professor=${encodeURIComponent(p.id)}&materia=${encodeURIComponent(m.id)}"
                target="_blank"
                class="tag-badge"
                style="text-decoration: none; display: inline-flex; align-items: center; gap: 4px; ${m.exclusiva ? 'background: rgba(179, 84, 30, 0.14); color: #b3541e; border: 1px solid rgba(179, 84, 30, 0.35); font-weight: 600;' : ''}"
@@ -1067,7 +1179,7 @@
             ${materiasLinksHtml}
           </div>
           <div class="teacher-card-footer">
-            <a href="professor.html?professor=${encodeURIComponent(p.id)}" target="_blank" class="btn btn-ghost btn-sm" title="Abrir perfil padrão no site">👁️ Ver no Site</a>
+            <a href="${SITE_ROOT_URL}professor.html?professor=${encodeURIComponent(p.id)}" target="_blank" class="btn btn-ghost btn-sm" title="Abrir perfil padrão no site">👁️ Ver no Site</a>
             <div style="display: flex; gap: 6px;">
               <button class="btn btn-secondary btn-sm" onclick="app.editProfessor(${p.originalIndex})">✏️ Editar</button>
               <button class="btn btn-ghost btn-sm" style="color:var(--danger);" onclick="app.deleteProfessor(${p.originalIndex})" title="Excluir professor">🗑️</button>
@@ -1168,9 +1280,9 @@
       if (d.tipo === 'audio') {
         conteudoHtml = `
           <div class="mini-player">
-            <audio controls preload="none" src="${d.audioUrl}"></audio>
+            <audio controls preload="none" src="${utils.resolveAssetUrl(d.audioUrl)}"></audio>
           </div>
-          <span style="font-size:11px; color:var(--text-dim); font-family:monospace;">${d.audioUrl || ''}</span>
+          <span style="font-size:11px; color:var(--text-dim); font-family:monospace;">${utils.escapeHtml(d.audioUrl || '')}</span>
         `;
       } else {
         const preview = (d.texto && d.texto.length > 120) ? d.texto.substring(0, 120) + '…' : (d.texto || '');
@@ -1493,6 +1605,1214 @@
   }
 
   // =========================================================================
+  // ABA 9: GERENCIADOR DE ARQUIVOS & MÍDIA (IMAGENS E ÁUDIOS)
+  // =========================================================================
+
+  function buildMediaUsageMap() {
+    const map = new Map();
+    const addRef = (rawPath, label) => {
+      const clean = utils.normalizeRelPath(rawPath);
+      if (!clean) return;
+      if (!map.has(clean)) map.set(clean, []);
+      const list = map.get(clean);
+      if (!list.includes(label)) list.push(label);
+    };
+
+    const data = state.data;
+    if (!data) return map;
+
+    (data.professores || []).forEach(p => {
+      const pName = `${p.tratamento || ''} ${p.nome || p.id}`.trim();
+      if (p.fotoUrl) addRef(p.fotoUrl, `👩‍🏫 ${pName} (Foto)`);
+      if (p.audio?.url) addRef(p.audio.url, `🎙️ ${pName} (Áudio)`);
+      if (p.apresentacoesPorMateria && typeof p.apresentacoesPorMateria === 'object') {
+        Object.entries(p.apresentacoesPorMateria).forEach(([matKey, cfg]) => {
+          if (!cfg || typeof cfg !== 'object') return;
+          if (cfg.fotoUrl) addRef(cfg.fotoUrl, `✨ ${pName} • ${matKey} (Foto)`);
+          if (cfg.audio?.url) addRef(cfg.audio.url, `✨ ${pName} • ${matKey} (Áudio)`);
+        });
+      }
+    });
+
+    (data.turmas || []).forEach(t => {
+      const tLabel = `🎓 Turma ${t.id}`;
+      if (t.fotoEspecificaUrl) addRef(t.fotoEspecificaUrl, `${tLabel} (Foto)`);
+      if (t.fotoEpecificaUrl) addRef(t.fotoEpecificaUrl, `${tLabel} (Foto)`);
+      if (t.fotoProfessorUrl) addRef(t.fotoProfessorUrl, `${tLabel} (Foto)`);
+      if (t.audioEpecificoUrl) addRef(t.audioEpecificoUrl, `${tLabel} (Áudio)`);
+      if (t.audioEspecificoUrl) addRef(t.audioEspecificoUrl, `${tLabel} (Áudio)`);
+      if (t.audioExtraUrl) addRef(t.audioExtraUrl, `${tLabel} (Trilha IA)`);
+      if (t.audioTrilhaCurricularUrl) addRef(t.audioTrilhaCurricularUrl, `${tLabel} (Trilha IA)`);
+      if (t.audioCurriculoUrl) addRef(t.audioCurriculoUrl, `${tLabel} (Trilha IA)`);
+    });
+
+    (data.depoimentos || []).forEach(d => {
+      if (d.audioUrl) {
+        addRef(d.audioUrl, `💬 Depoimento ${d.autor || 'Família'}`);
+      }
+    });
+
+    if (data.configuracao?.pagamento?.pix?.qrCodeUrl) {
+      addRef(data.configuracao.pagamento.pix.qrCodeUrl, '⚙️ PIX (QR Code)');
+    }
+
+    return map;
+  }
+
+  function replaceMediaReferencesInData(oldPath, newPath) {
+    const data = state.data;
+    if (!data || !oldPath || !newPath || oldPath === newPath) return 0;
+
+    const targetNorm = utils.normalizeRelPath(oldPath);
+    let updatedCount = 0;
+
+    const swapField = (obj, prop) => {
+      if (obj && typeof obj[prop] === 'string' && utils.normalizeRelPath(obj[prop]) === targetNorm) {
+        obj[prop] = newPath;
+        updatedCount++;
+      }
+    };
+
+    (data.professores || []).forEach(p => {
+      swapField(p, 'fotoUrl');
+      if (p.audio && typeof p.audio === 'object') {
+        swapField(p.audio, 'url');
+      }
+      if (p.apresentacoesPorMateria && typeof p.apresentacoesPorMateria === 'object') {
+        Object.values(p.apresentacoesPorMateria).forEach(cfg => {
+          if (!cfg || typeof cfg !== 'object') return;
+          swapField(cfg, 'fotoUrl');
+          if (cfg.audio && typeof cfg.audio === 'object') {
+            swapField(cfg.audio, 'url');
+          }
+        });
+      }
+    });
+
+    (data.turmas || []).forEach(t => {
+      ['fotoEspecificaUrl', 'fotoEpecificaUrl', 'fotoProfessorUrl',
+       'audioEpecificoUrl', 'audioEspecificoUrl',
+       'audioExtraUrl', 'audioTrilhaCurricularUrl', 'audioCurriculoUrl'
+      ].forEach(prop => swapField(t, prop));
+    });
+
+    (data.depoimentos || []).forEach(d => {
+      if (d && typeof d.audioUrl === 'string' && utils.normalizeRelPath(d.audioUrl) === targetNorm) {
+        d.audioUrl = newPath;
+        d.audioTipo = utils.guessAudioMimeFromPath(newPath);
+        updatedCount++;
+      }
+    });
+
+    if (data.configuracao?.pagamento?.pix) {
+      swapField(data.configuracao.pagamento.pix, 'qrCodeUrl');
+    }
+
+    if (updatedCount > 0) {
+      utils.markUnsaved();
+    }
+
+    return updatedCount;
+  }
+
+  async function loadMediaFiles(force = false) {
+    if (state.media.loading && !force) return;
+    if (state.serverMode !== 'php') {
+      state.media.error = 'O gerenciamento de arquivos requer acesso via servidor PHP (hospedagem HTTP/HTTPS).';
+      if (state.activeTab === 'arquivos') renderArquivos();
+      return;
+    }
+
+    state.media.loading = true;
+    state.media.error = null;
+    if (state.activeTab === 'arquivos' && !state.media.loaded) {
+      const container = document.getElementById('media-browser-container');
+      if (container) {
+        container.innerHTML = '<p style="text-align:center; padding:32px; color:var(--text-dim);">Carregando arquivos de áudio e imagem do servidor...</p>';
+      }
+    }
+
+    try {
+      const res = await fetch(`${PHP_MEDIA_API_URL}?action=list&t=${Date.now()}`, {
+        credentials: 'same-origin',
+        cache: 'no-store'
+      });
+
+      if (res.status === 401) {
+        state.serverAuthenticated = false;
+        showLockScreen();
+        return;
+      }
+
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.sucesso) {
+        throw new Error(json.erro || `Erro HTTP ${res.status} ao listar arquivos.`);
+      }
+
+      state.media.files = Array.isArray(json.files) ? json.files : [];
+      state.media.folders = Array.isArray(json.folders) && json.folders.length
+        ? json.folders
+        : ['assets/img', 'assets/icons', 'assets/audio', 'assets/depoimentos'];
+      state.media.roots = Array.isArray(json.roots) && json.roots.length
+        ? json.roots
+        : ['assets/img', 'assets/icons', 'assets/audio', 'assets/depoimentos'];
+      state.media.stats = json.stats || null;
+      state.media.limits = json.limits || null;
+      state.media.writable = json.writable !== false;
+      state.media.loaded = true;
+
+      const badge = document.getElementById('badge-arquivos');
+      if (badge) badge.textContent = state.media.files.length;
+
+      populateMediaFolderSelects();
+      updateMediaUploadLimitsHint();
+
+      if (state.activeTab === 'arquivos') {
+        renderArquivos();
+      }
+      if (document.getElementById('modal-media-picker')?.classList.contains('active')) {
+        renderMediaPickerList();
+      }
+    } catch (err) {
+      state.media.error = err.message || 'Falha ao carregar lista de arquivos.';
+      if (state.activeTab === 'arquivos') {
+        renderArquivos();
+      }
+    } finally {
+      state.media.loading = false;
+    }
+  }
+
+  function formatFolderOptionLabel(folder) {
+    if (folder === '__root__') return '🌐 Raiz do Site (Favicons / App Icons)';
+    if (folder === 'assets/img') return '🖼️ assets/img (Imagens e Fotos)';
+    if (folder === 'assets/icons') return '✨ assets/icons (Ícones do Site)';
+    if (folder === 'assets/audio') return '🎙️ assets/audio (Áudios Gerais)';
+    if (folder === 'assets/depoimentos') return '💬 assets/depoimentos (Áudios Depoimentos)';
+    return folder;
+  }
+
+  function populateMediaFolderSelects() {
+    const folders = state.media.folders || ['assets/img', 'assets/icons', 'assets/audio', 'assets/depoimentos'];
+
+    const fillSelect = (elId, includeAll = false, includeRootVirtual = false, preserveVal = true) => {
+      const sel = document.getElementById(elId);
+      if (!sel) return;
+      const prev = preserveVal ? sel.value : '';
+      let html = '';
+      if (includeAll) {
+        html += '<option value="">Todas as pastas</option>';
+      }
+      if (includeRootVirtual) {
+        html += `<option value="__root__">${utils.escapeHtml(formatFolderOptionLabel('__root__'))}</option>`;
+      }
+      html += folders
+        .map(f => `<option value="${utils.escapeHtml(f)}">${utils.escapeHtml(formatFolderOptionLabel(f))}</option>`)
+        .join('');
+      sel.innerHTML = html;
+      if (prev && Array.from(sel.options).some(o => o.value === prev)) {
+        sel.value = prev;
+      }
+    };
+
+    fillSelect('media-upload-folder', false, false, true);
+    fillSelect('filter-media-folder', true, true, true);
+    fillSelect('media-rename-folder', false, false, false);
+    fillSelect('media-mkdir-parent', false, false, true);
+    fillSelect('media-picker-upload-folder', false, false, true);
+    fillSelect('media-picker-folder-filter', true, true, true);
+  }
+
+  function updateMediaUploadLimitsHint() {
+    const hint = document.getElementById('media-upload-limits');
+    if (!hint) return;
+    const limits = state.media.limits;
+    const maxStr = limits?.maxUploadBytes ? utils.formatBytes(limits.maxUploadBytes) : '25 MB';
+    const permWarn = state.media.writable === false
+      ? ' • ⚠️ Atenção: pasta assets/ sem permissão de escrita no servidor.'
+      : '';
+    hint.textContent = `Formatos aceitos: PNG, JPG, WEBP, GIF, SVG, ICO • OGG, OPUS, MP3, M4A, WAV, AAC, WEBM, MP4 (máx. ${maxStr} por arquivo)${permWarn}`;
+  }
+
+  function renderArquivos() {
+    const container = document.getElementById('media-browser-container');
+    const countLabel = document.getElementById('media-count-label');
+    if (!container) return;
+
+    if (state.media.error && !state.media.loaded) {
+      container.innerHTML = `
+        <div class="card" style="text-align:center; padding:32px;">
+          <p style="color:var(--danger); font-weight:600; margin-bottom:10px;">⚠️ ${utils.escapeHtml(state.media.error)}</p>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="app.refreshMedia()">🔄 Tentar Novamente</button>
+        </div>
+      `;
+      if (countLabel) countLabel.textContent = 'Não foi possível listar arquivos';
+      return;
+    }
+
+    const files = state.media.files || [];
+    const usageMap = buildMediaUsageMap();
+
+    // Atualiza estatísticas
+    let imagesCount = 0;
+    let audiosCount = 0;
+    let imagesBytes = 0;
+    let audiosBytes = 0;
+    let usedCount = 0;
+    files.forEach(f => {
+      if (f.category === 'image') {
+        imagesCount++;
+        imagesBytes += Number(f.size || 0);
+      } else {
+        audiosCount++;
+        audiosBytes += Number(f.size || 0);
+      }
+      if ((usageMap.get(f.path) || []).length > 0) {
+        usedCount++;
+      }
+    });
+
+    const totalBytes = imagesBytes + audiosBytes;
+    const setElText = (id, txt) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = txt;
+    };
+    setElText('media-stat-total', String(files.length));
+    setElText('media-stat-size', utils.formatBytes(totalBytes));
+    setElText('media-stat-images', String(imagesCount));
+    setElText('media-stat-images-size', utils.formatBytes(imagesBytes));
+    setElText('media-stat-audios', String(audiosCount));
+    setElText('media-stat-audios-size', utils.formatBytes(audiosBytes));
+    setElText('media-stat-used', String(usedCount));
+    setElText('media-stat-unused', `${files.length - usedCount} sem vínculo no BD`);
+
+    // Aplica filtros
+    const { search, type, folder, usage, sort, view } = state.filterMedia;
+    const searchLower = (search || '').toLowerCase().trim();
+
+    let filtered = files.filter(f => {
+      if (type === 'image' && f.category !== 'image') return false;
+      if (type === 'audio' && f.category !== 'audio') return false;
+
+      if (folder) {
+        if (folder === '__root__') {
+          if (f.root !== '__root__') return false;
+        } else {
+          if (f.dir !== folder && !f.dir.startsWith(folder + '/')) return false;
+        }
+      }
+
+      const refs = usageMap.get(f.path) || [];
+      if (usage === 'used' && refs.length === 0) return false;
+      if (usage === 'unused' && refs.length > 0) return false;
+
+      if (searchLower) {
+        const haystack = `${f.name} ${f.path} ${f.dir} ${refs.join(' ')}`.toLowerCase();
+        if (!haystack.includes(searchLower)) return false;
+      }
+      return true;
+    });
+
+    // Ordenação
+    filtered = [...filtered].sort((a, b) => {
+      if (sort === 'recent') return (b.modifiedTs || 0) - (a.modifiedTs || 0);
+      if (sort === 'size') return (b.size || 0) - (a.size || 0);
+      return a.path.localeCompare(b.path, 'pt-BR', { numeric: true, sensitivity: 'base' });
+    });
+
+    if (countLabel) {
+      countLabel.textContent = `${filtered.length} de ${files.length} arquivo(s) exibido(s)`;
+    }
+
+    if (filtered.length === 0) {
+      const canRemoveEmptyFolder = Boolean(
+        folder &&
+        folder !== '__root__' &&
+        !state.media.roots.includes(folder) &&
+        !searchLower &&
+        type === 'all' &&
+        !usage &&
+        !files.some(f => f.dir === folder || f.dir.startsWith(folder + '/'))
+      );
+      const rmBtnHtml = canRemoveEmptyFolder
+        ? `<div style="margin-top: 12px;"><button type="button" class="btn btn-secondary btn-sm" style="color:var(--danger);" onclick="app.deleteEmptyFolder('${utils.escapeHtml(folder)}')">🗑️ Remover pasta vazia "${utils.escapeHtml(folder)}"</button></div>`
+        : '';
+      container.innerHTML = `
+        <div class="card" style="text-align:center; padding:36px; color:var(--text-dim);">
+          Nenhum arquivo encontrado com os filtros atuais.
+          ${rmBtnHtml}
+        </div>
+      `;
+      return;
+    }
+
+    if (view === 'list') {
+      container.innerHTML = `
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width: 64px;">Prévia</th>
+                <th>Arquivo / Caminho</th>
+                <th>Tipo &amp; Tamanho</th>
+                <th>Vínculos no Banco</th>
+                <th style="width: 240px;">Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filtered.map(f => {
+                const refs = usageMap.get(f.path) || [];
+                const url = utils.resolveAssetUrl(f.path, state.media.versionBust[f.path] || f.modifiedTs);
+                const encodedPath = encodeURIComponent(f.path);
+                const previewHtml = f.category === 'image'
+                  ? `<img class="media-table-thumb" src="${url}" alt="${utils.escapeHtml(f.name)}" loading="lazy" onclick="app.previewMedia(decodeURIComponent('${encodedPath}'))" />`
+                  : `<audio controls preload="none" src="${url}" style="width: 170px; height: 30px;"></audio>`;
+
+                const dimStr = (f.width && f.height) ? ` • ${f.width}×${f.height}px` : '';
+                const refsHtml = refs.length
+                  ? refs.slice(0, 3).map(r => `<span class="media-usage-tag">${utils.escapeHtml(r)}</span>`).join('') +
+                    (refs.length > 3 ? `<span class="media-usage-tag">+${refs.length - 3}</span>` : '')
+                  : `<span class="media-usage-tag unused">Sem vínculo no BD</span>`;
+
+                return `
+                  <tr>
+                    <td>${previewHtml}</td>
+                    <td>
+                      <strong>${utils.escapeHtml(f.name)}</strong><br>
+                      <span class="media-card-path">${utils.escapeHtml(f.path)}</span>
+                    </td>
+                    <td>
+                      <span class="tag-badge">${f.category === 'image' ? '🖼️' : '🎙️'} ${utils.escapeHtml((f.ext || '').toUpperCase())}</span><br>
+                      <span style="font-size: 12px; color: var(--text-dim);">${utils.formatBytes(f.size)}${dimStr}</span>
+                    </td>
+                    <td><div class="media-usage-list">${refsHtml}</div></td>
+                    <td class="actions-cell">
+                      <button class="btn btn-secondary btn-sm" onclick="app.copyMediaPath(decodeURIComponent('${encodedPath}'))" title="Copiar caminho">📋</button>
+                      <button class="btn btn-secondary btn-sm" onclick="app.replaceMedia(decodeURIComponent('${encodedPath}'))" title="Substituir arquivo mantendo o link">🔁</button>
+                      ${f.replaceableOnly ? '' : `<button class="btn btn-secondary btn-sm" onclick="app.openRenameMedia(decodeURIComponent('${encodedPath}'))" title="Renomear ou mover">✏️</button>`}
+                      <a class="btn btn-secondary btn-sm" href="${PHP_MEDIA_API_URL}?action=download&path=${encodedPath}" title="Baixar arquivo">⬇️</a>
+                      ${f.replaceableOnly ? '' : `<button class="btn btn-ghost btn-sm" style="color:var(--danger);" onclick="app.deleteMedia(decodeURIComponent('${encodedPath}'))" title="Excluir arquivo">🗑️</button>`}
+                    </td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+      return;
+    }
+
+    // Visualização em Grade (Cards)
+    container.innerHTML = `
+      <div class="media-grid">
+        ${filtered.map(f => {
+          const refs = usageMap.get(f.path) || [];
+          const url = utils.resolveAssetUrl(f.path, state.media.versionBust[f.path] || f.modifiedTs);
+          const encodedPath = encodeURIComponent(f.path);
+          const rootLabel = f.root === '__root__' ? 'Raiz' : (f.root || f.dir).replace(/^assets\//, '');
+          const dimStr = (f.width && f.height) ? `<span>📐 ${f.width}×${f.height}</span>` : '';
+
+          const thumbHtml = f.category === 'image'
+            ? `
+              <div class="media-card-thumb is-image" onclick="app.previewMedia(decodeURIComponent('${encodedPath}'))" title="Clique para ampliar">
+                <span class="media-root-pill">${utils.escapeHtml(rootLabel)}</span>
+                <span class="media-ext-pill">${utils.escapeHtml(f.ext)}</span>
+                <img src="${url}" alt="${utils.escapeHtml(f.name)}" loading="lazy" />
+              </div>
+            `
+            : `
+              <div class="media-card-thumb is-audio">
+                <span class="media-root-pill">${utils.escapeHtml(rootLabel)}</span>
+                <span class="media-ext-pill">${utils.escapeHtml(f.ext)}</span>
+                <div class="media-audio-badge-icon">🎙️</div>
+                <audio controls preload="none" src="${url}"></audio>
+              </div>
+            `;
+
+          const refsHtml = refs.length
+            ? refs.slice(0, 2).map(r => `<span class="media-usage-tag">${utils.escapeHtml(r)}</span>`).join('') +
+              (refs.length > 2 ? `<span class="media-usage-tag" title="${utils.escapeHtml(refs.join(' • '))}">+${refs.length - 2} vínculo(s)</span>` : '')
+            : `<span class="media-usage-tag unused">Sem vínculo no BD</span>`;
+
+          return `
+            <article class="media-card">
+              ${thumbHtml}
+              <div class="media-card-body">
+                <div class="media-card-name" title="${utils.escapeHtml(f.name)}">${utils.escapeHtml(f.name)}</div>
+                <div class="media-card-path" title="${utils.escapeHtml(f.path)}">${utils.escapeHtml(f.path)}</div>
+                <div class="media-card-meta">
+                  <span>📦 ${utils.formatBytes(f.size)}</span>
+                  ${dimStr}
+                  <span>🕒 ${utils.escapeHtml(f.modifiedLabel || '')}</span>
+                </div>
+                <div class="media-usage-list">${refsHtml}</div>
+              </div>
+              <div class="media-card-actions">
+                <div class="media-card-actions-group">
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="app.copyMediaPath(decodeURIComponent('${encodedPath}'))" title="Copiar caminho do arquivo">📋 Copiar</button>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="app.replaceMedia(decodeURIComponent('${encodedPath}'))" title="Substituir arquivo no servidor">🔁 Substituir</button>
+                  ${f.replaceableOnly ? '' : `<button type="button" class="btn btn-secondary btn-sm" onclick="app.openRenameMedia(decodeURIComponent('${encodedPath}'))" title="Renomear ou mover de pasta">✏️</button>`}
+                </div>
+                <div class="media-card-actions-group">
+                  <a class="btn btn-ghost btn-sm" href="${PHP_MEDIA_API_URL}?action=download&path=${encodedPath}" title="Baixar arquivo">⬇️</a>
+                  ${f.replaceableOnly ? '' : `<button type="button" class="btn btn-ghost btn-sm" style="color:var(--danger);" onclick="app.deleteMedia(decodeURIComponent('${encodedPath}'))" title="Excluir arquivo">🗑️</button>`}
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  async function uploadMediaFiles(fileList, folder, overwrite = false, expectedCategory = '') {
+    if (!fileList || !fileList.length) return null;
+    if (state.serverMode !== 'php') {
+      utils.showToast('Envio de arquivos disponível apenas quando o painel está rodando no servidor PHP.', 'warning');
+      return null;
+    }
+
+    const statusEl = document.getElementById('media-upload-status');
+    const showStatus = (msg, type = '') => {
+      if (!statusEl) return;
+      statusEl.textContent = msg;
+      statusEl.className = `media-upload-status${type ? ' ' + type : ''}`;
+      statusEl.style.display = 'block';
+    };
+
+    const totalCount = fileList.length;
+    showStatus(`⏳ Enviando ${totalCount} arquivo(s) para ${folder}...`);
+
+    const formData = new FormData();
+    formData.append('folder', folder);
+    formData.append('overwrite', overwrite ? '1' : '0');
+    if (expectedCategory) {
+      formData.append('expectedCategory', expectedCategory);
+    }
+    Array.from(fileList).forEach(file => {
+      formData.append('files[]', file);
+    });
+
+    try {
+      const res = await fetch(`${PHP_MEDIA_API_URL}?action=upload`, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          'X-CSRF-Token': state.csrfToken || ''
+        },
+        body: formData
+      });
+
+      if (res.status === 401) {
+        state.serverAuthenticated = false;
+        showLockScreen();
+        utils.showToast('Sessão expirada. Faça login novamente.', 'warning');
+        return null;
+      }
+
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.sucesso) {
+        const errMsg = json.erro || `Falha no envio (HTTP ${res.status}).`;
+        showStatus(`❌ ${errMsg}`, 'error');
+        utils.showToast(errMsg, 'danger');
+        return null;
+      }
+
+      const uploaded = Array.isArray(json.uploaded) ? json.uploaded : [];
+      uploaded.forEach(u => {
+        if (u && u.path) state.media.versionBust[u.path] = Date.now();
+      });
+
+      const partialErrs = Array.isArray(json.erros) && json.erros.length
+        ? ` (Avisos: ${json.erros.join(' | ')})`
+        : '';
+      showStatus(`✅ ${json.mensagem || 'Upload concluído!'}${partialErrs}`, 'success');
+      utils.showToast(json.mensagem || 'Arquivo(s) enviado(s) com sucesso!', 'success');
+      if (Array.isArray(json.erros) && json.erros.length) {
+        utils.showToast(json.erros.join(' | '), 'warning');
+      }
+
+      await loadMediaFiles(true);
+      return uploaded;
+    } catch (err) {
+      showStatus(`❌ Erro de rede: ${err.message}`, 'error');
+      utils.showToast(`Erro ao enviar arquivo(s): ${err.message}`, 'danger');
+      return null;
+    }
+  }
+
+  function triggerReplaceMedia(path) {
+    const file = (state.media.files || []).find(f => f.path === path);
+    if (!file) return;
+    state.mediaReplaceTargetPath = path;
+    const input = document.getElementById('media-replace-file-input');
+    if (!input) return;
+    input.value = '';
+    input.accept = file.category === 'image'
+      ? 'image/*,.png,.jpg,.jpeg,.webp,.gif,.svg,.ico'
+      : 'audio/*,.ogg,.opus,.mp3,.m4a,.wav,.aac,.webm,.mp4';
+    input.click();
+  }
+
+  async function handleReplaceMediaSelected(file) {
+    const targetPath = state.mediaReplaceTargetPath;
+    state.mediaReplaceTargetPath = null;
+    if (!targetPath || !file) return;
+
+    const formData = new FormData();
+    formData.append('targetPath', targetPath);
+    formData.append('file', file);
+
+    utils.showToast(`⏳ Substituindo "${targetPath}"...`, 'warning');
+
+    try {
+      const res = await fetch(`${PHP_MEDIA_API_URL}?action=replace`, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          'X-CSRF-Token': state.csrfToken || ''
+        },
+        body: formData
+      });
+
+      if (res.status === 401) {
+        state.serverAuthenticated = false;
+        showLockScreen();
+        utils.showToast('Sessão expirada. Faça login novamente.', 'warning');
+        return;
+      }
+
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.sucesso) {
+        throw new Error(json.erro || `Falha ao substituir arquivo (HTTP ${res.status}).`);
+      }
+
+      const newPath = json.newPath || targetPath;
+      state.media.versionBust[newPath] = Date.now();
+      state.media.versionBust[targetPath] = Date.now();
+
+      let extraMsg = '';
+      if (newPath !== targetPath) {
+        const updatedRefs = replaceMediaReferencesInData(targetPath, newPath);
+        if (updatedRefs > 0) {
+          extraMsg = ` ${updatedRefs} vínculo(s) no banco foram atualizados — clique em "Salvar Alterações".`;
+        }
+      }
+
+      await loadMediaFiles(true);
+      if (document.getElementById('modal-media-preview')?.classList.contains('active')) {
+        openMediaPreview(newPath);
+      }
+      utils.showToast(`✅ ${json.mensagem || 'Arquivo substituído!'}${extraMsg}`, 'success');
+    } catch (err) {
+      utils.showToast(`Erro ao substituir: ${err.message}`, 'danger');
+    }
+  }
+
+  function openRenameMediaModal(path) {
+    const file = (state.media.files || []).find(f => f.path === path);
+    if (!file) return;
+    if (file.replaceableOnly) {
+      utils.showToast('Ícones da raiz do site não podem ser renomeados — use "Substituir".', 'warning');
+      return;
+    }
+
+    populateMediaFolderSelects();
+
+    const dotIdx = file.name.lastIndexOf('.');
+    const baseName = dotIdx > 0 ? file.name.substring(0, dotIdx) : file.name;
+
+    document.getElementById('media-rename-old-path').value = file.path;
+    document.getElementById('media-rename-current-label').textContent = file.path;
+    document.getElementById('media-rename-new-name').value = baseName;
+    document.getElementById('media-rename-ext-badge').textContent = `.${file.ext}`;
+    const folderSel = document.getElementById('media-rename-folder');
+    if (folderSel && file.dir) folderSel.value = file.dir;
+
+    const refs = buildMediaUsageMap().get(file.path) || [];
+    const refsBox = document.getElementById('media-rename-refs-info');
+    if (refsBox) {
+      if (refs.length > 0) {
+        refsBox.innerHTML = `<strong>🔗 Este arquivo está vinculado em ${refs.length} registro(s) do banco:</strong><br>${refs.map(r => utils.escapeHtml(r)).join(', ')}.<br>Os vínculos serão atualizados automaticamente — depois clique em <strong>Salvar Alterações</strong> no topo.`;
+        refsBox.style.display = 'block';
+      } else {
+        refsBox.style.display = 'none';
+      }
+    }
+
+    openModal('modal-media-rename');
+  }
+
+  async function confirmRenameMedia() {
+    const oldPath = document.getElementById('media-rename-old-path')?.value || '';
+    const newName = document.getElementById('media-rename-new-name')?.value.trim() || '';
+    const targetFolder = document.getElementById('media-rename-folder')?.value || '';
+
+    if (!oldPath || !newName) {
+      alert('Informe o novo nome do arquivo.');
+      return;
+    }
+
+    try {
+      const res = await fetch(`${PHP_MEDIA_API_URL}?action=rename`, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': state.csrfToken || ''
+        },
+        body: JSON.stringify({ path: oldPath, newName, targetFolder })
+      });
+
+      if (res.status === 401) {
+        state.serverAuthenticated = false;
+        showLockScreen();
+        utils.showToast('Sessão expirada. Faça login novamente.', 'warning');
+        return;
+      }
+
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.sucesso) {
+        throw new Error(json.erro || 'Não foi possível renomear/mover o arquivo.');
+      }
+
+      const newPath = json.newPath || oldPath;
+      let refMsg = '';
+      if (newPath !== oldPath) {
+        const updatedRefs = replaceMediaReferencesInData(oldPath, newPath);
+        if (updatedRefs > 0) {
+          refMsg = ` (${updatedRefs} referência(s) atualizada(s) — clique em "Salvar Alterações" para publicar no MySQL)`;
+        }
+      }
+
+      closeAllModals();
+      await loadMediaFiles(true);
+      utils.showToast(`✅ ${json.mensagem || 'Arquivo atualizado!'}${refMsg}`, 'success');
+    } catch (err) {
+      alert(`Erro ao renomear/mover: ${err.message}`);
+    }
+  }
+
+  async function deleteMediaFile(path) {
+    const file = (state.media.files || []).find(f => f.path === path);
+    if (!file) return;
+    if (file.replaceableOnly) {
+      utils.showToast('Os ícones principais da raiz não podem ser excluídos — use "Substituir".', 'warning');
+      return;
+    }
+
+    const refs = buildMediaUsageMap().get(path) || [];
+    let confirmMsg = `Deseja realmente excluir permanentemente o arquivo:\n\n${path}`;
+    if (refs.length > 0) {
+      confirmMsg = `⚠️ ATENÇÃO: Este arquivo está vinculado no banco de dados em:\n• ${refs.join('\n• ')}\n\nSe excluir agora, esses itens ficarão sem mídia até você vincular outro arquivo.\n\nDeseja excluir "${path}" mesmo assim?`;
+    } else if (path.startsWith('assets/icons/') || path.startsWith('assets/img/')) {
+      confirmMsg += '\n\nAtenção: verifique se esta imagem não é usada diretamente em alguma página HTML/CSS do site.';
+    }
+
+    if (!confirm(confirmMsg)) return;
+
+    try {
+      const res = await fetch(`${PHP_MEDIA_API_URL}?action=delete`, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': state.csrfToken || ''
+        },
+        body: JSON.stringify({ path })
+      });
+
+      if (res.status === 401) {
+        state.serverAuthenticated = false;
+        showLockScreen();
+        utils.showToast('Sessão expirada. Faça login novamente.', 'warning');
+        return;
+      }
+
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.sucesso) {
+        throw new Error(json.erro || 'Não foi possível excluir o arquivo.');
+      }
+
+      if (document.getElementById('modal-media-preview')?.classList.contains('active')) {
+        closeAllModals();
+      }
+      await loadMediaFiles(true);
+      utils.showToast(`🗑️ ${json.mensagem || 'Arquivo excluído!'}`, 'warning');
+    } catch (err) {
+      utils.showToast(`Erro ao excluir: ${err.message}`, 'danger');
+    }
+  }
+
+  function openMkdirModal() {
+    populateMediaFolderSelects();
+    const uploadFolder = document.getElementById('media-upload-folder')?.value;
+    const parentSel = document.getElementById('media-mkdir-parent');
+    if (parentSel && uploadFolder) parentSel.value = uploadFolder;
+    const nameInput = document.getElementById('media-mkdir-name');
+    if (nameInput) nameInput.value = '';
+    openModal('modal-media-mkdir');
+    setTimeout(() => nameInput?.focus(), 60);
+  }
+
+  async function confirmMkdir() {
+    const parentFolder = document.getElementById('media-mkdir-parent')?.value || '';
+    const folderName = document.getElementById('media-mkdir-name')?.value.trim() || '';
+    if (!parentFolder || !folderName) {
+      alert('Informe o nome da nova pasta.');
+      return;
+    }
+
+    try {
+      const res = await fetch(`${PHP_MEDIA_API_URL}?action=mkdir`, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': state.csrfToken || ''
+        },
+        body: JSON.stringify({ parentFolder, folderName })
+      });
+
+      if (res.status === 401) {
+        state.serverAuthenticated = false;
+        showLockScreen();
+        return;
+      }
+
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.sucesso) {
+        throw new Error(json.erro || 'Não foi possível criar a pasta.');
+      }
+
+      closeAllModals();
+      await loadMediaFiles(true);
+      const uploadSel = document.getElementById('media-upload-folder');
+      if (uploadSel && json.folder) uploadSel.value = json.folder;
+      utils.showToast(`📁 ${json.mensagem || 'Pasta criada!'}`, 'success');
+    } catch (err) {
+      alert(`Erro ao criar pasta: ${err.message}`);
+    }
+  }
+
+  async function deleteEmptyFolder(folder) {
+    if (!folder) return;
+    if (!confirm(`Remover a pasta vazia "${folder}"?`)) return;
+
+    try {
+      const res = await fetch(`${PHP_MEDIA_API_URL}?action=rmdir`, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': state.csrfToken || ''
+        },
+        body: JSON.stringify({ folder })
+      });
+
+      if (res.status === 401) {
+        state.serverAuthenticated = false;
+        showLockScreen();
+        return;
+      }
+
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.sucesso) {
+        throw new Error(json.erro || 'Não foi possível remover a pasta.');
+      }
+
+      if (state.filterMedia.folder === folder) {
+        state.filterMedia.folder = '';
+        const filterSel = document.getElementById('filter-media-folder');
+        if (filterSel) filterSel.value = '';
+      }
+      await loadMediaFiles(true);
+      utils.showToast(`🗑️ ${json.mensagem || 'Pasta removida!'}`, 'warning');
+    } catch (err) {
+      utils.showToast(`Erro ao remover pasta: ${err.message}`, 'danger');
+    }
+  }
+
+  function openMediaPreview(path) {
+    const file = (state.media.files || []).find(f => f.path === path);
+    if (!file) return;
+    const url = utils.resolveAssetUrl(file.path, state.media.versionBust[file.path] || file.modifiedTs);
+    const refs = buildMediaUsageMap().get(file.path) || [];
+    const encodedPath = encodeURIComponent(file.path);
+
+    document.getElementById('media-preview-title').textContent = file.name;
+    const stage = document.getElementById('media-preview-stage');
+    if (stage) {
+      if (file.category === 'image') {
+        stage.innerHTML = `<img src="${url}" alt="${utils.escapeHtml(file.name)}" />`;
+      } else {
+        stage.innerHTML = `<audio controls autoplay src="${url}"></audio>`;
+      }
+    }
+
+    const meta = document.getElementById('media-preview-meta');
+    if (meta) {
+      const dimHtml = (file.width && file.height)
+        ? `<div><strong>Dimensões:</strong><br>${file.width} × ${file.height} px</div>`
+        : '';
+      meta.innerHTML = `
+        <div><strong>Caminho:</strong><br><code>${utils.escapeHtml(file.path)}</code></div>
+        <div><strong>Tamanho:</strong><br>${utils.formatBytes(file.size)} (${utils.escapeHtml((file.ext || '').toUpperCase())})</div>
+        ${dimHtml}
+        <div><strong>Modificado em:</strong><br>${utils.escapeHtml(file.modifiedLabel || '')}</div>
+        <div style="grid-column: 1 / -1;">
+          <strong>Vínculos no Banco:</strong><br>
+          ${refs.length ? refs.map(r => `<span class="media-usage-tag">${utils.escapeHtml(r)}</span>`).join(' ') : '<span style="color:var(--text-dim);">Nenhum vínculo direto no banco (pode estar em uso no HTML/CSS).</span>'}
+        </div>
+      `;
+    }
+
+    const footer = document.getElementById('media-preview-footer');
+    if (footer) {
+      footer.innerHTML = `
+        <button type="button" class="btn btn-secondary btn-sm" onclick="app.copyMediaPath(decodeURIComponent('${encodedPath}'))">📋 Copiar Caminho</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="app.replaceMedia(decodeURIComponent('${encodedPath}'))">🔁 Substituir</button>
+        <a class="btn btn-secondary btn-sm" href="${PHP_MEDIA_API_URL}?action=download&path=${encodedPath}">⬇️ Baixar</a>
+        <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('modal-media-preview').classList.remove('active')">Fechar</button>
+      `;
+    }
+
+    openModal('modal-media-preview');
+  }
+
+  // --- SELETOR DE MÍDIA INTEGRADO NOS MODAIS DE EDIÇÃO ---
+
+  function renderInlineMediaPreview(inputId, category) {
+    const input = document.getElementById(inputId);
+    const preview = document.getElementById(`${inputId}-preview`);
+    if (!input || !preview) return;
+    const val = (input.value || '').trim();
+    if (!val) {
+      preview.innerHTML = '';
+      return;
+    }
+    const url = utils.resolveAssetUrl(val);
+    if (category === 'image') {
+      preview.innerHTML = `
+        <div class="media-inline-preview-card">
+          <img src="${url}" alt="Prévia" onerror="this.style.opacity='0.3'" />
+          <div style="min-width: 0; flex: 1;">
+            <div style="font-size: 12px; font-weight: 600; color: var(--primary-dark);">Prévia da Imagem</div>
+            <div class="media-card-path">${utils.escapeHtml(val)}</div>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('${inputId}').value=''; app.refreshInlinePreview('${inputId}','image');" title="Limpar campo">✕</button>
+        </div>
+      `;
+    } else {
+      preview.innerHTML = `
+        <div class="media-inline-preview-card">
+          <div style="flex: 1; min-width: 0;">
+            <audio controls preload="none" src="${url}"></audio>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('${inputId}').value=''; app.refreshInlinePreview('${inputId}','audio');" title="Limpar campo">✕</button>
+        </div>
+      `;
+    }
+  }
+
+  async function openMediaPicker(targetInputOrId, category = 'all', defaultFolder = 'assets/img') {
+    const isEl = typeof targetInputOrId !== 'string';
+    state.mediaPicker.targetInputEl = isEl ? targetInputOrId : document.getElementById(targetInputOrId);
+    state.mediaPicker.targetInputId = isEl ? null : targetInputOrId;
+    state.mediaPicker.category = category;
+    state.mediaPicker.defaultFolder = defaultFolder;
+    state.mediaPicker.search = '';
+    state.mediaPicker.folder = '';
+
+    const titleEl = document.getElementById('media-picker-title');
+    if (titleEl) {
+      titleEl.textContent = category === 'image'
+        ? '🖼️ Selecionar ou Enviar Imagem'
+        : (category === 'audio' ? '🎙️ Selecionar ou Enviar Áudio' : '🗂️ Selecionar ou Enviar Arquivo');
+    }
+
+    const searchEl = document.getElementById('media-picker-search');
+    if (searchEl) searchEl.value = '';
+
+    const uploadInput = document.getElementById('media-picker-upload-input');
+    if (uploadInput) {
+      uploadInput.value = '';
+      uploadInput.accept = category === 'image'
+        ? 'image/*,.png,.jpg,.jpeg,.webp,.gif,.svg,.ico'
+        : (category === 'audio' ? 'audio/*,.ogg,.opus,.mp3,.m4a,.wav,.aac,.webm,.mp4' : 'image/*,audio/*');
+    }
+
+    const modal = document.getElementById('modal-media-picker');
+    if (modal) modal.classList.add('active');
+
+    if (!state.media.loaded) {
+      const listEl = document.getElementById('media-picker-list');
+      if (listEl) listEl.innerHTML = '<p style="grid-column:1/-1; text-align:center; padding:24px; color:var(--text-dim);">Carregando arquivos do servidor...</p>';
+      await loadMediaFiles(false);
+    }
+
+    populateMediaFolderSelects();
+    const uploadFolderSel = document.getElementById('media-picker-upload-folder');
+    if (uploadFolderSel) {
+      if (Array.from(uploadFolderSel.options).some(o => o.value === defaultFolder)) {
+        uploadFolderSel.value = defaultFolder;
+      } else {
+        const fallback = category === 'audio' ? 'assets/audio' : 'assets/img';
+        if (Array.from(uploadFolderSel.options).some(o => o.value === fallback)) {
+          uploadFolderSel.value = fallback;
+        }
+      }
+    }
+    const filterFolderSel = document.getElementById('media-picker-folder-filter');
+    if (filterFolderSel) filterFolderSel.value = '';
+
+    renderMediaPickerList();
+  }
+
+  function closeMediaPicker() {
+    const modal = document.getElementById('modal-media-picker');
+    if (modal) modal.classList.remove('active');
+  }
+
+  function applyMediaPickerSelection(relPath) {
+    const inputEl = state.mediaPicker.targetInputEl ||
+      (state.mediaPicker.targetInputId ? document.getElementById(state.mediaPicker.targetInputId) : null);
+    if (inputEl) {
+      inputEl.value = relPath;
+      inputEl.dispatchEvent(new Event('input', { bubbles: true }));
+      if (inputEl.id === 'depo-form-audiourl') {
+        const mimeEl = document.getElementById('depo-form-audiotipo');
+        if (mimeEl) mimeEl.value = utils.guessAudioMimeFromPath(relPath);
+      }
+      if (inputEl.id) {
+        renderInlineMediaPreview(inputEl.id, state.mediaPicker.category === 'audio' ? 'audio' : 'image');
+      }
+    }
+    closeMediaPicker();
+    utils.showToast(`Arquivo selecionado: ${relPath}`, 'success');
+  }
+
+  function renderMediaPickerList() {
+    const listEl = document.getElementById('media-picker-list');
+    if (!listEl) return;
+
+    if (state.media.error && !state.media.loaded) {
+      listEl.innerHTML = `<p style="grid-column:1/-1; text-align:center; padding:24px; color:var(--danger);">${utils.escapeHtml(state.media.error)}</p>`;
+      return;
+    }
+
+    const { category, search, folder } = state.mediaPicker;
+    const searchLower = (search || '').toLowerCase().trim();
+    const currentInputVal = utils.normalizeRelPath(
+      (state.mediaPicker.targetInputEl || (state.mediaPicker.targetInputId ? document.getElementById(state.mediaPicker.targetInputId) : null))?.value || ''
+    );
+
+    const items = (state.media.files || []).filter(f => {
+      if (category === 'image' && f.category !== 'image') return false;
+      if (category === 'audio' && f.category !== 'audio') return false;
+      if (folder) {
+        if (folder === '__root__') {
+          if (f.root !== '__root__') return false;
+        } else if (f.dir !== folder && !f.dir.startsWith(folder + '/')) {
+          return false;
+        }
+      }
+      if (searchLower) {
+        if (!`${f.name} ${f.path}`.toLowerCase().includes(searchLower)) return false;
+      }
+      return true;
+    });
+
+    if (items.length === 0) {
+      listEl.innerHTML = `<p style="grid-column:1/-1; text-align:center; padding:28px; color:var(--text-dim);">Nenhum arquivo encontrado. Você pode enviar um novo arquivo usando o botão acima.</p>`;
+      return;
+    }
+
+    listEl.innerHTML = items.map(f => {
+      const url = utils.resolveAssetUrl(f.path, state.media.versionBust[f.path] || f.modifiedTs);
+      const encodedPath = encodeURIComponent(f.path);
+      const isSelected = currentInputVal === f.path;
+      const thumb = f.category === 'image'
+        ? `<img src="${url}" alt="${utils.escapeHtml(f.name)}" loading="lazy" />`
+        : `<audio controls preload="none" src="${url}"></audio>`;
+
+      return `
+        <div class="media-picker-item ${isSelected ? 'selected' : ''}">
+          <div class="media-picker-thumb">${thumb}</div>
+          <div class="media-picker-info">
+            <div class="media-picker-name" title="${utils.escapeHtml(f.name)}">${utils.escapeHtml(f.name)}</div>
+            <div class="media-picker-dir" title="${utils.escapeHtml(f.path)}">${utils.escapeHtml(f.dir || 'Raiz')} • ${utils.formatBytes(f.size)}</div>
+          </div>
+          <div class="media-picker-footer">
+            <button type="button" class="btn ${isSelected ? 'btn-success' : 'btn-primary'} btn-sm" style="width:100%;" onclick="app.selectPickedMedia(decodeURIComponent('${encodedPath}'))">
+              ${isSelected ? '✓ Selecionado' : 'Usar este arquivo'}
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function setupMediaEvents() {
+    // Botões principais da aba Arquivos & Mídia
+    document.getElementById('btn-media-refresh')?.addEventListener('click', () => loadMediaFiles(true));
+    document.getElementById('btn-media-new-folder')?.addEventListener('click', openMkdirModal);
+    document.getElementById('btn-confirm-media-mkdir')?.addEventListener('click', confirmMkdir);
+    document.getElementById('btn-confirm-media-rename')?.addEventListener('click', confirmRenameMedia);
+
+    // Upload drag-and-drop + clique
+    const dropzone = document.getElementById('media-dropzone');
+    const fileInput = document.getElementById('media-upload-input');
+    const selectBtn = document.getElementById('btn-media-select-files');
+
+    if (selectBtn && fileInput) {
+      selectBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        fileInput.value = '';
+        fileInput.click();
+      });
+    }
+    if (dropzone && fileInput) {
+      dropzone.addEventListener('click', () => {
+        fileInput.value = '';
+        fileInput.click();
+      });
+      dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropzone.classList.add('dragover');
+      });
+      dropzone.addEventListener('dragleave', () => {
+        dropzone.classList.remove('dragover');
+      });
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('dragover');
+        if (e.dataTransfer?.files?.length) {
+          const folder = document.getElementById('media-upload-folder')?.value || 'assets/img';
+          const overwrite = Boolean(document.getElementById('media-upload-overwrite')?.checked);
+          uploadMediaFiles(e.dataTransfer.files, folder, overwrite);
+        }
+      });
+      fileInput.addEventListener('change', () => {
+        if (fileInput.files?.length) {
+          const folder = document.getElementById('media-upload-folder')?.value || 'assets/img';
+          const overwrite = Boolean(document.getElementById('media-upload-overwrite')?.checked);
+          uploadMediaFiles(fileInput.files, folder, overwrite);
+        }
+      });
+    }
+
+    // Input oculto de substituição de arquivo
+    const replaceInput = document.getElementById('media-replace-file-input');
+    if (replaceInput) {
+      replaceInput.addEventListener('change', () => {
+        if (replaceInput.files?.[0]) {
+          handleReplaceMediaSelected(replaceInput.files[0]);
+        }
+      });
+    }
+
+    // Filtros e ordenação da aba Arquivos & Mídia
+    document.getElementById('search-media')?.addEventListener('input', (e) => {
+      state.filterMedia.search = e.target.value;
+      renderArquivos();
+    });
+    document.getElementById('filter-media-folder')?.addEventListener('change', (e) => {
+      state.filterMedia.folder = e.target.value;
+      renderArquivos();
+    });
+    document.getElementById('filter-media-usage')?.addEventListener('change', (e) => {
+      state.filterMedia.usage = e.target.value;
+      renderArquivos();
+    });
+    document.getElementById('sort-media')?.addEventListener('change', (e) => {
+      state.filterMedia.sort = e.target.value;
+      renderArquivos();
+    });
+
+    document.querySelectorAll('.media-type-tab').forEach(tabBtn => {
+      tabBtn.addEventListener('click', () => {
+        document.querySelectorAll('.media-type-tab').forEach(b => b.classList.remove('active'));
+        tabBtn.classList.add('active');
+        state.filterMedia.type = tabBtn.getAttribute('data-media-type') || 'all';
+        renderArquivos();
+      });
+    });
+
+    const btnGrid = document.getElementById('btn-media-view-grid');
+    const btnList = document.getElementById('btn-media-view-list');
+    btnGrid?.addEventListener('click', () => {
+      state.filterMedia.view = 'grid';
+      btnGrid.classList.add('active');
+      btnList?.classList.remove('active');
+      renderArquivos();
+    });
+    btnList?.addEventListener('click', () => {
+      state.filterMedia.view = 'list';
+      btnList.classList.add('active');
+      btnGrid?.classList.remove('active');
+      renderArquivos();
+    });
+
+    // Eventos do Modal Media Picker (não fecha modais de baixo)
+    document.querySelectorAll('.modal-close-picker').forEach(btn => {
+      btn.addEventListener('click', closeMediaPicker);
+    });
+    const pickerBackdrop = document.getElementById('modal-media-picker');
+    if (pickerBackdrop) {
+      pickerBackdrop.addEventListener('click', (e) => {
+        if (e.target === pickerBackdrop) closeMediaPicker();
+      });
+    }
+    document.getElementById('media-picker-search')?.addEventListener('input', (e) => {
+      state.mediaPicker.search = e.target.value;
+      renderMediaPickerList();
+    });
+    document.getElementById('media-picker-folder-filter')?.addEventListener('change', (e) => {
+      state.mediaPicker.folder = e.target.value;
+      renderMediaPickerList();
+    });
+
+    const pickerUploadBtn = document.getElementById('btn-media-picker-upload');
+    const pickerUploadInput = document.getElementById('media-picker-upload-input');
+    if (pickerUploadBtn && pickerUploadInput) {
+      pickerUploadBtn.addEventListener('click', () => {
+        pickerUploadInput.value = '';
+        pickerUploadInput.click();
+      });
+      pickerUploadInput.addEventListener('change', async () => {
+        if (!pickerUploadInput.files?.length) return;
+        const folder = document.getElementById('media-picker-upload-folder')?.value || state.mediaPicker.defaultFolder || 'assets/img';
+        const expectedCat = state.mediaPicker.category === 'all' ? '' : state.mediaPicker.category;
+        const uploaded = await uploadMediaFiles(pickerUploadInput.files, folder, false, expectedCat);
+        if (uploaded && uploaded[0] && uploaded[0].path) {
+          applyMediaPickerSelection(uploaded[0].path);
+        }
+      });
+    }
+
+    // Prévia ao vivo nos campos de mídia dos modais
+    [
+      ['turma-form-audio', 'audio'],
+      ['turma-form-foto-prof', 'image'],
+      ['turma-form-audio-extra', 'audio'],
+      ['prof-form-foto', 'image'],
+      ['prof-form-audio-url', 'audio'],
+      ['depo-form-audiourl', 'audio']
+    ].forEach(([id, cat]) => {
+      document.getElementById(id)?.addEventListener('input', () => {
+        renderInlineMediaPreview(id, cat);
+        if (id === 'depo-form-audiourl') {
+          const val = document.getElementById(id)?.value || '';
+          const mimeEl = document.getElementById('depo-form-audiotipo');
+          if (val && mimeEl) mimeEl.value = utils.guessAudioMimeFromPath(val);
+        }
+      });
+    });
+  }
+
+  // =========================================================================
   // MODAIS E FORMULÁRIOS DE EDIÇÃO (CRUD)
   // =========================================================================
 
@@ -1502,13 +2822,20 @@
     });
 
     document.querySelectorAll('.modal-backdrop').forEach(bd => {
+      if (bd.id === 'modal-media-picker') return;
       bd.addEventListener('click', (e) => {
         if (e.target === bd) closeAllModals();
       });
     });
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeAllModals();
+      if (e.key === 'Escape') {
+        if (document.getElementById('modal-media-picker')?.classList.contains('active')) {
+          closeMediaPicker();
+        } else {
+          closeAllModals();
+        }
+      }
     });
 
     const bindFilter = (id, stateProp, filterProp) => {
@@ -1544,6 +2871,13 @@
 
   function closeAllModals() {
     document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('active'));
+    const previewStage = document.getElementById('media-preview-stage');
+    if (previewStage) {
+      previewStage.querySelectorAll('audio').forEach(a => {
+        try { a.pause(); } catch (e) {}
+      });
+      previewStage.innerHTML = '';
+    }
   }
 
   function setupDaysPicker(containerId, initialDays = []) {
@@ -1669,6 +3003,9 @@
       setupDaysPicker('turma-days-picker', [1, 2, 3, 4]);
     }
 
+    renderInlineMediaPreview('turma-form-audio', 'audio');
+    renderInlineMediaPreview('turma-form-foto-prof', 'image');
+    renderInlineMediaPreview('turma-form-audio-extra', 'audio');
     openModal('modal-turma');
   }
 
@@ -1858,7 +3195,10 @@
         </div>
         <div class="form-group form-full">
           <label class="form-label">Imagem de Fundo Exclusiva desta Matéria (opcional)</label>
-          <input type="text" class="form-input prof-mat-foto" placeholder="ex: assets/img/ticiano-astronomia.png (em branco = usa a foto padrão)" value="${utils.escapeHtml(initialConfig.fotoUrl || '')}" />
+          <div class="media-input-group">
+            <input type="text" class="form-input prof-mat-foto" placeholder="ex: assets/img/ticiano-astronomia.png (em branco = usa a foto padrão)" value="${utils.escapeHtml(initialConfig.fotoUrl || '')}" />
+            <button type="button" class="btn btn-secondary btn-sm btn-pick-prof-mat-foto">🖼️ Escolher</button>
+          </div>
         </div>
         <div class="form-group form-full">
           <label class="form-label">Biografia / Apresentação Exclusiva desta Matéria (opcional)</label>
@@ -1870,7 +3210,10 @@
         </div>
         <div class="form-group">
           <label class="form-label">Áudio de Apresentação Exclusivo (opcional)</label>
-          <input type="text" class="form-input prof-mat-audio-url" placeholder="ex: assets/audio/turmas/..." value="${utils.escapeHtml(audioUrl)}" />
+          <div class="media-input-group">
+            <input type="text" class="form-input prof-mat-audio-url" placeholder="ex: assets/audio/turmas/..." value="${utils.escapeHtml(audioUrl)}" />
+            <button type="button" class="btn btn-secondary btn-sm btn-pick-prof-mat-audio">🎙️ Escolher</button>
+          </div>
         </div>
         <div class="form-group">
           <label class="form-label">Descrição do Áudio Exclusivo (opcional)</label>
@@ -1883,6 +3226,16 @@
     const customGroup = row.querySelector('.prof-mat-custom-key-group');
     sel.addEventListener('change', () => {
       customGroup.style.display = sel.value === '__custom__' ? 'block' : 'none';
+    });
+
+    row.querySelector('.btn-pick-prof-mat-foto')?.addEventListener('click', () => {
+      const inp = row.querySelector('.prof-mat-foto');
+      if (inp) openMediaPicker(inp, 'image', 'assets/img');
+    });
+
+    row.querySelector('.btn-pick-prof-mat-audio')?.addEventListener('click', () => {
+      const inp = row.querySelector('.prof-mat-audio-url');
+      if (inp) openMediaPicker(inp, 'audio', 'assets/audio/turmas');
     });
 
     row.querySelector('.btn-remove-prof-materia').addEventListener('click', () => {
@@ -1990,6 +3343,8 @@
       }
     };
 
+    renderInlineMediaPreview('prof-form-foto', 'image');
+    renderInlineMediaPreview('prof-form-audio-url', 'audio');
     openModal('modal-professor');
   }
 
@@ -2119,6 +3474,7 @@
     }
 
     tipoSelect.onchange();
+    renderInlineMediaPreview('depo-form-audiourl', 'audio');
     openModal('modal-depoimento');
   }
 
@@ -2604,7 +3960,24 @@
         renderAll();
         utils.showToast('Rascunho restaurado com sucesso!', 'success');
       }
-    }
+    },
+    refreshMedia: () => loadMediaFiles(true),
+    copyMediaPath: async (path) => {
+      const ok = await utils.copyToClipboard(path);
+      if (ok) {
+        utils.showToast(`Caminho copiado: ${path}`, 'success');
+      } else {
+        prompt('Copie o caminho do arquivo:', path);
+      }
+    },
+    replaceMedia: (path) => triggerReplaceMedia(path),
+    openRenameMedia: (path) => openRenameMediaModal(path),
+    deleteMedia: (path) => deleteMediaFile(path),
+    deleteEmptyFolder: (folder) => deleteEmptyFolder(folder),
+    previewMedia: (path) => openMediaPreview(path),
+    openMediaPicker: (targetInputId, category, defaultFolder) => openMediaPicker(targetInputId, category, defaultFolder),
+    selectPickedMedia: (path) => applyMediaPickerSelection(path),
+    refreshInlinePreview: (inputId, category) => renderInlineMediaPreview(inputId, category)
   };
 
   if (document.readyState === 'loading') {

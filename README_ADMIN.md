@@ -52,6 +52,18 @@ Na aba **💾 Histórico & Backups**:
 
 ---
 
+## 🗂️ Gerenciador de Arquivos & Mídia (Áudios e Imagens)
+
+Na aba **🗂️ Arquivos & Mídia** (via `api/media.php`):
+- **Pastas gerenciadas:** `assets/img`, `assets/icons`, `assets/audio` (incluindo `turmas/` e `depoimentos/`), `assets/depoimentos` e os ícones da raiz do site (`favicon.ico`, `apple-touch-icon.png`, etc.).
+- **Upload múltiplo (arrastar e soltar):** envie imagens (`PNG, JPG, WEBP, GIF, SVG, ICO`) e áudios (`OGG, OPUS, MP3, M4A, WAV, AAC, WEBM, MP4`) diretamente para qualquer pasta, ou crie novas subpastas.
+- **Substituir arquivo no local:** atualize fotos, logos ou áudios mantendo o mesmo caminho sem quebrar links no site.
+- **Renomear / Mover com atualização automática:** ao renomear ou mover um arquivo, os vínculos em Professores, Turmas e Depoimentos no painel são atualizados automaticamente (basta clicar em **Salvar Alterações** para publicar no MySQL).
+- **Seletor integrado:** os formulários de **Turmas**, **Professores** e **Depoimentos** possuem botões **Escolher / Enviar** com prévia ao vivo de imagem e player de áudio.
+- **Permissão no servidor:** certifique-se de que a pasta `assets/` (e subpastas) tenha permissão de escrita pelo usuário do PHP/servidor web.
+
+---
+
 ## 🔒 Proteção por Senha
 
 - **Autenticação no Servidor:** `api/site-data.php` valida a senha no servidor contra a tabela `admin_auth`, cria sessão segura (`HttpOnly` / `SameSite=Lax`) e exige token CSRF para salvar, restaurar ou alterar a senha.
