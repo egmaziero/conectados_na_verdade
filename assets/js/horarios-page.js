@@ -11,8 +11,7 @@
  *     não tenham sido sobrescritos em `series`.
  *  4. Gera dinamicamente as colunas de dias da semana de acordo com os dias
  *     efetivamente presentes nos dados do banco.
- *  5. Links seguem o fluxo atual, apontando para a lista de turmas da matéria
- *     (`turmas/turmas-*.html`).
+ *  5. Links apontam para a lista de turmas da matéria (`turmas/turmas-*.html`).
  */
 (() => {
   "use strict";
@@ -25,16 +24,6 @@
     5: "Sexta",
     6: "Sábado",
     7: "Domingo",
-  };
-
-  const DAY_SHORT = {
-    1: "Seg",
-    2: "Ter",
-    3: "Qua",
-    4: "Qui",
-    5: "Sex",
-    6: "Sáb",
-    7: "Dom",
   };
 
   const CURRICULAR_OFFERS = new Set([
@@ -176,7 +165,6 @@
       idadeMin: 5,
       idadeMax: 7,
       observacao: "",
-      legacyPage: "horarios-1-ano.html",
       defaultBlocks: [
         {
           horaInicio: "13:30",
@@ -221,7 +209,6 @@
       idadeMin: 7,
       idadeMax: 9,
       observacao: "crianças alfabetizadas",
-      legacyPage: "horarios-3-ano.html",
       defaultBlocks: [
         {
           horaInicio: "08:00",
@@ -266,7 +253,6 @@
       idadeMin: 9,
       idadeMax: 11,
       observacao: "",
-      legacyPage: "horarios-5-ano.html",
       defaultBlocks: [
         {
           horaInicio: "08:00",
@@ -311,7 +297,6 @@
       idadeMin: 11,
       idadeMax: 13,
       observacao: "",
-      legacyPage: "horarios-7-ano.html",
       defaultBlocks: [
         {
           horaInicio: "08:00",
@@ -356,7 +341,6 @@
       idadeMin: 13,
       idadeMax: 16,
       observacao: "",
-      legacyPage: "horarios-9-ano.html",
       defaultBlocks: [
         {
           horaInicio: "08:00",
@@ -396,16 +380,10 @@
     },
   ];
 
-  // Estado interativo da página de validação
   const state = {
     siteData: null,
     seriesList: [],
     currentSerieId: null,
-    options: {
-      includeDefaultBlocks: true,
-      includeSeriesOverrides: true,
-      includeIndividualExtras: false,
-    },
   };
 
   function normalizeSerieId(raw) {
@@ -437,12 +415,10 @@
     const str = String(text);
     const grades = new Set();
 
-    // Ignora intervalos do tipo "2º a 5º ano" ou "6º a 9º ano" (usados em Tutoria)
     if (/\d+\s*[ºo°]\s+a\s+\d+\s*[ºo°]\s*ano/i.test(str)) {
       return [];
     }
 
-    // Padrão composto: "3º e 5º ano" / "3º e 5ºano"
     const compoundRe = /(\d{1,2})\s*[ºo°]\s*e\s*(\d{1,2})\s*[ºo°]\s*ano/gi;
     let m;
     while ((m = compoundRe.exec(str)) !== null) {
@@ -450,7 +426,6 @@
       grades.add(parseInt(m[2], 10));
     }
 
-    // Padrão simples: "1º ano", "5ºano", "Adicional ao 7º ano"
     const simpleRe = /(\d{1,2})\s*[ºo°]\s*ano\b/gi;
     while ((m = simpleRe.exec(str)) !== null) {
       grades.add(parseInt(m[1], 10));
@@ -480,7 +455,6 @@
 
   function getTimeSortValue(timeKey) {
     if (timeKey === "GRAV") {
-      // Posiciona aulas gravadas logo após o bloco da tarde inicial (13:30) e antes das extras (16:00)
       return 14 * 60;
     }
     const m = String(timeKey).match(/^(\d{2}):(\d{2})$/);
@@ -550,7 +524,6 @@
           idadeMin: dbSerie.idadeMin ?? null,
           idadeMax: dbSerie.idadeMax ?? null,
           observacao: dbSerie.observacao || "",
-          legacyPage: null,
           defaultBlocks: [],
           ctas: Array.isArray(dbSerie.ctas) ? dbSerie.ctas : [],
           dbRecord: dbSerie,
@@ -573,22 +546,9 @@
     return false;
   }
 
-  function turmaOverlapsAge(turma, serie) {
-    if (serie.idadeMin == null || serie.idadeMax == null) return false;
-    const pub = turma.publico || {};
-    if (pub.idadeMin == null || pub.idadeMax == null) return false;
-    return pub.idadeMin <= serie.idadeMax && pub.idadeMax >= serie.idadeMin;
-  }
-
-  function buildScheduleForSerie(serie, data, options) {
+  function buildScheduleForSerie(serie, data) {
     const slots = new Map(); // key: `${timeKey}|${day}` -> Entry[]
     const hiddenKeys = new Set(); // `${timeKey}|${day}|${offerId || "*"}`
-    const matchedTurmas = [];
-    const extrasWithoutDays = [];
-    const ageCompatibleExtras = [];
-    const seriesEntriesApplied = [];
-    const defaultBlocksApplied = [];
-    const alerts = [];
 
     const addSlotEntry = (timeKey, day, entry) => {
       const normalizedTime = normalizeTimeKey(timeKey);
@@ -602,7 +562,6 @@
       }
       const list = slots.get(key);
 
-      // Evita duplicata idêntica (mesma oferta ou mesma turma no mesmo horário/dia)
       const isDuplicate = list.some(
         (existing) =>
           existing.status === entry.status &&
@@ -615,11 +574,10 @@
       }
     };
 
-    // 1. Coleta regras de ocultação na tabela `series`, se houver
-    const dbEncontros =
-      options.includeSeriesOverrides && Array.isArray(serie.dbRecord?.encontros)
-        ? serie.dbRecord.encontros
-        : [];
+    // 1. Regras de ocultação na tabela `series`, se houver
+    const dbEncontros = Array.isArray(serie.dbRecord?.encontros)
+      ? serie.dbRecord.encontros
+      : [];
 
     dbEncontros.forEach((enc) => {
       if (!enc || enc.status !== "ocultar") return;
@@ -650,31 +608,15 @@
       const hasDays = Array.isArray(turma.dias) && turma.dias.length > 0;
       const timeKey = normalizeTimeKey(turma.horaInicio);
 
-      if (isExtra && matchesGrade && !hasDays) {
-        extrasWithoutDays.push(turma);
-        return;
-      }
-
-      if (isExtra && hasDays && (matchesGrade || turmaOverlapsAge(turma, serie))) {
-        ageCompatibleExtras.push(turma);
-      }
-
-      // Inclui automaticamente: matérias curriculares da série (ou qualquer nova matéria
-      // vinculada explicitamente à série que não seja Inglês/Extra/Tutoria)
       const shouldIncludeFromTurmas =
         hasDays &&
         Boolean(timeKey) &&
-        ((isCurricular && matchesGrade) ||
-          (!isCurricular && !isExtra && !isIngles && matchesGrade) ||
-          (options.includeIndividualExtras &&
-            isExtra &&
-            (matchesGrade || turmaOverlapsAge(turma, serie))));
+        matchesGrade &&
+        (isCurricular || (!isExtra && !isIngles));
 
       if (!shouldIncludeFromTurmas) return;
 
       const meta = getOfferMeta(ofertaId, data);
-      matchedTurmas.push(turma);
-
       turma.dias.forEach((day) => {
         const dayInt = parseInt(day, 10);
         if (
@@ -684,14 +626,12 @@
           return;
         }
         addSlotEntry(timeKey, dayInt, {
-          source: "turmas",
           turmaId: turma.id,
           ofertaId: meta.id,
           label: meta.label,
           cssClass: meta.cssClass,
           durationMinutes: turma.duracaoMinutos,
           route: meta.route,
-          professorId: turma.professorId || "",
           status: "aula",
         });
       });
@@ -717,7 +657,6 @@
           }
           if (!slots.has(key) || slots.get(key).length === 0) {
             addSlotEntry(timeKey, dayInt, {
-              source: "series",
               ofertaId: "sem-aula",
               label: enc.rotulo || "SEM AULA",
               cssClass: "class-sem-aula",
@@ -725,7 +664,6 @@
               route: null,
               status: "sem-aula",
             });
-            seriesEntriesApplied.push({ ...enc, timeKey, day: dayInt });
           }
         });
         return;
@@ -740,7 +678,6 @@
           slots.set(key, []);
         }
         addSlotEntry(timeKey, dayInt, {
-          source: "series",
           ofertaId: meta.id,
           label: enc.rotulo || meta.label,
           cssClass: enc.corClasse || meta.cssClass,
@@ -748,7 +685,6 @@
           route: enc.rota || meta.route,
           status: "aula",
         });
-        seriesEntriesApplied.push({ ...enc, timeKey, day: dayInt });
       });
     });
 
@@ -761,24 +697,18 @@
       list.some((e) => e.ofertaId === "extra" || e.ofertaId === "extras")
     );
 
-    if (
-      options.includeDefaultBlocks &&
-      !serie.dbRecord?.ocultarBlocosPadrao &&
-      Array.isArray(serie.defaultBlocks)
-    ) {
+    if (!serie.dbRecord?.ocultarBlocosPadrao && Array.isArray(serie.defaultBlocks)) {
       serie.defaultBlocks.forEach((block) => {
         if (block.ofertaId === "ingles" && hasInglesInSchedule) return;
         if (
           (block.ofertaId === "extra" || block.ofertaId === "extras") &&
-          (hasExtrasInSchedule || options.includeIndividualExtras)
+          hasExtrasInSchedule
         ) {
           return;
         }
         const meta = getOfferMeta(block.ofertaId, data);
-        defaultBlocksApplied.push(block);
         block.dias.forEach((day) => {
           addSlotEntry(block.horaInicio, day, {
-            source: "default-block",
             ofertaId: meta.id,
             label: block.rotulo || meta.label,
             cssClass: meta.cssClass,
@@ -805,61 +735,7 @@
       (a, b) => getTimeSortValue(a) - getTimeSortValue(b)
     );
 
-    // 6. Gera alertas úteis de validação
-    slots.forEach((entries, key) => {
-      const aulas = entries.filter((e) => e.status === "aula");
-      if (aulas.length > 1) {
-        const [tKey, dStr] = key.split("|");
-        const dayName = DAY_NAMES[parseInt(dStr, 10)] || `Dia ${dStr}`;
-        const desc = aulas
-          .map((a) => `${a.label.replace(/\n/g, "")}${a.turmaId ? ` (${a.turmaId})` : ""}`)
-          .join(" e ");
-        alerts.push(
-          `Sobreposição em ${dayName} às ${formatTimeDisplay(tKey)}: ${desc}. Ambas estão exibidas na célula.`
-        );
-      }
-    });
-
-    const matchedCurricularOffers = new Set(
-      matchedTurmas.map((t) => String(t.ofertaId || "").toLowerCase())
-    );
-    if (serie.gradeNum && serie.gradeNum >= 3) {
-      const expectedBasics = ["portugues", "matematica", "historia", "geografia", "ciencias"];
-      const missingBasics = expectedBasics.filter((id) => !matchedCurricularOffers.has(id));
-      if (missingBasics.length > 0) {
-        const names = missingBasics.map((id) => getOfferMeta(id, data).label).join(", ");
-        alerts.push(
-          `Na tabela turmas do banco, não há turma ativa cadastrada para ${serie.nome} em: ${names}.`
-        );
-      }
-    }
-
-    if (seriesEntriesApplied.length > 0) {
-      alerts.push(
-        `A tabela series no banco possui ${seriesEntriesApplied.length} encontro(s) configurado(s) para ${serie.nome} que estão mesclados nesta grade.`
-      );
-    }
-
-    if (extrasWithoutDays.length > 0) {
-      const names = extrasWithoutDays
-        .map((t) => getOfferMeta(t.ofertaId, data).label)
-        .join(", ");
-      alerts.push(
-        `${extrasWithoutDays.length} turma(s) extra(s) de ${serie.nome} ainda estão sem dia da semana definido no banco (dias: []): ${names}.`
-      );
-    }
-
-    return {
-      days,
-      times,
-      slots,
-      matchedTurmas,
-      seriesEntriesApplied,
-      defaultBlocksApplied,
-      ageCompatibleExtras,
-      extrasWithoutDays,
-      alerts,
-    };
+    return { days, times, slots };
   }
 
   function createMultilineStrong(text) {
@@ -907,7 +783,6 @@
       table.classList.add("is-dense");
     }
 
-    // Cabeçalho dinâmico com os dias existentes no banco
     const thead = document.createElement("thead");
     const headRow = document.createElement("tr");
     const thHora = document.createElement("th");
@@ -924,7 +799,6 @@
     thead.append(headRow);
     table.append(thead);
 
-    // Corpo com horários ordenados
     const tbody = document.createElement("tbody");
 
     schedule.times.forEach((timeKey) => {
@@ -957,7 +831,6 @@
             td.append(renderEntryInner(entry));
           }
         } else {
-          // Múltiplas matérias no mesmo dia/horário (ex.: sobreposição no banco)
           td.className = "class-multi";
           const stack = document.createElement("div");
           stack.className = "schedule-cell-stack";
@@ -1042,119 +915,6 @@
     });
   }
 
-  function renderValidationPanel(serie, schedule) {
-    const details = document.getElementById("schedule-validation");
-    const badge = document.getElementById("schedule-validation-badge");
-    const body = document.getElementById("schedule-validation-body");
-    if (!details || !body) return;
-
-    details.hidden = false;
-    if (badge) {
-      badge.textContent =
-        schedule.alerts.length > 0
-          ? `${schedule.alerts.length} alerta(s)`
-          : `${schedule.matchedTurmas.length} turma(s) do banco`;
-    }
-
-    body.replaceChildren();
-
-    // 1. Metadados da conexão com o MySQL
-    const metaInfo = window.__siteDataMeta || {};
-    const metaEl = document.createElement("div");
-    metaEl.className = "schedule-validation-meta";
-    const sourceLabel = "MySQL";
-    const versionPart = metaInfo.version ? `v${metaInfo.version}` : "live";
-    const updatedPart = state.siteData?.atualizadoEm || metaInfo.updatedAt || "";
-    metaEl.textContent = `Fonte: ${sourceLabel} (${versionPart})${updatedPart ? ` • Atualizado em ${updatedPart}` : ""} • Dias exibidos: ${
-      schedule.days.map((d) => DAY_SHORT[d] || d).join(", ") || "nenhum"
-    }`;
-    body.append(metaEl);
-
-    // 2. Controles interativos para simular o comportamento híbrido
-    const togglesWrap = document.createElement("div");
-    togglesWrap.className = "schedule-validation-toggles";
-
-    const addToggle = (key, labelText) => {
-      const label = document.createElement("label");
-      const input = document.createElement("input");
-      input.type = "checkbox";
-      input.checked = Boolean(state.options[key]);
-      input.addEventListener("change", () => {
-        state.options[key] = input.checked;
-        renderCurrentSerie();
-      });
-      label.append(input, document.createTextNode(labelText));
-      togglesWrap.append(label);
-    };
-
-    addToggle(
-      "includeDefaultBlocks",
-      "Exibir blocos complementares padrão (Inglês + Opções de Aulas Extras)"
-    );
-    addToggle(
-      "includeSeriesOverrides",
-      "Aplicar encontros/ajustes da tabela series do banco"
-    );
-    addToggle(
-      "includeIndividualExtras",
-      "Plotar aulas extras individuais da faixa etária (inclui Sexta se houver)"
-    );
-    body.append(togglesWrap);
-
-    // 3. Alertas encontrados nos dados
-    if (schedule.alerts.length > 0) {
-      const ul = document.createElement("ul");
-      ul.className = "schedule-validation-alerts";
-      schedule.alerts.forEach((msg) => {
-        const li = document.createElement("li");
-        li.textContent = `⚠️ ${msg}`;
-        ul.append(li);
-      });
-      body.append(ul);
-    }
-
-    // 4. Turmas efetivamente lidas de `turmas`
-    const profMap = new Map(
-      (state.siteData?.professores || []).map((p) => [p.id, p.nome])
-    );
-
-    const turmasTitle = document.createElement("strong");
-    turmasTitle.textContent = `Turmas lidas da tabela turmas (${schedule.matchedTurmas.length}):`;
-    body.append(turmasTitle);
-
-    if (schedule.matchedTurmas.length === 0) {
-      const none = document.createElement("div");
-      none.className = "schedule-validation-meta";
-      none.textContent = "Nenhuma turma ativa vinculada diretamente a esta série.";
-      body.append(none);
-    } else {
-      const list = document.createElement("ul");
-      list.className = "schedule-validation-list";
-      schedule.matchedTurmas.forEach((t) => {
-        const li = document.createElement("li");
-        const meta = getOfferMeta(t.ofertaId, state.siteData);
-        const diasStr = (t.dias || []).map((d) => DAY_SHORT[d] || d).join("/");
-        const profName = profMap.get(t.professorId) || t.professorId || "A definir";
-        li.textContent = `${meta.label.replace(/\n/g, "")} • ${t.horaInicio} (${diasStr}) • ${formatDuration(
-          t.duracaoMinutos
-        )} • ${profName} [${t.id}]`;
-        list.append(li);
-      });
-      body.append(list);
-    }
-
-    // 5. Link rápido para comparar com a página estática atual
-    if (serie.legacyPage) {
-      const compareLink = document.createElement("a");
-      compareLink.className = "schedule-validation-compare";
-      compareLink.href = serie.legacyPage;
-      compareLink.target = "_blank";
-      compareLink.rel = "noopener";
-      compareLink.textContent = `Abrir página atual (${serie.legacyPage}) para comparar ↗`;
-      body.append(compareLink);
-    }
-  }
-
   function renderCurrentSerie() {
     const serie =
       state.seriesList.find((s) => s.id === state.currentSerieId) ||
@@ -1164,9 +924,8 @@
     state.currentSerieId = serie.id;
     renderSwitcher();
     renderHeaderAndCtas(serie);
-    const schedule = buildScheduleForSerie(serie, state.siteData, state.options);
+    const schedule = buildScheduleForSerie(serie, state.siteData);
     renderScheduleTable(schedule);
-    renderValidationPanel(serie, schedule);
   }
 
   function selectSerie(serieId, pushUrl) {

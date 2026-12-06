@@ -11,7 +11,6 @@
     <script src="assets/js/horarios-page.js" defer></script>
     <script src="assets/js/home-button.js" defer></script>
     <style>
-      /* Estilos específicos da página dinâmica de horários (validação à parte) */
       .schedule-switcher {
         display: flex;
         flex-wrap: wrap;
@@ -106,92 +105,6 @@
       .schedule-table.is-dense td span {
         font-size: 9px;
       }
-
-      /* Painel recolhível de validação (visível apenas para conferência) */
-      .schedule-validation {
-        margin-top: 14px;
-        border-radius: 18px;
-        border: 1px dashed rgba(118, 82, 58, 0.35);
-        background: rgba(255, 250, 242, 0.9);
-        padding: 10px 12px;
-        text-align: left;
-        font-size: 12px;
-        color: #4b3a2b;
-      }
-      .schedule-validation summary {
-        cursor: pointer;
-        font-weight: 700;
-        color: #21471f;
-        list-style: none;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-      }
-      .schedule-validation summary::-webkit-details-marker {
-        display: none;
-      }
-      .schedule-validation-body {
-        margin-top: 10px;
-        padding-top: 10px;
-        border-top: 1px solid rgba(118, 82, 58, 0.16);
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-      }
-      .schedule-validation-toggles {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-        padding: 8px 10px;
-        border-radius: 10px;
-        background: #f6ecde;
-      }
-      .schedule-validation-toggles label {
-        display: flex;
-        align-items: center;
-        gap: 7px;
-        cursor: pointer;
-        font-size: 12px;
-      }
-      .schedule-validation-alerts {
-        margin: 0;
-        padding: 0;
-        list-style: none;
-        display: flex;
-        flex-direction: column;
-        gap: 5px;
-      }
-      .schedule-validation-alerts li {
-        padding: 6px 8px;
-        border-radius: 8px;
-        background: #fff3d6;
-        border: 1px solid #e6c47a;
-        color: #6b4b0a;
-        line-height: 1.35;
-      }
-      .schedule-validation-list {
-        margin: 0;
-        padding-left: 16px;
-        line-height: 1.45;
-      }
-      .schedule-validation-meta {
-        font-size: 11px;
-        color: #776453;
-      }
-      .schedule-validation-compare {
-        display: inline-block;
-        margin-top: 4px;
-        padding: 6px 10px;
-        border-radius: 8px;
-        background: #efe2cf;
-        color: #4a3424;
-        font-weight: 700;
-        text-decoration: none;
-      }
-      .schedule-validation-compare:hover {
-        background: #e5d1b5;
-      }
     </style>
   </head>
 
@@ -212,7 +125,7 @@
           <nav
             class="schedule-switcher"
             id="schedule-switcher"
-            aria-label="Selecionar ano para validação"
+            aria-label="Selecionar ano"
           ></nav>
 
           <section class="schedule-card" aria-live="polite">
@@ -236,14 +149,6 @@
 
             <div id="schedule-ctas"></div>
           </section>
-
-          <details class="schedule-validation" id="schedule-validation" hidden>
-            <summary>
-              <span>🔍 Diagnóstico de validação (MySQL)</span>
-              <span id="schedule-validation-badge"></span>
-            </summary>
-            <div class="schedule-validation-body" id="schedule-validation-body"></div>
-          </details>
         </div>
       </section>
     </main>

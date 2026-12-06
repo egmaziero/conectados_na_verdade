@@ -161,11 +161,11 @@
       // 5. Grade de Horários (para matérias básicas) ou Material Utilizado (demais matérias)
       const basicSubjects = ["ciencias", "historia", "geografia", "matematica", "portugues"];
       const scheduleByLevel = {
-        "1º ano": "horarios-1-ano.html",
-        "3º ano": "horarios-3-ano.html",
-        "5º ano": "horarios-5-ano.html",
-        "7º ano": "horarios-7-ano.html",
-        "9º ano": "horarios-9-ano.html"
+        "1º ano": "horarios.html?serie=1-ano",
+        "3º ano": "horarios.html?serie=3-ano",
+        "5º ano": "horarios.html?serie=5-ano",
+        "7º ano": "horarios.html?serie=7-ano",
+        "9º ano": "horarios.html?serie=9-ano"
       };
 
       if (basicSubjects.includes(turma.ofertaId)) {
