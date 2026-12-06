@@ -86,12 +86,43 @@
       return (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     },
 
+    formatMoneyInput(cents) {
+      if (cents == null || isNaN(cents)) return '';
+      return (Number(cents) / 100).toFixed(2);
+    },
+
     parseMoney(str) {
-      if (typeof str === 'number') return Math.round(str * 100);
-      if (!str) return 0;
-      const clean = str.toString().replace(/[R$\s.]/g, '').replace(',', '.');
-      const val = parseFloat(clean);
-      return isNaN(val) ? 0 : Math.round(val * 100);
+      if (typeof str === 'number') return isNaN(str) ? 0 : Math.max(0, Math.round(str * 100));
+      if (str == null) return 0;
+      const raw = str.toString().trim().replace(/[R$\s]/g, '');
+      if (!raw) return 0;
+
+      const lastComma = raw.lastIndexOf(',');
+      const lastDot = raw.lastIndexOf('.');
+      let normalized = raw;
+
+      if (lastComma !== -1 && lastDot !== -1) {
+        if (lastComma > lastDot) {
+          normalized = raw.replace(/\./g, '').replace(',', '.');
+        } else {
+          normalized = raw.replace(/,/g, '');
+        }
+      } else if (lastComma !== -1) {
+        const parts = raw.split(',');
+        normalized = parts.length === 2 ? `${parts[0]}.${parts[1]}` : raw.replace(/,/g, '');
+      } else if (lastDot !== -1) {
+        const parts = raw.split('.');
+        normalized = parts.length === 2 && parts[1].length <= 2 ? raw : raw.replace(/\./g, '');
+      }
+
+      const val = parseFloat(normalized);
+      return isNaN(val) ? 0 : Math.max(0, Math.round(val * 100));
+    },
+
+    parseOptionalMoney(str) {
+      if (str == null) return null;
+      if (typeof str === 'string' && str.trim() === '') return null;
+      return utils.parseMoney(str);
     },
 
     formatDias(dias) {
@@ -994,8 +1025,13 @@
       const of = (data.ofertas || []).find(o => o.id === t.ofertaId);
       const ofName = of ? of.nome : t.ofertaId;
       
-      const preco = t.precoCentavos ?? data.precoCentavos;
-      const precoStr = utils.formatMoney(preco);
+      const hasOwnPreco = t.precoCentavos != null;
+      const preco = hasOwnPreco ? t.precoCentavos : data.precoCentavos;
+      const precoHtml = preco != null
+        ? (hasOwnPreco
+            ? `<strong>${utils.formatMoney(preco)}</strong>`
+            : `<span style="color: var(--text-muted);" title="Usando valor padrão global">${utils.formatMoney(preco)} <small>(padrão)</small></span>`)
+        : `<span style="color: var(--text-dim);">Não definido</span>`;
 
       let publicoStr = t.publico?.nivel || 'Geral';
       if (t.publico?.idadeMin || t.publico?.idadeMax) {
@@ -1027,7 +1063,7 @@
             <strong>${t.horaInicio}</strong> (${t.duracaoMinutos || 30} min)<br>
             <span style="font-size: 12px; color: var(--text-muted);">${utils.formatDias(t.dias)}</span>
           </td>
-          <td><strong>${precoStr}</strong></td>
+          <td>${precoHtml}</td>
           <td>
             <span class="status-badge ${t.ativo ? 'active' : 'inactive'}">
               ${t.ativo ? 'Ativa' : 'Inativa'}
@@ -1205,7 +1241,7 @@
           <td><strong>${m.nome}</strong></td>
           <td><code>${m.id}</code></td>
           <td>${m.cargaSemanalMinutos ? m.cargaSemanalMinutos + ' min/sem' : '-'}</td>
-          <td>${utils.formatMoney(m.precoCentavos)}</td>
+          <td>${m.precoCentavos != null ? utils.formatMoney(m.precoCentavos) : (m.rotuloPreco ? utils.escapeHtml(m.rotuloPreco) : '<span style="color: var(--text-dim);">Não definido</span>')}</td>
           <td class="actions-cell">
             <button class="btn btn-secondary btn-sm" onclick="app.editMateria(${idx})">✏️ Editar</button>
             <button class="btn btn-ghost btn-sm" style="color:var(--danger);" onclick="app.deleteMateria(${idx})">🗑️</button>
@@ -1323,7 +1359,7 @@
         <td><strong>${m.nome}</strong></td>
         <td><code>${m.id}</code></td>
         <td>${m.idadeMin || 0} a ${m.idadeMax || '+'} anos</td>
-        <td><strong>${utils.formatMoney(m.precoCentavos)}</strong></td>
+        <td>${m.precoCentavos != null ? `<strong>${utils.formatMoney(m.precoCentavos)}</strong>` : '<span style="color: var(--text-dim);">Não definido</span>'}</td>
         <td>${m.maxParcelas ? m.maxParcelas + 'x' : 'À vista'}</td>
         <td>${m.frete ? '✅ Incluso / Sim' : '❌ Não'}</td>
         <td class="actions-cell">
@@ -1433,7 +1469,7 @@
     const cursoPais = data.programas?.cursoPais || {};
 
     document.getElementById('cfg-ano-letivo').value = cfg.anoLetivo || 2026;
-    document.getElementById('cfg-preco-global').value = (data.precoCentavos ? data.precoCentavos / 100 : 100).toFixed(2);
+    document.getElementById('cfg-preco-global').value = data.precoCentavos != null ? utils.formatMoneyInput(data.precoCentavos) : '';
     document.getElementById('cfg-pix-chave').value = pix.chave || '';
     document.getElementById('cfg-pix-prazo').value = pix.prazoConfirmacaoHoras || 24;
 
@@ -1443,14 +1479,14 @@
         `<option value="${p.id}" ${tutoria.responsavelId === p.id ? 'selected' : ''}>${p.tratamento} ${p.nome}</option>`
       ).join('');
     }
-    document.getElementById('cfg-tutoria-preco').value = (tutoria.precoCentavos ? tutoria.precoCentavos / 100 : 50).toFixed(2);
+    document.getElementById('cfg-tutoria-preco').value = tutoria.precoCentavos != null ? utils.formatMoneyInput(tutoria.precoCentavos) : '50.00';
     document.getElementById('cfg-tutoria-hora-inicio').value = tutoria.horaInicio || '19:00';
     document.getElementById('cfg-tutoria-hora-fim').value = tutoria.horaFim || '20:00';
     document.getElementById('cfg-tutoria-plataforma').value = tutoria.plataforma || 'Google Meet';
 
     document.getElementById('cfg-curso-nome').value = cursoPais.nome || '';
     document.getElementById('cfg-curso-plataforma').value = cursoPais.plataforma || 'AECEP';
-    document.getElementById('cfg-curso-preco').value = (cursoPais.precoCentavos ? cursoPais.precoCentavos / 100 : 300).toFixed(2);
+    document.getElementById('cfg-curso-preco').value = cursoPais.precoCentavos != null ? utils.formatMoneyInput(cursoPais.precoCentavos) : '300.00';
     document.getElementById('cfg-curso-parcelas').value = cursoPais.maxParcelas || 12;
   }
 
@@ -1462,7 +1498,12 @@
     if (!data.programas) data.programas = { tutoria: {}, cursoPais: {} };
 
     data.configuracao.anoLetivo = parseInt(document.getElementById('cfg-ano-letivo').value) || 2026;
-    data.precoCentavos = utils.parseMoney(document.getElementById('cfg-preco-global').value);
+    const globalPreco = utils.parseOptionalMoney(document.getElementById('cfg-preco-global').value);
+    if (globalPreco !== null) {
+      data.precoCentavos = globalPreco;
+    } else {
+      delete data.precoCentavos;
+    }
     
     data.configuracao.pagamento.pix.chave = document.getElementById('cfg-pix-chave').value;
     data.configuracao.pagamento.pix.prazoConfirmacaoHoras = parseInt(document.getElementById('cfg-pix-prazo').value) || 24;
@@ -2943,8 +2984,7 @@
       selProf.value = turma.professorId || (state.data.professores[0]?.id || '');
       document.getElementById('turma-form-hora').value = turma.horaInicio || '10:00';
       document.getElementById('turma-form-duracao').value = turma.duracaoMinutos || 30;
-      const defaultPreco = state.data?.precoCentavos ? (state.data.precoCentavos / 100) : 102;
-      document.getElementById('turma-form-preco').value = (turma.precoCentavos ? turma.precoCentavos / 100 : defaultPreco).toFixed(2);
+      document.getElementById('turma-form-preco').value = turma.precoCentavos != null ? utils.formatMoneyInput(turma.precoCentavos) : '';
       document.getElementById('turma-form-nivel').value = turma.publico?.nivel || 'iniciante';
       document.getElementById('turma-form-id-min').value = turma.publico?.idadeMin || '';
       document.getElementById('turma-form-id-max').value = turma.publico?.idadeMax || '';
@@ -2984,8 +3024,7 @@
       selProf.selectedIndex = 0;
       document.getElementById('turma-form-hora').value = '10:00';
       document.getElementById('turma-form-duracao').value = 30;
-      const defaultPreco = state.data?.precoCentavos ? (state.data.precoCentavos / 100) : 102;
-      document.getElementById('turma-form-preco').value = defaultPreco.toFixed(2);
+      document.getElementById('turma-form-preco').value = '';
       document.getElementById('turma-form-nivel').value = 'iniciante';
       document.getElementById('turma-form-id-min').value = '6';
       document.getElementById('turma-form-id-max').value = '8';
@@ -3015,7 +3054,7 @@
     const professorId = document.getElementById('turma-form-professor').value;
     const horaInicio = document.getElementById('turma-form-hora').value.trim();
     const duracaoMinutos = parseInt(document.getElementById('turma-form-duracao').value) || 30;
-    const precoCentavos = utils.parseMoney(document.getElementById('turma-form-preco').value);
+    const precoCentavos = utils.parseOptionalMoney(document.getElementById('turma-form-preco').value);
     const nivel = document.getElementById('turma-form-nivel').value.trim();
     const idadeMin = document.getElementById('turma-form-id-min').value ? parseInt(document.getElementById('turma-form-id-min').value) : null;
     const idadeMax = document.getElementById('turma-form-id-max').value ? parseInt(document.getElementById('turma-form-id-max').value) : null;
@@ -3058,10 +3097,15 @@
       dias,
       duracaoMinutos,
       professorId,
-      precoCentavos,
       ativo,
       ordem
     };
+
+    if (precoCentavos !== null) {
+      turmaObj.precoCentavos = precoCentavos;
+    } else {
+      delete turmaObj.precoCentavos;
+    }
 
     if (audioUrl) {
       turmaObj.audioEpecificoUrl = audioUrl;
@@ -3537,7 +3581,7 @@
       document.getElementById('mat-form-nome').value = mat.nome || '';
       document.getElementById('mat-form-id-min').value = mat.idadeMin || '';
       document.getElementById('mat-form-id-max').value = mat.idadeMax || '';
-      document.getElementById('mat-form-preco').value = (mat.precoCentavos ? mat.precoCentavos / 100 : 0).toFixed(2);
+      document.getElementById('mat-form-preco').value = mat.precoCentavos != null ? utils.formatMoneyInput(mat.precoCentavos) : '';
       document.getElementById('mat-form-parcelas').value = mat.maxParcelas || 12;
       document.getElementById('mat-form-frete').checked = mat.frete !== false;
     } else {
@@ -3545,7 +3589,7 @@
       document.getElementById('mat-form-nome').value = '';
       document.getElementById('mat-form-id-min').value = '';
       document.getElementById('mat-form-id-max').value = '';
-      document.getElementById('mat-form-preco').value = '0.00';
+      document.getElementById('mat-form-preco').value = '';
       document.getElementById('mat-form-parcelas').value = 12;
       document.getElementById('mat-form-frete').checked = true;
     }
@@ -3558,16 +3602,21 @@
     const nome = document.getElementById('mat-form-nome').value.trim();
     const idadeMin = document.getElementById('mat-form-id-min').value ? parseInt(document.getElementById('mat-form-id-min').value) : null;
     const idadeMax = document.getElementById('mat-form-id-max').value ? parseInt(document.getElementById('mat-form-id-max').value) : null;
-    const precoCentavos = utils.parseMoney(document.getElementById('mat-form-preco').value);
+    const precoCentavos = utils.parseOptionalMoney(document.getElementById('mat-form-preco').value);
     const maxParcelas = parseInt(document.getElementById('mat-form-parcelas').value) || 12;
     const frete = document.getElementById('mat-form-frete').checked;
 
     if (!nome) { alert('Informe o nome do material didático.'); return; }
     if (!id) id = utils.slugify(nome);
 
-    const matObj = { id, nome, precoCentavos, maxParcelas, frete };
+    const oldMat = (state.editingMaterialIndex !== null && state.data.materiais) ? (state.data.materiais[state.editingMaterialIndex] || {}) : {};
+    const matObj = { ...oldMat, id, nome, maxParcelas, frete };
+    if (precoCentavos !== null) matObj.precoCentavos = precoCentavos;
+    else delete matObj.precoCentavos;
     if (idadeMin !== null) matObj.idadeMin = idadeMin;
+    else delete matObj.idadeMin;
     if (idadeMax !== null) matObj.idadeMax = idadeMax;
+    else delete matObj.idadeMax;
 
     if (!state.data.materiais) state.data.materiais = [];
 
@@ -3592,17 +3641,16 @@
     const m = !isNew ? state.data.materias[index] : null;
 
     document.getElementById('modal-materia-title').textContent = isNew ? 'Nova Matéria' : 'Editar Matéria';
-    const defaultPreco = state.data?.precoCentavos ? (state.data.precoCentavos / 100) : 102;
     if (m) {
       document.getElementById('materia-form-id').value = m.id || '';
       document.getElementById('materia-form-nome').value = m.nome || '';
       document.getElementById('materia-form-carga').value = m.cargaSemanalMinutos || 120;
-      document.getElementById('materia-form-preco').value = (m.precoCentavos ? m.precoCentavos / 100 : defaultPreco).toFixed(2);
+      document.getElementById('materia-form-preco').value = m.precoCentavos != null ? utils.formatMoneyInput(m.precoCentavos) : '';
     } else {
       document.getElementById('materia-form-id').value = '';
       document.getElementById('materia-form-nome').value = '';
       document.getElementById('materia-form-carga').value = 120;
-      document.getElementById('materia-form-preco').value = defaultPreco.toFixed(2);
+      document.getElementById('materia-form-preco').value = '';
     }
     openModal('modal-materia');
   }
@@ -3611,7 +3659,7 @@
     let id = document.getElementById('materia-form-id').value.trim();
     const nome = document.getElementById('materia-form-nome').value.trim();
     const cargaSemanalMinutos = parseInt(document.getElementById('materia-form-carga').value) || 120;
-    const precoCentavos = utils.parseMoney(document.getElementById('materia-form-preco').value);
+    const precoCentavos = utils.parseOptionalMoney(document.getElementById('materia-form-preco').value);
 
     if (!nome) { alert('Informe o nome da matéria.'); return; }
     if (!id) id = utils.slugify(nome);
@@ -3622,10 +3670,15 @@
       id,
       nome,
       cargaSemanalMinutos,
-      precoCentavos,
       rota: oldM.rota || `materia.html?materia=${encodeURIComponent(id)}`,
       ofertaIds: oldM.ofertaIds || [id]
     };
+
+    if (precoCentavos !== null) {
+      mObj.precoCentavos = precoCentavos;
+    } else {
+      delete mObj.precoCentavos;
+    }
 
     if (!state.data.materias) state.data.materias = [];
 
