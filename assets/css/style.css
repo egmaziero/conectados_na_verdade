@@ -326,6 +326,20 @@ button.cta {
   filter: grayscale(.25);
 }
 
+.online-screen {
+  background: linear-gradient(180deg, rgba(38, 23, 12, 0.18), rgba(38, 23, 12, 0.28));
+}
+.online-screen .topbar,
+.online-screen .panel,
+.online-screen .menu-card {
+  background: var(--card-solid);
+  border: 1px solid rgba(143, 95, 53, 0.18);
+  box-shadow: 0 10px 24px rgba(45, 26, 12, 0.14);
+  backdrop-filter: none;
+}
+.online-screen .back {
+  background: #f5ebd9;
+}
 .grade-panel { text-align: center; }
 .online-mark {
   display: flex;
@@ -346,16 +360,17 @@ button.cta {
 .grade-option {
   display: grid;
   grid-template-columns: 1fr auto;
+  align-items: center;
   gap: 3px 12px;
   padding: 16px 18px;
-  border: 1px solid rgba(255,255,255,.84);
+  border: 1px solid rgba(143, 95, 53, 0.18);
   border-radius: 20px;
-  background: rgba(255,250,242,.91);
-  box-shadow: 0 10px 28px rgba(75,52,31,.08);
+  background: var(--card-solid);
+  box-shadow: 0 10px 24px rgba(45, 26, 12, 0.14);
 }
-.grade-option strong { color: var(--accent); font-size: 18px; }
-.grade-option span { color: var(--muted); font-size: 13px; }
-.grade-option b { grid-row: span 2; align-self: center; color: var(--accent-2); font-size: 12px; }
+.grade-option strong { grid-column: 1; color: var(--accent); font-size: 18px; line-height: 1.2; }
+.grade-option span { grid-column: 1; color: var(--muted); font-size: 13px; line-height: 1.35; }
+.grade-option b { grid-column: 2; grid-row: 1 / span 2; align-self: center; white-space: nowrap; color: var(--accent-2); font-size: 12.5px; }
 .grade-option.is-unavailable { opacity: .7; }
 .grade-option.is-unavailable b { color: var(--muted); }
 
