@@ -272,6 +272,63 @@ function media_verify_inside_root(string $siteRoot, string $absPath, bool $mustE
         || strpos($parentReal . DIRECTORY_SEPARATOR, $rootPrefix) === 0;
 }
 
+function media_probe_dir_writable(string $dirAbs): array
+{
+    clearstatcache(true, $dirAbs);
+    if (is_writable($dirAbs)) {
+        return ['writable' => true, 'detail' => ''];
+    }
+
+    // Fallback: em sistemas com ACL, NFS ou containers, is_writable() pode retornar falso negativo.
+    $probeFile = rtrim($dirAbs, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . '.cnv_write_probe_' . bin2hex(random_bytes(4));
+    $fp = @fopen($probeFile, 'wb');
+    if ($fp !== false) {
+        @fclose($fp);
+        @unlink($probeFile);
+        return ['writable' => true, 'detail' => ''];
+    }
+
+    $lastErr = error_get_last();
+    $osErr = (is_array($lastErr) && !empty($lastErr['message'])) ? (string)$lastErr['message'] : '';
+
+    $perms = @fileperms($dirAbs);
+    $permsOct = $perms !== false ? substr(sprintf('%o', $perms), -4) : '?';
+
+    $phpUser = '?';
+    if (function_exists('posix_geteuid') && function_exists('posix_getpwuid')) {
+        $pw = @posix_getpwuid(posix_geteuid());
+        $phpUser = (is_array($pw) && !empty($pw['name'])) ? (string)$pw['name'] : (string)posix_geteuid();
+    } elseif (function_exists('get_current_user')) {
+        $phpUser = (string)get_current_user();
+    }
+
+    $ownerId = @fileowner($dirAbs);
+    $dirOwner = '?';
+    if ($ownerId !== false) {
+        if (function_exists('posix_getpwuid')) {
+            $opw = @posix_getpwuid($ownerId);
+            $dirOwner = (is_array($opw) && !empty($opw['name'])) ? (string)$opw['name'] : (string)$ownerId;
+        } else {
+            $dirOwner = (string)$ownerId;
+        }
+    }
+
+    $parts = [
+        "caminho={$dirAbs}",
+        "perms={$permsOct}",
+        "dono={$dirOwner}",
+        "phpUser={$phpUser}",
+    ];
+    if ($osErr !== '') {
+        $parts[] = "sistema={$osErr}";
+    }
+
+    return [
+        'writable' => false,
+        'detail' => implode(' | ', $parts),
+    ];
+}
+
 function media_get_category(string $ext, array $imageExts, array $audioExts, array $pdfExts = ['pdf']): ?string
 {
     $ext = strtolower($ext);
@@ -842,8 +899,10 @@ try {
             if (!media_verify_inside_root($SITE_ROOT, $folderAbs, true)) {
                 media_send_json(['sucesso' => false, 'erro' => 'Pasta de destino fora da raiz permitida.'], 403);
             }
-            if (!is_writable($folderAbs)) {
-                media_send_json(['sucesso' => false, 'erro' => "A pasta \"{$folderRel}\" não tem permissão de escrita no servidor."], 500);
+            $writeCheck = media_probe_dir_writable($folderAbs);
+            if (!$writeCheck['writable']) {
+                $detailSuffix = $writeCheck['detail'] !== '' ? " ({$writeCheck['detail']})" : '';
+                media_send_json(['sucesso' => false, 'erro' => "A pasta \"{$folderRel}\" não tem permissão de escrita no servidor.{$detailSuffix}"], 500);
             }
 
             $overwrite = !empty($_POST['overwrite']) && ($_POST['overwrite'] === '1' || $_POST['overwrite'] === 'true');
