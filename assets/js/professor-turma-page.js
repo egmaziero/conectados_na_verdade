@@ -180,8 +180,17 @@
           `;
         }
       } else {
-        const hasMaterial = Boolean(turma.materialUrl);
-        const materialHref = turma.materialUrl || `material-em-fase-escolha.html?turma=${encodeURIComponent(turma.id)}`;
+        const linkedMaterial = turma.materialId
+          ? (data.materiais || []).find((m) => m.id === turma.materialId)
+          : null;
+        const linkedMaterialUrl =
+          linkedMaterial?.links?.pdfUrl ||
+          linkedMaterial?.links?.url ||
+          linkedMaterial?.links?.planoCurricular ||
+          "";
+        const resolvedMaterialUrl = turma.materialUrl || linkedMaterialUrl;
+        const hasMaterial = Boolean(resolvedMaterialUrl);
+        const materialHref = resolvedMaterialUrl || `material-em-fase-escolha.html?turma=${encodeURIComponent(turma.id)}`;
         nav.innerHTML += `
           <a class="subject-action" href="${materialHref}" ${hasMaterial ? 'target="_blank" rel="noopener"' : ''}>
             <b class="subject-icon"><img src="assets/icons/book.png" alt="" /></b>

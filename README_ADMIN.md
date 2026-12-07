@@ -52,14 +52,14 @@ Na aba **💾 Histórico & Backups**:
 
 ---
 
-## 🗂️ Gerenciador de Arquivos & Mídia (Áudios e Imagens)
+## 🗂️ Gerenciador de Arquivos & Mídia (Áudios, Imagens e PDFs)
 
 Na aba **🗂️ Arquivos & Mídia** (via `api/media.php`):
-- **Pastas gerenciadas:** `assets/img`, `assets/icons`, `assets/audio` (incluindo `turmas/` e `depoimentos/`), `assets/depoimentos` e os ícones da raiz do site (`favicon.ico`, `apple-touch-icon.png`, etc.).
-- **Upload múltiplo (arrastar e soltar):** envie imagens (`PNG, JPG, WEBP, GIF, SVG, ICO`) e áudios (`OGG, OPUS, MP3, M4A, WAV, AAC, WEBM, MP4`) diretamente para qualquer pasta, ou crie novas subpastas.
-- **Substituir arquivo no local:** atualize fotos, logos ou áudios mantendo o mesmo caminho sem quebrar links no site.
-- **Renomear / Mover com atualização automática:** ao renomear ou mover um arquivo, os vínculos em Professores, Turmas e Depoimentos no painel são atualizados automaticamente (basta clicar em **Salvar Alterações** para publicar no MySQL).
-- **Seletor integrado:** os formulários de **Turmas**, **Professores** e **Depoimentos** possuem botões **Escolher / Enviar** com prévia ao vivo de imagem e player de áudio.
+- **Pastas gerenciadas:** `assets/img`, `assets/icons`, `assets/audio` (incluindo `turmas/` e `depoimentos/`), `assets/depoimentos`, `assets/materiais` (PDFs de materiais didáticos) e os ícones da raiz do site (`favicon.ico`, `apple-touch-icon.png`, etc.).
+- **Upload múltiplo (arrastar e soltar):** envie imagens (`PNG, JPG, WEBP, GIF, SVG, ICO`), áudios (`OGG, OPUS, MP3, M4A, WAV, AAC, WEBM, MP4`) e documentos (`PDF`) diretamente para qualquer pasta, ou crie novas subpastas.
+- **Substituir arquivo no local:** atualize fotos, logos, áudios ou PDFs mantendo o mesmo caminho sem quebrar links no site.
+- **Renomear / Mover com atualização automática:** ao renomear ou mover um arquivo, os vínculos em Professores, Turmas, Depoimentos e Materiais Didáticos no painel são atualizados automaticamente (basta clicar em **Salvar Alterações** para publicar no MySQL).
+- **Seletor integrado:** os formulários de **Turmas**, **Professores**, **Depoimentos** e **Materiais Didáticos** (com opção de **Colocar Link** ou **Subir PDF**) possuem botões de envio/seleção com prévia ao vivo.
 - **Permissão no servidor:** certifique-se de que a pasta `assets/` (e subpastas) tenha permissão de escrita pelo usuário do PHP/servidor web.
 
 ---

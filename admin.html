@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Painel Administrativo | Conectados na Verdade</title>
     <link rel="icon" href="favicon.ico" type="image/x-icon" />
-    <link rel="stylesheet" href="admin/admin.css?v=20261206c" />
+    <link rel="stylesheet" href="admin/admin.css?v=20261207a" />
   </head>
   <body>
     <!-- TELA DE BLOQUEIO POR SENHA -->
@@ -385,7 +385,7 @@
               <div class="card-header">
                 <div>
                   <h3 class="card-title">Kits e Materiais Didáticos</h3>
-                  <p style="font-size: 13px; color: var(--text-dim);">Livros, kits pedagógicos e condições de pagamento exibidos na página de materiais.</p>
+                  <p style="font-size: 13px; color: var(--text-dim);">Livros, kits pedagógicos, arquivos PDF ou links e condições de pagamento exibidos no site.</p>
                 </div>
                 <button id="btn-add-material" class="btn btn-primary btn-sm">➕ Novo Material</button>
               </div>
@@ -399,6 +399,7 @@
                       <th>Valor (R$)</th>
                       <th>Parcelamento</th>
                       <th>Frete Grátis</th>
+                      <th>Material (PDF / Link)</th>
                       <th>Ações</th>
                     </tr>
                   </thead>
@@ -523,6 +524,14 @@
                 </div>
               </div>
               <div class="stat-card">
+                <div class="stat-icon">📄</div>
+                <div class="stat-info">
+                  <h3>PDFs</h3>
+                  <p id="media-stat-pdfs">0</p>
+                  <span id="media-stat-pdfs-size" class="tag-badge">0 MB</span>
+                </div>
+              </div>
+              <div class="stat-card">
                 <div class="stat-icon">🔗</div>
                 <div class="stat-info">
                   <h3>Vinculados no BD</h3>
@@ -536,9 +545,9 @@
             <div class="card media-upload-card">
               <div class="card-header" style="margin-bottom: 14px;">
                 <div>
-                  <h3 class="card-title">📤 Enviar Novos Áudios ou Imagens</h3>
+                  <h3 class="card-title">📤 Enviar Novos Áudios, Imagens ou PDFs</h3>
                   <p style="font-size: 13px; color: var(--text-dim); margin: 0;">
-                    Envie fotos de professores, imagens do site, ícones ou áudios diretamente para as pastas do servidor.
+                    Envie fotos de professores, imagens do site, ícones, áudios ou materiais em PDF diretamente para as pastas do servidor.
                   </p>
                 </div>
                 <div style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -559,6 +568,7 @@
                     <option value="assets/icons">assets/icons</option>
                     <option value="assets/audio">assets/audio</option>
                     <option value="assets/depoimentos">assets/depoimentos</option>
+                    <option value="assets/materiais">assets/materiais</option>
                   </select>
                 </div>
                 <div class="form-group" style="justify-content: flex-end;">
@@ -573,20 +583,20 @@
               <div id="media-dropzone" class="media-dropzone" tabindex="0">
                 <div class="media-dropzone-icon">☁️</div>
                 <div class="media-dropzone-text">
-                  <strong>Arraste e solte imagens ou áudios aqui</strong>
+                  <strong>Arraste e solte imagens, áudios ou PDFs aqui</strong>
                   <span>ou clique para selecionar um ou vários arquivos do seu computador</span>
                 </div>
                 <button type="button" id="btn-media-select-files" class="btn btn-primary btn-sm">
                   Selecionar Arquivos
                 </button>
                 <div id="media-upload-limits" class="media-dropzone-hint">
-                  Formatos aceitos: PNG, JPG, WEBP, GIF, SVG, ICO • OGG, OPUS, MP3, M4A, WAV, AAC, WEBM, MP4
+                  Formatos aceitos: PNG, JPG, WEBP, GIF, SVG, ICO • OGG, OPUS, MP3, M4A, WAV, AAC, WEBM, MP4 • PDF
                 </div>
                 <input
                   type="file"
                   id="media-upload-input"
                   multiple
-                  accept="image/*,audio/*,.opus,.ogg,.mp3,.m4a,.wav,.aac,.webm,.mp4,.png,.jpg,.jpeg,.webp,.gif,.svg,.ico"
+                  accept="image/*,audio/*,application/pdf,.pdf,.opus,.ogg,.mp3,.m4a,.wav,.aac,.webm,.mp4,.png,.jpg,.jpeg,.webp,.gif,.svg,.ico"
                   style="display: none;"
                 />
               </div>
@@ -606,6 +616,7 @@
                   <button type="button" class="media-type-tab active" data-media-type="all">Todos</button>
                   <button type="button" class="media-type-tab" data-media-type="image">🖼️ Imagens</button>
                   <button type="button" class="media-type-tab" data-media-type="audio">🎙️ Áudios</button>
+                  <button type="button" class="media-type-tab" data-media-type="pdf">📄 PDFs</button>
                 </div>
 
                 <select id="filter-media-folder" class="select-filter" title="Filtrar por pasta">
@@ -1115,6 +1126,56 @@
               <input type="text" id="mat-form-id" class="form-input" placeholder="ex: infantil" />
             </div>
 
+            <div class="form-group form-full material-source-section">
+              <label class="form-label">Material Didático (PDF ou Link)</label>
+              <div class="material-source-tabs" role="tablist">
+                <button type="button" class="material-source-tab active" data-mat-source="link" id="mat-source-tab-link">
+                  <span>🔗</span> Colocar Link
+                </button>
+                <button type="button" class="material-source-tab" data-mat-source="pdf" id="mat-source-tab-pdf">
+                  <span>📄</span> Subir PDF
+                </button>
+              </div>
+              <input type="hidden" id="mat-form-source-type" value="link" />
+
+              <div id="mat-source-box-link" class="material-source-box">
+                <input
+                  type="url"
+                  id="mat-form-link-url"
+                  class="form-input"
+                  placeholder="https://editoracrista.org/... ou link do Google Drive / Canva"
+                />
+                <span class="form-hint">Informe o endereço completo (https://...) do plano curricular, amostra digital ou página do material.</span>
+                <div id="mat-form-link-url-preview" class="media-inline-preview"></div>
+              </div>
+
+              <div id="mat-source-box-pdf" class="material-source-box" style="display: none;">
+                <div class="media-input-group">
+                  <input
+                    type="text"
+                    id="mat-form-pdf-url"
+                    class="form-input"
+                    placeholder="assets/materiais/material.pdf"
+                  />
+                  <button type="button" id="btn-mat-upload-pdf" class="btn btn-primary btn-sm">
+                    📤 Enviar PDF
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                    onclick="app.openMediaPicker('mat-form-pdf-url', 'pdf', 'assets/materiais')"
+                    title="Escolher um PDF já enviado no servidor"
+                  >
+                    🗂️ Biblioteca
+                  </button>
+                </div>
+                <input type="file" id="mat-form-pdf-file" accept=".pdf,application/pdf" style="display: none;" />
+                <div id="mat-form-pdf-upload-status" class="media-upload-status" style="display: none; margin-top: 6px;"></div>
+                <span class="form-hint">Envie um arquivo <strong>.pdf</strong> do seu computador (salvo em <code>assets/materiais/</code>) ou escolha um já enviado na Biblioteca.</span>
+                <div id="mat-form-pdf-url-preview" class="media-inline-preview"></div>
+              </div>
+            </div>
+
             <div class="form-group form-full">
               <label class="toggle-switch">
                 <input type="checkbox" id="mat-form-frete" class="toggle-input" checked />
@@ -1350,6 +1411,6 @@
     <!-- CONTAINER DE NOTIFICAÇÕES (TOASTS) -->
     <div id="toast-container" class="toast-container"></div>
 
-    <script src="admin/admin.js?v=20261206d"></script>
+    <script src="admin/admin.js?v=20261207a"></script>
   </body>
 </html>

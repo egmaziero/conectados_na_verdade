@@ -267,16 +267,35 @@
           heading.textContent = material.nome;
           content.append(heading);
 
-          const info = document.createElement("p");
-          let html = "";
           if (material.precoCentavos) {
-              html += `Valor: ${(material.precoCentavos / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`;
+            const info = document.createElement("p");
+            info.textContent = `Valor: ${(material.precoCentavos / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`;
+            content.append(info);
           }
-          if (material.links?.planoCurricular) {
-              html += `<br/><br/><a href="${material.links.planoCurricular}" target="_blank">Ver Plano Curricular</a>`;
+
+          const materialHref =
+            material.links?.pdfUrl ||
+            material.links?.url ||
+            material.links?.planoCurricular ||
+            "";
+          if (materialHref) {
+            const isPdf =
+              material.links?.tipo === "pdf" ||
+              Boolean(material.links?.pdfUrl) ||
+              /\.pdf(\?|#|$)/i.test(materialHref);
+            const linkBtn = document.createElement("a");
+            linkBtn.className = "cta";
+            linkBtn.href = materialHref;
+            linkBtn.target = "_blank";
+            linkBtn.rel = "noopener noreferrer";
+            linkBtn.style.marginTop = "16px";
+            linkBtn.style.display = "flex";
+            linkBtn.style.alignItems = "center";
+            linkBtn.style.justifyContent = "center";
+            linkBtn.style.textAlign = "center";
+            linkBtn.textContent = isPdf ? "📄 Abrir Material (PDF)" : "🔗 Acessar Material";
+            content.append(linkBtn);
           }
-          info.innerHTML = html;
-          content.append(info);
         } else {
           heading.textContent = turma.materialId || "Material não especificado";
           content.append(heading);

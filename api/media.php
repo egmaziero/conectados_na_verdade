@@ -1,10 +1,10 @@
 <?php
 /**
- * API PHP de gerenciamento de arquivos de mídia (imagens e áudios)
+ * API PHP de gerenciamento de arquivos de mídia (imagens, áudios e PDFs)
  * do site Conectados na Verdade.
  *
  * Responsável por:
- * - Listar todos os áudios e imagens do site (assets/img, assets/icons, assets/audio, assets/depoimentos + favicons da raiz)
+ * - Listar todos os áudios, imagens e PDFs do site (assets/img, assets/icons, assets/audio, assets/depoimentos, assets/materiais + favicons da raiz)
  * - Upload de novos arquivos (único ou múltiplo) com validação de extensão, MIME e segurança
  * - Substituição de arquivo existente (mantendo o caminho ou atualizando extensão)
  * - Renomear e mover arquivos entre pastas gerenciadas
@@ -35,6 +35,7 @@ $MANAGED_ROOTS = [
     'assets/icons',
     'assets/audio',
     'assets/depoimentos',
+    'assets/materiais',
 ];
 
 $ROOT_ICON_FILES = [
@@ -48,6 +49,7 @@ $ROOT_ICON_FILES = [
 
 $IMAGE_EXTS = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg', 'ico'];
 $AUDIO_EXTS = ['ogg', 'opus', 'mp3', 'm4a', 'wav', 'aac', 'webm', 'mp4'];
+$PDF_EXTS = ['pdf'];
 $MAX_APP_UPLOAD_BYTES = 25 * 1024 * 1024; // 25 MB
 
 // ============================================================================
@@ -270,7 +272,7 @@ function media_verify_inside_root(string $siteRoot, string $absPath, bool $mustE
         || strpos($parentReal . DIRECTORY_SEPARATOR, $rootPrefix) === 0;
 }
 
-function media_get_category(string $ext, array $imageExts, array $audioExts): ?string
+function media_get_category(string $ext, array $imageExts, array $audioExts, array $pdfExts = ['pdf']): ?string
 {
     $ext = strtolower($ext);
     if (in_array($ext, $imageExts, true)) {
@@ -278,6 +280,9 @@ function media_get_category(string $ext, array $imageExts, array $audioExts): ?s
     }
     if (in_array($ext, $audioExts, true)) {
         return 'audio';
+    }
+    if (in_array($ext, $pdfExts, true)) {
+        return 'pdf';
     }
     return null;
 }
@@ -300,6 +305,7 @@ function media_guess_mime(string $ext): string
         'aac' => 'audio/aac',
         'webm' => 'audio/webm',
         'mp4' => 'audio/mp4',
+        'pdf' => 'application/pdf',
     ];
     return $map[strtolower($ext)] ?? 'application/octet-stream';
 }
@@ -442,6 +448,14 @@ function media_validate_uploaded_file(
         }
     }
 
+    // Validação específica de PDF (assinatura %PDF-)
+    if ($category === 'pdf') {
+        $pdfHead = @file_get_contents($tmpPath, false, null, 0, 1024);
+        if (!is_string($pdfHead) || strpos($pdfHead, '%PDF-') === false) {
+            return 'O arquivo enviado não é um documento PDF válido.';
+        }
+    }
+
     // Verifica MIME real quando finfo está disponível
     if (function_exists('finfo_open')) {
         $finfo = @finfo_open(FILEINFO_MIME_TYPE);
@@ -508,6 +522,19 @@ function media_validate_uploaded_file(
                     if (!in_array($detectedLower, $allowedAudioMimes, true)) {
                         return "O conteúdo do arquivo não corresponde a um áudio válido ({$detected}).";
                     }
+                } elseif ($category === 'pdf') {
+                    $allowedPdfMimes = [
+                        'application/pdf',
+                        'application/x-pdf',
+                        'application/acrobat',
+                        'application/vnd.pdf',
+                        'text/pdf',
+                        'text/x-pdf',
+                        'application/octet-stream',
+                    ];
+                    if (!in_array($detectedLower, $allowedPdfMimes, true)) {
+                        return "O conteúdo do arquivo não corresponde a um PDF válido ({$detected}).";
+                    }
                 }
             }
         }
@@ -522,7 +549,8 @@ function media_build_file_record(
     array $managedRoots,
     array $rootIconFiles,
     array $imageExts,
-    array $audioExts
+    array $audioExts,
+    array $pdfExts = ['pdf']
 ): ?array {
     $absPath = media_rel_to_abs($siteRoot, $relPath);
     if (!is_file($absPath)) {
@@ -531,7 +559,7 @@ function media_build_file_record(
 
     $name = basename($relPath);
     $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
-    $category = media_get_category($ext, $imageExts, $audioExts);
+    $category = media_get_category($ext, $imageExts, $audioExts, $pdfExts);
     if ($category === null) {
         return null;
     }
@@ -575,15 +603,18 @@ function media_scan_all(
     array $managedRoots,
     array $rootIconFiles,
     array $imageExts,
-    array $audioExts
+    array $audioExts,
+    array $pdfExts = ['pdf']
 ): array {
     $files = [];
     $foldersSet = [];
     $totalImages = 0;
     $totalAudios = 0;
+    $totalPdfs = 0;
     $totalSize = 0;
     $imagesSize = 0;
     $audiosSize = 0;
+    $pdfsSize = 0;
 
     foreach ($managedRoots as $rootRel) {
         $foldersSet[$rootRel] = true;
@@ -631,7 +662,8 @@ function media_scan_all(
                     $managedRoots,
                     $rootIconFiles,
                     $imageExts,
-                    $audioExts
+                    $audioExts,
+                    $pdfExts
                 );
                 if ($rec !== null) {
                     $files[] = $rec;
@@ -639,6 +671,9 @@ function media_scan_all(
                     if ($rec['category'] === 'image') {
                         $totalImages++;
                         $imagesSize += $rec['size'];
+                    } elseif ($rec['category'] === 'pdf') {
+                        $totalPdfs++;
+                        $pdfsSize += $rec['size'];
                     } else {
                         $totalAudios++;
                         $audiosSize += $rec['size'];
@@ -656,7 +691,8 @@ function media_scan_all(
             $managedRoots,
             $rootIconFiles,
             $imageExts,
-            $audioExts
+            $audioExts,
+            $pdfExts
         );
         if ($rec !== null) {
             $files[] = $rec;
@@ -664,6 +700,9 @@ function media_scan_all(
             if ($rec['category'] === 'image') {
                 $totalImages++;
                 $imagesSize += $rec['size'];
+            } elseif ($rec['category'] === 'pdf') {
+                $totalPdfs++;
+                $pdfsSize += $rec['size'];
             } else {
                 $totalAudios++;
                 $audiosSize += $rec['size'];
@@ -692,9 +731,11 @@ function media_scan_all(
             'totalFiles' => count($files),
             'totalImages' => $totalImages,
             'totalAudios' => $totalAudios,
+            'totalPdfs' => $totalPdfs,
             'totalSizeBytes' => $totalSize,
             'imagesSizeBytes' => $imagesSize,
             'audiosSizeBytes' => $audiosSize,
+            'pdfsSizeBytes' => $pdfsSize,
         ],
     ];
 }
@@ -735,7 +776,7 @@ try {
     switch ($action) {
         case 'list':
             media_require_auth(false);
-            $scan = media_scan_all($SITE_ROOT, $MANAGED_ROOTS, $ROOT_ICON_FILES, $IMAGE_EXTS, $AUDIO_EXTS);
+            $scan = media_scan_all($SITE_ROOT, $MANAGED_ROOTS, $ROOT_ICON_FILES, $IMAGE_EXTS, $AUDIO_EXTS, $PDF_EXTS);
             $limits = media_get_upload_limits($MAX_APP_UPLOAD_BYTES);
 
             media_send_json([
@@ -749,6 +790,7 @@ try {
                 'allowedExtensions' => [
                     'image' => $IMAGE_EXTS,
                     'audio' => $AUDIO_EXTS,
+                    'pdf' => $PDF_EXTS,
                 ],
             ]);
             break;
@@ -769,7 +811,7 @@ try {
                 media_send_json(['sucesso' => false, 'erro' => 'Arquivo não encontrado.'], 404);
             }
             $ext = strtolower(pathinfo($absPath, PATHINFO_EXTENSION));
-            if (media_get_category($ext, $IMAGE_EXTS, $AUDIO_EXTS) === null) {
+            if (media_get_category($ext, $IMAGE_EXTS, $AUDIO_EXTS, $PDF_EXTS) === null) {
                 media_send_json(['sucesso' => false, 'erro' => 'Tipo de arquivo não suportado.'], 403);
             }
             $downloadName = str_replace(['"', "\r", "\n"], '', basename($absPath));
@@ -830,13 +872,18 @@ try {
 
                 $sanitized = media_sanitize_filename($origName);
                 $ext = $sanitized['ext'];
-                $category = media_get_category($ext, $IMAGE_EXTS, $AUDIO_EXTS);
+                $category = media_get_category($ext, $IMAGE_EXTS, $AUDIO_EXTS, $PDF_EXTS);
                 if ($category === null) {
-                    $errors[] = "{$origName}: formato \".{$ext}\" não permitido. Use imagens (PNG, JPG, WEBP, GIF, SVG, ICO) ou áudios (OGG, OPUS, MP3, M4A, WAV, AAC, WEBM, MP4).";
+                    $errors[] = "{$origName}: formato \".{$ext}\" não permitido. Use imagens (PNG, JPG, WEBP, GIF, SVG, ICO), áudios (OGG, OPUS, MP3, M4A, WAV, AAC, WEBM, MP4) ou PDF.";
                     continue;
                 }
                 if ($expectedCategory !== '' && $category !== $expectedCategory) {
-                    $expectedLabel = $expectedCategory === 'image' ? 'imagem' : 'áudio';
+                    $expectedLabels = [
+                        'image' => 'imagem',
+                        'audio' => 'áudio',
+                        'pdf' => 'PDF',
+                    ];
+                    $expectedLabel = $expectedLabels[$expectedCategory] ?? $expectedCategory;
                     $errors[] = "{$origName}: este campo espera um arquivo de {$expectedLabel}.";
                     continue;
                 }
@@ -873,7 +920,8 @@ try {
                     $MANAGED_ROOTS,
                     $ROOT_ICON_FILES,
                     $IMAGE_EXTS,
-                    $AUDIO_EXTS
+                    $AUDIO_EXTS,
+                    $PDF_EXTS
                 );
                 if ($rec !== null) {
                     $uploaded[] = $rec;
@@ -925,7 +973,7 @@ try {
             }
 
             $oldExt = strtolower(pathinfo($targetRel, PATHINFO_EXTENSION));
-            $oldCategory = media_get_category($oldExt, $IMAGE_EXTS, $AUDIO_EXTS);
+            $oldCategory = media_get_category($oldExt, $IMAGE_EXTS, $AUDIO_EXTS, $PDF_EXTS);
             if ($oldCategory === null) {
                 media_send_json(['sucesso' => false, 'erro' => 'Arquivo alvo não é uma mídia suportada.'], 400);
             }
@@ -941,9 +989,14 @@ try {
             }
 
             $newExt = strtolower(pathinfo($f['name'], PATHINFO_EXTENSION));
-            $newCategory = media_get_category($newExt, $IMAGE_EXTS, $AUDIO_EXTS);
+            $newCategory = media_get_category($newExt, $IMAGE_EXTS, $AUDIO_EXTS, $PDF_EXTS);
             if ($newCategory === null || $newCategory !== $oldCategory) {
-                $catLabel = $oldCategory === 'image' ? 'uma imagem' : 'um áudio';
+                $catLabels = [
+                    'image' => 'uma imagem',
+                    'audio' => 'um áudio',
+                    'pdf' => 'um PDF',
+                ];
+                $catLabel = $catLabels[$oldCategory] ?? 'um arquivo';
                 media_send_json(['sucesso' => false, 'erro' => "Para substituir este arquivo, envie {$catLabel} compatível."], 400);
             }
 
@@ -1005,7 +1058,8 @@ try {
                 $MANAGED_ROOTS,
                 $ROOT_ICON_FILES,
                 $IMAGE_EXTS,
-                $AUDIO_EXTS
+                $AUDIO_EXTS,
+                $PDF_EXTS
             );
 
             media_send_json([
@@ -1038,7 +1092,7 @@ try {
             }
 
             $oldExt = strtolower(pathinfo($oldRel, PATHINFO_EXTENSION));
-            $oldCategory = media_get_category($oldExt, $IMAGE_EXTS, $AUDIO_EXTS);
+            $oldCategory = media_get_category($oldExt, $IMAGE_EXTS, $AUDIO_EXTS, $PDF_EXTS);
             if ($oldCategory === null) {
                 media_send_json(['sucesso' => false, 'erro' => 'Este tipo de arquivo não é gerenciado.'], 400);
             }
@@ -1065,7 +1119,8 @@ try {
                     $MANAGED_ROOTS,
                     $ROOT_ICON_FILES,
                     $IMAGE_EXTS,
-                    $AUDIO_EXTS
+                    $AUDIO_EXTS,
+                    $PDF_EXTS
                 );
                 media_send_json([
                     'sucesso' => true,
@@ -1101,7 +1156,8 @@ try {
                 $MANAGED_ROOTS,
                 $ROOT_ICON_FILES,
                 $IMAGE_EXTS,
-                $AUDIO_EXTS
+                $AUDIO_EXTS,
+                $PDF_EXTS
             );
 
             media_send_json([
@@ -1137,7 +1193,7 @@ try {
             }
 
             $ext = strtolower(pathinfo($relPath, PATHINFO_EXTENSION));
-            if (media_get_category($ext, $IMAGE_EXTS, $AUDIO_EXTS) === null) {
+            if (media_get_category($ext, $IMAGE_EXTS, $AUDIO_EXTS, $PDF_EXTS) === null) {
                 media_send_json(['sucesso' => false, 'erro' => 'Este tipo de arquivo não pode ser excluído por esta API.'], 403);
             }
 
@@ -1174,6 +1230,9 @@ try {
 
             $newFolderRel = $parentRel . '/' . $segment;
             $parentAbs = media_rel_to_abs($SITE_ROOT, $parentRel);
+            if (!is_dir($parentAbs) && in_array($parentRel, $MANAGED_ROOTS, true)) {
+                @mkdir($parentAbs, 0755, true);
+            }
             if (!is_dir($parentAbs) || !media_verify_inside_root($SITE_ROOT, $parentAbs, true)) {
                 media_send_json(['sucesso' => false, 'erro' => 'Pasta pai não encontrada.'], 404);
             }
