@@ -1,6 +1,6 @@
 /**
  * horarios-page.js
- * Renderização dinâmica da grade de horários por série (1º, 3º, 5º, 7º e 9º ano)
+ * Renderização dinâmica da grade de horários por série (1º, 3º, 5º, 7º, 9º ano e Adultos)
  * a partir do banco de dados MySQL via api/site-data.php (site-data-loader.js).
  *
  * Modelo híbrido:
@@ -112,12 +112,12 @@
     },
     espanhol: {
       label: "Espanhol",
-      cssClass: "class-extra-2",
+      cssClass: "class-espanhol",
       defaultRoute: "turmas/turmas-espanhol.html",
     },
     hebraico: {
       label: "Hebraico",
-      cssClass: "class-extra-5",
+      cssClass: "class-hebraico",
       defaultRoute: "turmas/turmas-hebraico.html",
     },
     musica: {
@@ -127,6 +127,11 @@
     },
     "clube-leitura": {
       label: "Clube da Leitura",
+      cssClass: "class-extra-6",
+      defaultRoute: "turmas/turmas-clube-leitura.html",
+    },
+    "book-club": {
+      label: "Book Club",
       cssClass: "class-extra-6",
       defaultRoute: "turmas/turmas-clube-leitura.html",
     },
@@ -154,6 +159,41 @@
       label: "Xadrez",
       cssClass: "class-extra-6",
       defaultRoute: "turmas/turmas-xadrez.html",
+    },
+    "projeto-de-vida": {
+      label: "Projeto de Vida",
+      cssClass: "class-extra-7",
+      defaultRoute: "turmas/turmas-projeto-de-vida.html",
+    },
+    "desenho-e-fe": {
+      label: "Desenho e Fé",
+      cssClass: "class-extra-1",
+      defaultRoute: "turmas/turmas-desenho-e-fe.html",
+    },
+    "culinaria-e-fe": {
+      label: "Culinária e Fé",
+      cssClass: "class-extra-2",
+      defaultRoute: "turmas/turmas-culinaria-e-fe.html",
+    },
+    "logica-crista": {
+      label: "Lógica Cristã",
+      cssClass: "class-extra-4",
+      defaultRoute: "turmas/turmas-logica-crista.html",
+    },
+    "the-maker-cientistas": {
+      label: "The Maker",
+      cssClass: "class-extra-4",
+      defaultRoute: "turmas/turmas-the-maker.html",
+    },
+    "the-maker-exploradores": {
+      label: "The Maker",
+      cssClass: "class-extra-4",
+      defaultRoute: "turmas/turmas-the-maker.html",
+    },
+    "the-maker-investigadores": {
+      label: "The Maker",
+      cssClass: "class-extra-4",
+      defaultRoute: "turmas/turmas-the-maker.html",
     },
   };
 
@@ -378,6 +418,19 @@
         },
       ],
     },
+    {
+      id: "adultos",
+      gradeNum: null,
+      isAdultos: true,
+      nome: "Adultos",
+      kickerLabel: "Adolescentes e Adultos",
+      pageTitle: "Horários Adultos",
+      idadeMin: null,
+      idadeMax: null,
+      observacao: "",
+      defaultBlocks: [],
+      ctas: [],
+    },
   ];
 
   const state = {
@@ -397,7 +450,16 @@
     if (numMatch) {
       return `${numMatch[1]}-ano`;
     }
-    return cleaned.replace(/[^a-z0-9-]+/g, "-").replace(/(^-|-$)/g, "");
+    const slug = cleaned.replace(/[^a-z0-9-]+/g, "-").replace(/(^-|-$)/g, "");
+    if (
+      slug === "adulto" ||
+      slug === "adultos" ||
+      slug === "adolescentes-e-adultos" ||
+      slug === "adultos-e-adolescentes"
+    ) {
+      return "adultos";
+    }
+    return slug;
   }
 
   function extractGradeNumFromId(serieId) {
@@ -520,6 +582,7 @@
         byId.set(id, {
           id,
           gradeNum: extractGradeNumFromId(id),
+          isAdultos: id === "adultos",
           nome: dbSerie.nome || id,
           idadeMin: dbSerie.idadeMin ?? null,
           idadeMax: dbSerie.idadeMax ?? null,
@@ -534,8 +597,32 @@
     return Array.from(byId.values());
   }
 
+  function isAdultosAudienceText(text) {
+    if (!text) return false;
+    const normalized = String(text)
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+    return /\b(adultos?|adolescentes?)\b/i.test(normalized);
+  }
+
   function turmaMatchesGrade(turma, serie) {
     const pub = turma.publico || {};
+
+    if (serie.isAdultos) {
+      if (isAdultosAudienceText(pub.rotulo) || isAdultosAudienceText(pub.nivel)) {
+        return true;
+      }
+      const idadeMin = pub.idadeMin != null ? Number(pub.idadeMin) : null;
+      const idadeMax = pub.idadeMax != null ? Number(pub.idadeMax) : null;
+      if (
+        (Number.isFinite(idadeMin) && idadeMin >= 16) ||
+        (Number.isFinite(idadeMax) && idadeMax >= 18)
+      ) {
+        return true;
+      }
+      return false;
+    }
+
     const gradesFromNivel = extractExplicitGrades(pub.nivel);
     const gradesFromRotulo = extractExplicitGrades(pub.rotulo);
     const explicitGrades = Array.from(new Set([...gradesFromNivel, ...gradesFromRotulo]));
@@ -612,7 +699,7 @@
         hasDays &&
         Boolean(timeKey) &&
         matchesGrade &&
-        (isCurricular || (!isExtra && !isIngles));
+        (serie.isAdultos || isCurricular || (!isExtra && !isIngles));
 
       if (!shouldIncludeFromTurmas) return;
 
@@ -763,7 +850,7 @@
     return frag;
   }
 
-  function renderScheduleTable(schedule) {
+  function renderScheduleTable(schedule, serie) {
     const wrap = document.getElementById("schedule-table-wrap");
     if (!wrap) return;
     wrap.replaceChildren();
@@ -771,8 +858,9 @@
     if (schedule.times.length === 0 || schedule.days.length === 0) {
       const emptyBox = document.createElement("div");
       emptyBox.className = "schedule-status";
-      emptyBox.textContent =
-        "Nenhum horário ativo encontrado no banco de dados para esta série.";
+      emptyBox.textContent = serie?.isAdultos
+        ? "Nenhum horário ativo encontrado no banco de dados para Adolescentes e Adultos."
+        : "Nenhum horário ativo encontrado no banco de dados para esta série.";
       wrap.append(emptyBox);
       return;
     }
@@ -862,14 +950,21 @@
   }
 
   function renderHeaderAndCtas(serie) {
-    document.title = `Horários do ${serie.nome} | Conectados na Verdade`;
+    const titlePrefix = serie.pageTitle
+      ? serie.pageTitle
+      : serie.isAdultos
+        ? `Horários ${serie.nome}`
+        : `Horários do ${serie.nome}`;
+    document.title = `${titlePrefix} | Conectados na Verdade`;
 
     const kicker = document.getElementById("schedule-kicker");
     if (kicker) {
       kicker.replaceChildren();
-      let mainText = serie.nome;
+      let mainText = serie.dbRecord?.nome || serie.kickerLabel || serie.nome;
       if (serie.idadeMin != null && serie.idadeMax != null) {
-        mainText += ` — Crianças de ${serie.idadeMin} a ${serie.idadeMax} anos`;
+        mainText += serie.isAdultos
+          ? ` — ${serie.idadeMin} a ${serie.idadeMax} anos`
+          : ` — Crianças de ${serie.idadeMin} a ${serie.idadeMax} anos`;
       }
       kicker.append(document.createTextNode(mainText));
       if (serie.observacao) {
@@ -925,7 +1020,7 @@
     renderSwitcher();
     renderHeaderAndCtas(serie);
     const schedule = buildScheduleForSerie(serie, state.siteData);
-    renderScheduleTable(schedule);
+    renderScheduleTable(schedule, serie);
   }
 
   function selectSerie(serieId, pushUrl) {
