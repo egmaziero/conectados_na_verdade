@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Painel Administrativo | Conectados na Verdade</title>
     <link rel="icon" href="../favicon.ico" type="image/x-icon" />
-    <link rel="stylesheet" href="admin.css" />
+    <link rel="stylesheet" href="admin.css?v=20261206c" />
   </head>
   <body>
     <!-- TELA DE BLOQUEIO POR SENHA -->
@@ -73,6 +73,11 @@
             <span class="nav-icon">💰</span>
             <span>Plano de Valores</span>
             <span class="badge-pill" id="badge-plano-valores">0</span>
+          </a>
+          <a class="nav-item" data-nav="arquivos">
+            <span class="nav-icon">🗂️</span>
+            <span>Arquivos &amp; Mídia</span>
+            <span class="badge-pill" id="badge-arquivos">0</span>
           </a>
           <a class="nav-item" data-nav="configuracao">
             <span class="nav-icon">⚙️</span>
@@ -490,7 +495,155 @@
             </div>
           </section>
 
-          <!-- 8. ABA CONFIGURAÇÕES & PIX -->
+          <!-- 8. ABA ARQUIVOS & MÍDIA (ÁUDIOS E IMAGENS) -->
+          <section id="view-arquivos" class="view-section">
+            <div class="stats-grid media-stats-grid">
+              <div class="stat-card">
+                <div class="stat-icon">🗂️</div>
+                <div class="stat-info">
+                  <h3>Total de Mídias</h3>
+                  <p id="media-stat-total">0</p>
+                  <span id="media-stat-size" class="tag-badge">0 MB</span>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon">🖼️</div>
+                <div class="stat-info">
+                  <h3>Imagens</h3>
+                  <p id="media-stat-images">0</p>
+                  <span id="media-stat-images-size" class="tag-badge">0 MB</span>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon">🎙️</div>
+                <div class="stat-info">
+                  <h3>Áudios</h3>
+                  <p id="media-stat-audios">0</p>
+                  <span id="media-stat-audios-size" class="tag-badge">0 MB</span>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon">🔗</div>
+                <div class="stat-info">
+                  <h3>Vinculados no BD</h3>
+                  <p id="media-stat-used">0</p>
+                  <span id="media-stat-unused" class="tag-badge">0 sem vínculo no BD</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- UPLOAD & PASTAS -->
+            <div class="card media-upload-card">
+              <div class="card-header" style="margin-bottom: 14px;">
+                <div>
+                  <h3 class="card-title">📤 Enviar Novos Áudios ou Imagens</h3>
+                  <p style="font-size: 13px; color: var(--text-dim); margin: 0;">
+                    Envie fotos de professores, imagens do site, ícones ou áudios diretamente para as pastas do servidor.
+                  </p>
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                  <button type="button" id="btn-media-new-folder" class="btn btn-secondary btn-sm">
+                    📁 Nova Pasta
+                  </button>
+                  <button type="button" id="btn-media-refresh" class="btn btn-secondary btn-sm">
+                    🔄 Atualizar Lista
+                  </button>
+                </div>
+              </div>
+
+              <div class="media-upload-controls">
+                <div class="form-group" style="flex: 1; min-width: 240px;">
+                  <label class="form-label" for="media-upload-folder">Pasta de destino</label>
+                  <select id="media-upload-folder" class="form-select">
+                    <option value="assets/img">assets/img</option>
+                    <option value="assets/icons">assets/icons</option>
+                    <option value="assets/audio">assets/audio</option>
+                    <option value="assets/depoimentos">assets/depoimentos</option>
+                  </select>
+                </div>
+                <div class="form-group" style="justify-content: flex-end;">
+                  <label class="toggle-switch" style="padding: 8px 0;">
+                    <input type="checkbox" id="media-upload-overwrite" class="toggle-input" />
+                    <span class="toggle-slider"></span>
+                    <span style="font-size: 13px; color: var(--text-muted);">Sobrescrever se existir mesmo nome</span>
+                  </label>
+                </div>
+              </div>
+
+              <div id="media-dropzone" class="media-dropzone" tabindex="0">
+                <div class="media-dropzone-icon">☁️</div>
+                <div class="media-dropzone-text">
+                  <strong>Arraste e solte imagens ou áudios aqui</strong>
+                  <span>ou clique para selecionar um ou vários arquivos do seu computador</span>
+                </div>
+                <button type="button" id="btn-media-select-files" class="btn btn-primary btn-sm">
+                  Selecionar Arquivos
+                </button>
+                <div id="media-upload-limits" class="media-dropzone-hint">
+                  Formatos aceitos: PNG, JPG, WEBP, GIF, SVG, ICO • OGG, OPUS, MP3, M4A, WAV, AAC, WEBM, MP4
+                </div>
+                <input
+                  type="file"
+                  id="media-upload-input"
+                  multiple
+                  accept="image/*,audio/*,.opus,.ogg,.mp3,.m4a,.wav,.aac,.webm,.mp4,.png,.jpg,.jpeg,.webp,.gif,.svg,.ico"
+                  style="display: none;"
+                />
+              </div>
+
+              <div id="media-upload-status" class="media-upload-status" style="display: none;"></div>
+            </div>
+
+            <!-- FILTROS E LISTAGEM -->
+            <div class="toolbar media-toolbar">
+              <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="search-media" class="search-input" placeholder="Buscar por nome do arquivo, pasta ou professor/turma..." />
+              </div>
+
+              <div class="filter-group">
+                <div class="media-type-tabs" role="tablist">
+                  <button type="button" class="media-type-tab active" data-media-type="all">Todos</button>
+                  <button type="button" class="media-type-tab" data-media-type="image">🖼️ Imagens</button>
+                  <button type="button" class="media-type-tab" data-media-type="audio">🎙️ Áudios</button>
+                </div>
+
+                <select id="filter-media-folder" class="select-filter" title="Filtrar por pasta">
+                  <option value="">Todas as pastas</option>
+                </select>
+
+                <select id="filter-media-usage" class="select-filter" title="Filtrar por vínculo no banco">
+                  <option value="">Todos os vínculos</option>
+                  <option value="used">Vinculados no BD</option>
+                  <option value="unused">Sem vínculo no BD</option>
+                </select>
+
+                <select id="sort-media" class="select-filter" title="Ordenação">
+                  <option value="path">Pasta / Nome (A-Z)</option>
+                  <option value="recent">Mais recentes</option>
+                  <option value="size">Maior tamanho</option>
+                </select>
+
+                <div class="media-view-toggle">
+                  <button type="button" id="btn-media-view-grid" class="btn btn-secondary btn-sm active" title="Visualização em grade">▦</button>
+                  <button type="button" id="btn-media-view-list" class="btn btn-secondary btn-sm" title="Visualização em lista">☰</button>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+              <span id="media-count-label" style="font-size: 13px; color: var(--text-dim); font-weight: 500;">Carregando arquivos...</span>
+              <span style="font-size: 12px; color: var(--text-dim);">
+                💡 Dica: Imagens em <code>assets/img</code> e <code>assets/icons</code> podem ser usadas diretamente no layout HTML/CSS mesmo sem vínculo no BD. Use <strong>Substituir</strong> para atualizar mantendo o mesmo link.
+              </span>
+            </div>
+
+            <div id="media-browser-container"></div>
+
+            <input type="file" id="media-replace-file-input" style="display: none;" />
+          </section>
+
+          <!-- 9. ABA CONFIGURAÇÕES & PIX -->
           <section id="view-configuracao" class="view-section">
             <div class="card">
               <div class="card-header">
@@ -669,7 +822,8 @@
 
             <div class="form-group">
               <label class="form-label">Investimento Mensal (R$)</label>
-              <input type="text" id="turma-form-preco" class="form-input" placeholder="ex: 102.00" />
+              <input type="text" id="turma-form-preco" class="form-input" placeholder="ex: 53,00 ou 102,00" />
+              <span class="form-hint">Em branco = usa o valor padrão global. Use 0 para gratuito.</span>
             </div>
             <div class="form-group">
               <label class="form-label">Nível da Turma</label>
@@ -702,7 +856,11 @@
 
             <div class="form-group form-full">
               <label class="form-label">Áudio de Apresentação Específico da Turma (opcional)</label>
-              <input type="text" id="turma-form-audio" class="form-input" placeholder="assets/audio/turmas/..." />
+              <div class="media-input-group">
+                <input type="text" id="turma-form-audio" class="form-input" placeholder="assets/audio/turmas/..." />
+                <button type="button" class="btn btn-secondary btn-sm" onclick="app.openMediaPicker('turma-form-audio', 'audio', 'assets/audio/turmas')">🎙️ Escolher / Enviar</button>
+              </div>
+              <div id="turma-form-audio-preview" class="media-inline-preview"></div>
             </div>
 
             <div class="form-group form-full">
@@ -712,7 +870,11 @@
 
             <div class="form-group form-full">
               <label class="form-label">Foto Específica do Professor nesta Matéria / Turma (opcional)</label>
-              <input type="text" id="turma-form-foto-prof" class="form-input" placeholder="ex: assets/audio/turmas/astronomia-e-fe/ticiano_castoldi/aef_foto_ticiano.jpeg" />
+              <div class="media-input-group">
+                <input type="text" id="turma-form-foto-prof" class="form-input" placeholder="ex: assets/audio/turmas/astronomia-e-fe/ticiano_castoldi/aef_foto_ticiano.jpeg" />
+                <button type="button" class="btn btn-secondary btn-sm" onclick="app.openMediaPicker('turma-form-foto-prof', 'image', 'assets/img')">🖼️ Escolher / Enviar</button>
+              </div>
+              <div id="turma-form-foto-prof-preview" class="media-inline-preview"></div>
               <span class="form-hint">Em branco = usa a foto padrão do professor (ou a foto exclusiva configurada na matéria).</span>
             </div>
 
@@ -728,7 +890,11 @@
 
             <div class="form-group form-full">
               <label class="form-label">Trilha Curricular produzida com IA / Segundo Áudio (opcional)</label>
-              <input type="text" id="turma-form-audio-extra" class="form-input" placeholder="assets/audio/turmas/..." />
+              <div class="media-input-group">
+                <input type="text" id="turma-form-audio-extra" class="form-input" placeholder="assets/audio/turmas/..." />
+                <button type="button" class="btn btn-secondary btn-sm" onclick="app.openMediaPicker('turma-form-audio-extra', 'audio', 'assets/audio/turmas')">🎙️ Escolher / Enviar</button>
+              </div>
+              <div id="turma-form-audio-extra-preview" class="media-inline-preview"></div>
             </div>
 
             <div class="form-group form-full">
@@ -778,12 +944,20 @@
 
             <div class="form-group form-full">
               <label class="form-label">Caminho da Foto do Professor</label>
-              <input type="text" id="prof-form-foto" class="form-input" placeholder="assets/img/mariana-lacerda.png" />
+              <div class="media-input-group">
+                <input type="text" id="prof-form-foto" class="form-input" placeholder="assets/img/mariana-lacerda.png" />
+                <button type="button" class="btn btn-secondary btn-sm" onclick="app.openMediaPicker('prof-form-foto', 'image', 'assets/img')">🖼️ Escolher / Enviar</button>
+              </div>
+              <div id="prof-form-foto-preview" class="media-inline-preview"></div>
             </div>
 
             <div class="form-group form-full">
               <label class="form-label">Áudio de Apresentação (opcional)</label>
-              <input type="text" id="prof-form-audio-url" class="form-input" placeholder="assets/audio/Teacher_Nome.opus" />
+              <div class="media-input-group">
+                <input type="text" id="prof-form-audio-url" class="form-input" placeholder="assets/audio/Teacher_Nome.opus" />
+                <button type="button" class="btn btn-secondary btn-sm" onclick="app.openMediaPicker('prof-form-audio-url', 'audio', 'assets/audio')">🎙️ Escolher / Enviar</button>
+              </div>
+              <div id="prof-form-audio-url-preview" class="media-inline-preview"></div>
             </div>
 
             <div class="form-group form-full">
@@ -886,7 +1060,11 @@
 
             <div id="depo-box-audio" class="form-group form-full" style="display: none;">
               <label class="form-label">Caminho do Arquivo de Áudio do Depoimento</label>
-              <input type="text" id="depo-form-audiourl" class="form-input" placeholder="assets/audio/turmas/.../depoimento.ogg" />
+              <div class="media-input-group">
+                <input type="text" id="depo-form-audiourl" class="form-input" placeholder="assets/audio/turmas/.../depoimento.ogg" />
+                <button type="button" class="btn btn-secondary btn-sm" onclick="app.openMediaPicker('depo-form-audiourl', 'audio', 'assets/audio/depoimentos')">🎙️ Escolher / Enviar</button>
+              </div>
+              <div id="depo-form-audiourl-preview" class="media-inline-preview"></div>
               <input type="hidden" id="depo-form-audiotipo" value="audio/ogg; codecs=opus" />
             </div>
           </div>
@@ -970,7 +1148,7 @@
             </div>
             <div class="form-group">
               <label class="form-label">Preço Base (R$)</label>
-              <input type="text" id="materia-form-preco" class="form-input" value="100.00" />
+              <input type="text" id="materia-form-preco" class="form-input" placeholder="ex: 102,00" />
             </div>
             <div class="form-group form-full">
               <label class="form-label">Código / ID</label>
@@ -1056,9 +1234,120 @@
       </div>
     </div>
 
+    <!-- MODAL RENOMEAR / MOVER ARQUIVO -->
+    <div id="modal-media-rename" class="modal-backdrop">
+      <div class="modal-dialog" style="max-width: 540px;">
+        <div class="modal-header">
+          <h3>✏️ Renomear ou Mover Arquivo</h3>
+          <button class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="media-rename-old-path" />
+          <div class="form-group">
+            <label class="form-label">Caminho atual</label>
+            <code id="media-rename-current-label" style="font-size: 12px; background: var(--bg-sidebar); padding: 8px 10px; border-radius: 6px; word-break: break-all;"></code>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Novo nome do arquivo <span class="req">*</span></label>
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <input type="text" id="media-rename-new-name" class="form-input" placeholder="nome-do-arquivo" />
+              <span id="media-rename-ext-badge" class="tag-badge" style="padding: 8px 10px; font-family: monospace;">.png</span>
+            </div>
+            <span class="form-hint">A extensão original é mantida automaticamente.</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Pasta de destino</label>
+            <select id="media-rename-folder" class="form-select"></select>
+          </div>
+          <div id="media-rename-refs-info" class="media-refs-notice" style="display: none;"></div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary modal-close">Cancelar</button>
+          <button id="btn-confirm-media-rename" class="btn btn-primary">Salvar Novo Caminho</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL NOVA PASTA -->
+    <div id="modal-media-mkdir" class="modal-backdrop">
+      <div class="modal-dialog" style="max-width: 480px;">
+        <div class="modal-header">
+          <h3>📁 Criar Nova Pasta</h3>
+          <button class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label">Pasta pai</label>
+            <select id="media-mkdir-parent" class="form-select"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nome da nova pasta <span class="req">*</span></label>
+            <input type="text" id="media-mkdir-name" class="form-input" placeholder="ex: portugues ou prof-novo" />
+            <span class="form-hint">Será convertido para letras minúsculas, números e hífen.</span>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary modal-close">Cancelar</button>
+          <button id="btn-confirm-media-mkdir" class="btn btn-primary">Criar Pasta</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL PRÉVIA DE MÍDIA -->
+    <div id="modal-media-preview" class="modal-backdrop">
+      <div class="modal-dialog" style="max-width: 760px;">
+        <div class="modal-header">
+          <h3 id="media-preview-title">Visualizar Arquivo</h3>
+          <button class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div id="media-preview-stage" class="media-preview-stage"></div>
+          <div id="media-preview-meta" class="media-preview-meta"></div>
+        </div>
+        <div class="modal-footer" id="media-preview-footer">
+          <button class="btn btn-secondary modal-close">Fechar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL SELETOR DE MÍDIA (SOBREPOSTO AOS MODAIS DE EDIÇÃO) -->
+    <div id="modal-media-picker" class="modal-backdrop modal-backdrop-top">
+      <div class="modal-dialog" style="max-width: 860px;">
+        <div class="modal-header">
+          <h3 id="media-picker-title">Selecionar Arquivo do Site</h3>
+          <button type="button" class="modal-close-picker">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="media-picker-upload-bar">
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; width: 100%;">
+              <strong style="font-size: 13px; color: var(--primary-dark);">📤 Enviar novo arquivo agora:</strong>
+              <select id="media-picker-upload-folder" class="select-filter" style="flex: 1; min-width: 180px; padding: 6px 10px; font-size: 13px;"></select>
+              <button type="button" id="btn-media-picker-upload" class="btn btn-primary btn-sm">Escolher do Computador</button>
+              <input type="file" id="media-picker-upload-input" style="display: none;" />
+            </div>
+          </div>
+
+          <div class="toolbar" style="margin-bottom: 10px;">
+            <div class="search-box" style="max-width: none;">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="media-picker-search" class="search-input" placeholder="Buscar arquivo existente por nome ou pasta..." />
+            </div>
+            <select id="media-picker-folder-filter" class="select-filter" style="max-width: 240px;">
+              <option value="">Todas as pastas</option>
+            </select>
+          </div>
+
+          <div id="media-picker-list" class="media-picker-grid"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary modal-close-picker">Fechar</button>
+        </div>
+      </div>
+    </div>
+
     <!-- CONTAINER DE NOTIFICAÇÕES (TOASTS) -->
     <div id="toast-container" class="toast-container"></div>
 
-    <script src="admin.js"></script>
+    <script src="admin.js?v=20261206d"></script>
   </body>
 </html>
