@@ -1503,6 +1503,12 @@ body {
   color: #1d4ed8;
 }
 
+.media-inline-preview-icon.is-video {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+}
+
 .media-ext-pill {
   position: absolute;
   top: 8px;

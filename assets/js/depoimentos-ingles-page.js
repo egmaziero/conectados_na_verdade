@@ -104,7 +104,13 @@
             "historia": "História",
             "geografia": "Geografia"
           };
-          const matLabel = labels[materiaParam] || (materiaParam.charAt(0).toUpperCase() + materiaParam.slice(1));
+          const ofertaObj = (data.ofertas || []).find((o) => o.id === materiaParam);
+          const materiaObj = (data.materias || []).find((m) => m.id === materiaParam);
+          const matLabel =
+            labels[materiaParam] ||
+            ofertaObj?.nome ||
+            materiaObj?.nome ||
+            (materiaParam.charAt(0).toUpperCase() + materiaParam.slice(1));
           title.textContent = `O que as famílias testemunham sobre as aulas de ${matLabel} com ${nomeProf}`;
         } else {
           title.textContent = `O que as famílias testemunham sobre as aulas de ${nomeProf}`;

@@ -172,6 +172,57 @@ function db_table_exists(PDO $pdo, string $tableName): bool
 }
 
 /**
+ * Verifica se uma coluna existe em uma tabela do banco atual.
+ */
+function db_column_exists(PDO $pdo, string $tableName, string $columnName): bool
+{
+    $stmt = $pdo->prepare(
+        'SELECT COUNT(*) FROM information_schema.columns
+         WHERE table_schema = DATABASE() AND table_name = :tbl AND column_name = :col'
+    );
+    $stmt->execute([':tbl' => $tableName, ':col' => $columnName]);
+    return ((int)$stmt->fetchColumn()) > 0;
+}
+
+/**
+ * Garante que as colunas de "Informações adicionais" existam na tabela turmas.
+ * Deve ser chamada fora de transação (ALTER TABLE faz commit implícito no MySQL).
+ *
+ * @return array<string, bool>
+ */
+function db_ensure_turmas_info_columns(PDO $pdo): array
+{
+    static $cached = null;
+    if (is_array($cached) && $cached['info_adicional_2_url'] && $cached['info_adicional_2_titulo'] && $cached['info_adicional_texto']) {
+        return $cached;
+    }
+
+    $defs = [
+        'info_adicional_2_url' => 'ALTER TABLE `turmas` ADD COLUMN `info_adicional_2_url` VARCHAR(500) DEFAULT NULL AFTER `audio_extra_titulo`',
+        'info_adicional_2_titulo' => 'ALTER TABLE `turmas` ADD COLUMN `info_adicional_2_titulo` VARCHAR(255) DEFAULT NULL AFTER `info_adicional_2_url`',
+        'info_adicional_texto' => 'ALTER TABLE `turmas` ADD COLUMN `info_adicional_texto` TEXT DEFAULT NULL AFTER `info_adicional_2_titulo`',
+    ];
+
+    $status = [];
+    foreach ($defs as $col => $sql) {
+        $exists = db_column_exists($pdo, 'turmas', $col);
+        if (!$exists && !$pdo->inTransaction()) {
+            try {
+                $pdo->exec($sql);
+                $exists = true;
+            } catch (Throwable $e) {
+                // Pode já existir por corrida ou usuário sem permissão ALTER; verifica novamente
+                $exists = db_column_exists($pdo, 'turmas', $col);
+            }
+        }
+        $status[$col] = $exists;
+    }
+
+    $cached = $status;
+    return $status;
+}
+
+/**
  * Codifica valor para JSON UTF-8 preservando caracteres e barras.
  *
  * @param mixed $value
@@ -594,6 +645,15 @@ function db_load_site_data(PDO $pdo): array
         if ($row['audio_extra_titulo'] !== null && $row['audio_extra_titulo'] !== '') {
             $turma['audioExtraTitulo'] = (string)$row['audio_extra_titulo'];
         }
+        if (array_key_exists('info_adicional_2_url', $row) && $row['info_adicional_2_url'] !== null && $row['info_adicional_2_url'] !== '') {
+            $turma['infoAdicional2Url'] = (string)$row['info_adicional_2_url'];
+        }
+        if (array_key_exists('info_adicional_2_titulo', $row) && $row['info_adicional_2_titulo'] !== null && $row['info_adicional_2_titulo'] !== '') {
+            $turma['infoAdicional2Titulo'] = (string)$row['info_adicional_2_titulo'];
+        }
+        if (array_key_exists('info_adicional_texto', $row) && $row['info_adicional_texto'] !== null && $row['info_adicional_texto'] !== '') {
+            $turma['infoAdicionalTexto'] = (string)$row['info_adicional_texto'];
+        }
 
         $turmas[] = $turma;
     }
@@ -788,6 +848,12 @@ function db_save_site_data(PDO $pdo, array $data, string $note = '', bool $prese
     $plano = isset($data['planoValores']) && is_array($data['planoValores']) ? $data['planoValores'] : [];
     $promocao = isset($plano['promocao']) && is_array($plano['promocao']) ? $plano['promocao'] : [];
 
+    // Garante colunas extras de turmas antes de abrir a transação (ALTER TABLE faz commit implícito)
+    $turmasInfoCols = db_ensure_turmas_info_columns($pdo);
+    $hasTurmasInfoCols = !empty($turmasInfoCols['info_adicional_2_url'])
+        && !empty($turmasInfoCols['info_adicional_2_titulo'])
+        && !empty($turmasInfoCols['info_adicional_texto']);
+
     $startedTx = !$pdo->inTransaction();
     if ($startedTx) {
         $pdo->beginTransaction();
@@ -965,23 +1031,45 @@ function db_save_site_data(PDO $pdo, array $data, string $note = '', bool $prese
 
         // 6. Turmas
         $pdo->exec('DELETE FROM turmas');
-        $stmtTurma = $pdo->prepare(
-            'INSERT INTO turmas (
-                id, oferta_id, professor_id, material_id,
-                publico_nivel, publico_idade_min, publico_idade_max, publico_rotulo,
-                hora_inicio, dias_json, duracao_minutos, preco_centavos, ativo, ordem,
-                audio_especifico_url, audio_especifico_titulo, audio_extra_url, audio_extra_titulo,
-                material_url, foto_especifica_url, apresentacao_especifica_json, versiculo_especifico,
-                posicao
-             ) VALUES (
-                :id, :oferta_id, :professor_id, :material_id,
-                :pub_nivel, :pub_min, :pub_max, :pub_rotulo,
-                :hora_inicio, :dias_json, :duracao, :preco, :ativo, :ordem,
-                :audio_url, :audio_titulo, :audio_extra_url, :audio_extra_titulo,
-                :material_url, :foto_url, :apres_json, :versiculo,
-                :posicao
-             )'
-        );
+        if ($hasTurmasInfoCols) {
+            $stmtTurma = $pdo->prepare(
+                'INSERT INTO turmas (
+                    id, oferta_id, professor_id, material_id,
+                    publico_nivel, publico_idade_min, publico_idade_max, publico_rotulo,
+                    hora_inicio, dias_json, duracao_minutos, preco_centavos, ativo, ordem,
+                    audio_especifico_url, audio_especifico_titulo, audio_extra_url, audio_extra_titulo,
+                    info_adicional_2_url, info_adicional_2_titulo, info_adicional_texto,
+                    material_url, foto_especifica_url, apresentacao_especifica_json, versiculo_especifico,
+                    posicao
+                 ) VALUES (
+                    :id, :oferta_id, :professor_id, :material_id,
+                    :pub_nivel, :pub_min, :pub_max, :pub_rotulo,
+                    :hora_inicio, :dias_json, :duracao, :preco, :ativo, :ordem,
+                    :audio_url, :audio_titulo, :audio_extra_url, :audio_extra_titulo,
+                    :info_adicional_2_url, :info_adicional_2_titulo, :info_adicional_texto,
+                    :material_url, :foto_url, :apres_json, :versiculo,
+                    :posicao
+                 )'
+            );
+        } else {
+            $stmtTurma = $pdo->prepare(
+                'INSERT INTO turmas (
+                    id, oferta_id, professor_id, material_id,
+                    publico_nivel, publico_idade_min, publico_idade_max, publico_rotulo,
+                    hora_inicio, dias_json, duracao_minutos, preco_centavos, ativo, ordem,
+                    audio_especifico_url, audio_especifico_titulo, audio_extra_url, audio_extra_titulo,
+                    material_url, foto_especifica_url, apresentacao_especifica_json, versiculo_especifico,
+                    posicao
+                 ) VALUES (
+                    :id, :oferta_id, :professor_id, :material_id,
+                    :pub_nivel, :pub_min, :pub_max, :pub_rotulo,
+                    :hora_inicio, :dias_json, :duracao, :preco, :ativo, :ordem,
+                    :audio_url, :audio_titulo, :audio_extra_url, :audio_extra_titulo,
+                    :material_url, :foto_url, :apres_json, :versiculo,
+                    :posicao
+                 )'
+            );
+        }
         foreach (array_values($data['turmas']) as $idx => $t) {
             if (!is_array($t)) {
                 continue;
@@ -1012,7 +1100,7 @@ function db_save_site_data(PDO $pdo, array $data, string $note = '', bool $prese
                 $apresEsp = db_json_encode(array_values($t['apresentacaoEspecifica']));
             }
 
-            $stmtTurma->execute([
+            $turmaParams = [
                 ':id' => trim((string)$t['id']),
                 ':oferta_id' => isset($t['ofertaId']) ? (string)$t['ofertaId'] : '',
                 ':professor_id' => (isset($t['professorId']) && $t['professorId'] !== '') ? (string)$t['professorId'] : null,
@@ -1036,7 +1124,15 @@ function db_save_site_data(PDO $pdo, array $data, string $note = '', bool $prese
                 ':apres_json' => $apresEsp,
                 ':versiculo' => !empty($t['versiculoEspecifico']) ? (string)$t['versiculoEspecifico'] : null,
                 ':posicao' => $idx,
-            ]);
+            ];
+            if ($hasTurmasInfoCols) {
+                $turmaParams[':info_adicional_2_url'] = !empty($t['infoAdicional2Url']) ? (string)$t['infoAdicional2Url'] : null;
+                $turmaParams[':info_adicional_2_titulo'] = !empty($t['infoAdicional2Titulo']) ? (string)$t['infoAdicional2Titulo'] : null;
+                $turmaParams[':info_adicional_texto'] = (isset($t['infoAdicionalTexto']) && trim((string)$t['infoAdicionalTexto']) !== '')
+                    ? (string)$t['infoAdicionalTexto']
+                    : null;
+            }
+            $stmtTurma->execute($turmaParams);
         }
 
         // 7. Depoimentos

@@ -11,7 +11,7 @@
  *     não tenham sido sobrescritos em `series`.
  *  4. Gera dinamicamente as colunas de dias da semana de acordo com os dias
  *     efetivamente presentes nos dados do banco.
- *  5. Links apontam para a lista de turmas da matéria (`turmas/turmas-*.html`).
+ *  5. Links apontam dinamicamente para a página unificada de turmas (`turmas.html?oferta=...` ou `turmas.html?extras=1`).
  */
 (() => {
   "use strict";
@@ -49,151 +49,208 @@
     "xadrez",
   ]);
 
+  const DYNAMIC_EXTRA_COLOR_CLASSES = [
+    "class-extra-1",
+    "class-extra-2",
+    "class-extra-4",
+    "class-extra-5",
+    "class-extra-6",
+    "class-extra-7",
+    "class-extra-8",
+  ];
+
+  function pickDynamicColorClass(offerId) {
+    const str = String(offerId || "");
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+      hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
+    }
+    return DYNAMIC_EXTRA_COLOR_CLASSES[hash % DYNAMIC_EXTRA_COLOR_CLASSES.length];
+  }
+
+  function resolveDynamicRoute(rawRoute, offerId) {
+    const cleanId = String(offerId || "").trim().toLowerCase();
+    if (cleanId === "extra" || cleanId === "extras") {
+      return "turmas.html?extras=1";
+    }
+
+    const route = String(rawRoute || "").trim();
+    if (route) {
+      if (/^(https?:|mailto:|tel:)/i.test(route)) {
+        return route;
+      }
+      if (/^turmas\.html(\?|$)/i.test(route) || /^professor-turma\.html(\?|$)/i.test(route)) {
+        return route;
+      }
+      // Converte rotas legadas estáticas (ex: turmas/turmas-xxx.html ou turmas/_turmas-xxx.html)
+      // para a página dinâmica unificada, evitando 404 para ofertas novas ou existentes.
+      const legacyTurmasMatch = route.match(/(?:^|\/)_?turmas-([^/?#]+)\.html$/i);
+      if (legacyTurmasMatch) {
+        const legacySlug = legacyTurmasMatch[1].toLowerCase();
+        if (legacySlug === "extra" || legacySlug === "extras") {
+          return "turmas.html?extras=1";
+        }
+        if (cleanId) {
+          return `turmas.html?oferta=${encodeURIComponent(cleanId)}`;
+        }
+        return `turmas.html?oferta=${encodeURIComponent(legacySlug)}`;
+      }
+      if (!/^(?:turmas|materias)\//i.test(route)) {
+        return route;
+      }
+    }
+
+    if (cleanId) {
+      return `turmas.html?oferta=${encodeURIComponent(cleanId)}`;
+    }
+    return "turmas.html?extras=1";
+  }
+
   const OFFER_DISPLAY = {
     ingles: {
       label: "Inglês",
       cssClass: "class-english",
-      defaultRoute: "turmas/turmas-ingles.html",
+      defaultRoute: "turmas.html?oferta=ingles",
     },
     portugues: {
       label: "Português",
       cssClass: "class-portuguese",
-      defaultRoute: "turmas/turmas-portugues.html",
+      defaultRoute: "turmas.html?oferta=portugues",
     },
     matematica: {
       label: "Matemática",
       cssClass: "class-math",
-      defaultRoute: "turmas/turmas-matematica.html",
+      defaultRoute: "turmas.html?oferta=matematica",
     },
     historia: {
       label: "História",
       cssClass: "class-history",
-      defaultRoute: "turmas/turmas-historia.html",
+      defaultRoute: "turmas.html?oferta=historia",
     },
     geografia: {
       label: "Geografia",
       cssClass: "class-geography",
-      defaultRoute: "turmas/turmas-geografia.html",
+      defaultRoute: "turmas.html?oferta=geografia",
     },
     ciencias: {
       label: "Ciências e Fé",
       cssClass: "class-science",
-      defaultRoute: "turmas/turmas-ciencias.html",
+      defaultRoute: "turmas.html?oferta=ciencias",
     },
     "quimica-fisica": {
       label: "Química/\nFísica",
       cssClass: "class-physics",
-      defaultRoute: "turmas/turmas-fisica-quimica.html",
+      defaultRoute: "turmas.html?oferta=quimica-fisica",
     },
     extra: {
       label: "Opções de Aulas Extras",
       cssClass: "class-extra-3",
-      defaultRoute: "turmas/turmas-extra.html",
+      defaultRoute: "turmas.html?extras=1",
     },
     extras: {
       label: "Opções de Aulas Extras",
       cssClass: "class-extra-3",
-      defaultRoute: "turmas/turmas-extra.html",
+      defaultRoute: "turmas.html?extras=1",
     },
     tutoria: {
       label: "Tutoria",
       cssClass: "class-tutoring",
-      defaultRoute: "turmas/turmas-tutoria.html",
+      defaultRoute: "turmas.html?oferta=tutoria",
     },
     "aprendendo-palavra": {
       label: "Aprendendo a Palavra",
       cssClass: "class-extra-1",
-      defaultRoute: "turmas/turmas-aprendendo-palavra.html",
+      defaultRoute: "turmas.html?oferta=aprendendo-palavra",
     },
     "astronomia-e-fe": {
       label: "Astronomia e Fé",
       cssClass: "class-extra-4",
-      defaultRoute: "turmas/turmas-astronomia-e-fe.html",
+      defaultRoute: "turmas.html?oferta=astronomia-e-fe",
     },
     espanhol: {
       label: "Espanhol",
       cssClass: "class-espanhol",
-      defaultRoute: "turmas/turmas-espanhol.html",
+      defaultRoute: "turmas.html?oferta=espanhol",
     },
     hebraico: {
       label: "Hebraico",
       cssClass: "class-hebraico",
-      defaultRoute: "turmas/turmas-hebraico.html",
+      defaultRoute: "turmas.html?oferta=hebraico",
     },
     musica: {
       label: "Música",
       cssClass: "class-extra-8",
-      defaultRoute: "turmas/turmas-musica.html",
+      defaultRoute: "turmas.html?oferta=musica",
     },
     "clube-leitura": {
       label: "Clube da Leitura",
       cssClass: "class-extra-6",
-      defaultRoute: "turmas/turmas-clube-leitura.html",
+      defaultRoute: "turmas.html?oferta=clube-leitura",
     },
     "book-club": {
       label: "Book Club",
       cssClass: "class-extra-6",
-      defaultRoute: "turmas/turmas-clube-leitura.html",
+      defaultRoute: "turmas.html?oferta=book-club",
     },
     "clube-adao": {
       label: "Clube de Adão",
       cssClass: "class-extra-7",
-      defaultRoute: "turmas/turmas-clube-adao.html",
+      defaultRoute: "turmas.html?oferta=clube-adao",
     },
     "clube-eva": {
       label: "Clube de Eva",
       cssClass: "class-extra-1",
-      defaultRoute: "turmas/turmas-clube-eva.html",
+      defaultRoute: "turmas.html?oferta=clube-eva",
     },
     latim: {
       label: "Latim",
       cssClass: "class-extra-4",
-      defaultRoute: "turmas/turmas-latim.html",
+      defaultRoute: "turmas.html?oferta=latim",
     },
     robotica: {
       label: "Robótica",
       cssClass: "class-extra-5",
-      defaultRoute: "turmas/turmas-robotica.html",
+      defaultRoute: "turmas.html?oferta=robotica",
     },
     xadrez: {
       label: "Xadrez",
       cssClass: "class-extra-6",
-      defaultRoute: "turmas/turmas-xadrez.html",
+      defaultRoute: "turmas.html?oferta=xadrez",
     },
     "projeto-de-vida": {
       label: "Projeto de Vida",
       cssClass: "class-extra-7",
-      defaultRoute: "turmas/turmas-projeto-de-vida.html",
+      defaultRoute: "turmas.html?oferta=projeto-de-vida",
     },
     "desenho-e-fe": {
       label: "Desenho e Fé",
       cssClass: "class-extra-1",
-      defaultRoute: "turmas/turmas-desenho-e-fe.html",
+      defaultRoute: "turmas.html?oferta=desenho-e-fe",
     },
     "culinaria-e-fe": {
       label: "Culinária e Fé",
       cssClass: "class-extra-2",
-      defaultRoute: "turmas/turmas-culinaria-e-fe.html",
+      defaultRoute: "turmas.html?oferta=culinaria-e-fe",
     },
     "logica-crista": {
       label: "Lógica Cristã",
       cssClass: "class-extra-4",
-      defaultRoute: "turmas/turmas-logica-crista.html",
+      defaultRoute: "turmas.html?oferta=logica-crista",
     },
     "the-maker-cientistas": {
       label: "The Maker",
       cssClass: "class-extra-4",
-      defaultRoute: "turmas/turmas-the-maker.html",
+      defaultRoute: "turmas.html?oferta=the-maker-cientistas",
     },
     "the-maker-exploradores": {
       label: "The Maker",
       cssClass: "class-extra-4",
-      defaultRoute: "turmas/turmas-the-maker.html",
+      defaultRoute: "turmas.html?oferta=the-maker-exploradores",
     },
     "the-maker-investigadores": {
       label: "The Maker",
       cssClass: "class-extra-4",
-      defaultRoute: "turmas/turmas-the-maker.html",
+      defaultRoute: "turmas.html?oferta=the-maker-investigadores",
     },
   };
 
@@ -212,7 +269,7 @@
           ofertaId: "ingles",
           rotulo: "Inglês",
           duracaoMinutos: 30,
-          rota: "turmas/turmas-ingles.html",
+          rota: "turmas.html?oferta=ingles",
         },
         {
           horaInicio: "16:00",
@@ -220,7 +277,7 @@
           ofertaId: "extra",
           rotulo: "Opções de Aulas Extras",
           duracaoMinutos: 60,
-          rota: "turmas/turmas-extra.html",
+          rota: "turmas.html?extras=1",
         },
         {
           horaInicio: "17:00",
@@ -228,7 +285,7 @@
           ofertaId: "extra",
           rotulo: "Opções de Aulas Extras",
           duracaoMinutos: 60,
-          rota: "turmas/turmas-extra.html",
+          rota: "turmas.html?extras=1",
         },
       ],
       ctas: [
@@ -256,7 +313,7 @@
           ofertaId: "ingles",
           rotulo: "Inglês",
           duracaoMinutos: 30,
-          rota: "turmas/turmas-ingles.html",
+          rota: "turmas.html?oferta=ingles",
         },
         {
           horaInicio: "16:00",
@@ -264,7 +321,7 @@
           ofertaId: "extra",
           rotulo: "Opções de Aulas Extras",
           duracaoMinutos: 60,
-          rota: "turmas/turmas-extra.html",
+          rota: "turmas.html?extras=1",
         },
         {
           horaInicio: "17:00",
@@ -272,7 +329,7 @@
           ofertaId: "extra",
           rotulo: "Opções de Aulas Extras",
           duracaoMinutos: 60,
-          rota: "turmas/turmas-extra.html",
+          rota: "turmas.html?extras=1",
         },
       ],
       ctas: [
@@ -300,7 +357,7 @@
           ofertaId: "ingles",
           rotulo: "Inglês",
           duracaoMinutos: 30,
-          rota: "turmas/turmas-ingles.html",
+          rota: "turmas.html?oferta=ingles",
         },
         {
           horaInicio: "16:00",
@@ -308,7 +365,7 @@
           ofertaId: "extra",
           rotulo: "Opções de Aulas Extras",
           duracaoMinutos: 60,
-          rota: "turmas/turmas-extra.html",
+          rota: "turmas.html?extras=1",
         },
         {
           horaInicio: "17:00",
@@ -316,7 +373,7 @@
           ofertaId: "extra",
           rotulo: "Opções de Aulas Extras",
           duracaoMinutos: 60,
-          rota: "turmas/turmas-extra.html",
+          rota: "turmas.html?extras=1",
         },
       ],
       ctas: [
@@ -344,7 +401,7 @@
           ofertaId: "ingles",
           rotulo: "Inglês",
           duracaoMinutos: 30,
-          rota: "turmas/turmas-ingles.html",
+          rota: "turmas.html?oferta=ingles",
         },
         {
           horaInicio: "16:00",
@@ -352,7 +409,7 @@
           ofertaId: "extra",
           rotulo: "Opções de Aulas Extras",
           duracaoMinutos: 60,
-          rota: "turmas/turmas-extra.html",
+          rota: "turmas.html?extras=1",
         },
         {
           horaInicio: "17:00",
@@ -360,7 +417,7 @@
           ofertaId: "extra",
           rotulo: "Opções de Aulas Extras",
           duracaoMinutos: 60,
-          rota: "turmas/turmas-extra.html",
+          rota: "turmas.html?extras=1",
         },
       ],
       ctas: [
@@ -388,7 +445,7 @@
           ofertaId: "ingles",
           rotulo: "Inglês",
           duracaoMinutos: 30,
-          rota: "turmas/turmas-ingles.html",
+          rota: "turmas.html?oferta=ingles",
         },
         {
           horaInicio: "16:00",
@@ -396,7 +453,7 @@
           ofertaId: "extra",
           rotulo: "Opções de Aulas Extras",
           duracaoMinutos: 60,
-          rota: "turmas/turmas-extra.html",
+          rota: "turmas.html?extras=1",
         },
         {
           horaInicio: "17:00",
@@ -404,7 +461,7 @@
           ofertaId: "extra",
           rotulo: "Opções de Aulas Extras",
           duracaoMinutos: 60,
-          rota: "turmas/turmas-extra.html",
+          rota: "turmas.html?extras=1",
         },
       ],
       ctas: [
@@ -543,12 +600,13 @@
         String(o.id || "").toLowerCase() === key ||
         String(o.materiaId || "").toLowerCase() === key
     );
+    const resolvedId = offerFromDb?.id || key || "extra";
     const preset = OFFER_DISPLAY[key] || OFFER_DISPLAY[offerFromDb?.id] || null;
     return {
-      id: offerFromDb?.id || key || "extra",
+      id: resolvedId,
       label: preset?.label || offerFromDb?.nome || key || "Aula",
-      cssClass: preset?.cssClass || "class-extra",
-      route: offerFromDb?.rota || preset?.defaultRoute || "turmas/turmas-extra.html",
+      cssClass: preset?.cssClass || pickDynamicColorClass(resolvedId),
+      route: resolveDynamicRoute(offerFromDb?.rota || preset?.defaultRoute, resolvedId),
     };
   }
 
@@ -769,7 +827,7 @@
           label: enc.rotulo || meta.label,
           cssClass: enc.corClasse || meta.cssClass,
           durationMinutes: enc.duracaoMinutos ?? 0,
-          route: enc.rota || meta.route,
+          route: resolveDynamicRoute(enc.rota, meta.id) || meta.route,
           status: "aula",
         });
       });
@@ -800,7 +858,7 @@
             label: block.rotulo || meta.label,
             cssClass: meta.cssClass,
             durationMinutes: block.duracaoMinutos,
-            route: block.rota || meta.route,
+            route: resolveDynamicRoute(block.rota, meta.id) || meta.route,
             status: "aula",
           });
         });

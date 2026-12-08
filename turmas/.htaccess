@@ -1,0 +1,11 @@
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^_?turmas-extra\.html$ ../turmas.html?extras=1 [R=302,L,QSA]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^_?turmas-fisica-quimica\.html$ ../turmas.html?oferta=quimica-fisica [R=302,L,QSA]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^_?turmas-(.+)\.html$ ../turmas.html?oferta=$1 [R=302,L,QSA]
+</IfModule>

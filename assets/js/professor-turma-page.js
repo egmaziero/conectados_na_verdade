@@ -142,11 +142,11 @@
         </a>
       `;
 
-      // 4. Escute a trilha curricular desta matéria produzida com IA (sempre visível)
+      // 4. Informações adicionais (sempre visível)
       nav.innerHTML += `
-        <a class="subject-action" href="turma-mensagem.html?turma=${encodeURIComponent(turma.id)}#trilha-curricular">
-          <b class="subject-icon"><img src="assets/icons/audio.png" alt="" /></b>
-          <span>Escute a <em>trilha curricular</em> desta matéria produzida com IA</span>
+        <a class="subject-action" href="turma-mensagem.html?turma=${encodeURIComponent(turma.id)}#informacoes-adicionais">
+          <b class="subject-icon"><img src="assets/icons/click.png" alt="" /></b>
+          <span><em>Informações</em> adicionais</span>
         </a>
       `;
 

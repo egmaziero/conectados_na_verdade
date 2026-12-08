@@ -1047,8 +1047,14 @@
       if (t.fotoEspecificaUrl || t.fotoEpecificaUrl || t.fotoProfessorUrl) {
         audioBadges += ' <span title="Foto específica do professor configurada">🖼️</span>';
       }
-      if (t.audioExtraUrl || t.audioTrilhaCurricularUrl || t.audioCurriculoUrl) {
-        audioBadges += ' <span title="Áudio extra / trilha curricular configurado">🎧</span>';
+      if (
+        t.audioExtraUrl ||
+        t.audioTrilhaCurricularUrl ||
+        t.audioCurriculoUrl ||
+        t.infoAdicional2Url ||
+        (t.infoAdicionalTexto && String(t.infoAdicionalTexto).trim())
+      ) {
+        audioBadges += ' <span title="Informações adicionais configuradas">ℹ️</span>';
       }
 
       return `
@@ -1070,6 +1076,7 @@
             </span>
           </td>
           <td class="actions-cell">
+            <a href="${SITE_ROOT_URL}professor-turma.html?turma=${encodeURIComponent(t.id)}" target="_blank" class="btn btn-ghost btn-sm" title="Abrir página desta turma no site">👁️ Ver</a>
             <button class="btn btn-secondary btn-sm" onclick="app.editTurma(${t.originalIndex})" title="Editar turma">✏️ Editar</button>
             <button class="btn btn-secondary btn-sm" onclick="app.duplicateTurma(${t.originalIndex})" title="Duplicar esta turma">📑 Duplicar</button>
             <button class="btn btn-ghost btn-sm" style="color:var(--danger);" onclick="app.deleteTurma(${t.originalIndex})" title="Excluir turma">🗑️</button>
@@ -1243,6 +1250,7 @@
           <td>${m.cargaSemanalMinutos ? m.cargaSemanalMinutos + ' min/sem' : '-'}</td>
           <td>${m.precoCentavos != null ? utils.formatMoney(m.precoCentavos) : (m.rotuloPreco ? utils.escapeHtml(m.rotuloPreco) : '<span style="color: var(--text-dim);">Não definido</span>')}</td>
           <td class="actions-cell">
+            <a href="${SITE_ROOT_URL}turmas.html?materia=${encodeURIComponent(m.id)}" target="_blank" class="btn btn-ghost btn-sm" title="Abrir página dinâmica desta matéria no site">👁️ Ver</a>
             <button class="btn btn-secondary btn-sm" onclick="app.editMateria(${idx})">✏️ Editar</button>
             <button class="btn btn-ghost btn-sm" style="color:var(--danger);" onclick="app.deleteMateria(${idx})">🗑️</button>
           </td>
@@ -1264,6 +1272,7 @@
               </span>
             </td>
             <td class="actions-cell">
+              <a href="${SITE_ROOT_URL}turmas.html?oferta=${encodeURIComponent(o.id)}" target="_blank" class="btn btn-ghost btn-sm" title="Abrir página dinâmica das turmas desta oferta">👁️ Ver</a>
               <button class="btn btn-secondary btn-sm" onclick="app.editOferta(${idx})">✏️ Editar</button>
               <button class="btn btn-ghost btn-sm" style="color:var(--danger);" onclick="app.deleteOferta(${idx})">🗑️</button>
             </td>
@@ -1722,9 +1731,11 @@
       if (t.fotoProfessorUrl) addRef(t.fotoProfessorUrl, `${tLabel} (Foto)`);
       if (t.audioEpecificoUrl) addRef(t.audioEpecificoUrl, `${tLabel} (Áudio)`);
       if (t.audioEspecificoUrl) addRef(t.audioEspecificoUrl, `${tLabel} (Áudio)`);
-      if (t.audioExtraUrl) addRef(t.audioExtraUrl, `${tLabel} (Trilha IA)`);
-      if (t.audioTrilhaCurricularUrl) addRef(t.audioTrilhaCurricularUrl, `${tLabel} (Trilha IA)`);
-      if (t.audioCurriculoUrl) addRef(t.audioCurriculoUrl, `${tLabel} (Trilha IA)`);
+      const isExternalLink = (val) => /^(https?:|mailto:|tel:|www\.|youtu\.be\/|youtube\.com\/)/i.test(String(val || '').trim());
+      if (t.audioExtraUrl && !isExternalLink(t.audioExtraUrl)) addRef(t.audioExtraUrl, `${tLabel} (Info adicional)`);
+      if (t.audioTrilhaCurricularUrl && !isExternalLink(t.audioTrilhaCurricularUrl)) addRef(t.audioTrilhaCurricularUrl, `${tLabel} (Info adicional)`);
+      if (t.audioCurriculoUrl && !isExternalLink(t.audioCurriculoUrl)) addRef(t.audioCurriculoUrl, `${tLabel} (Info adicional)`);
+      if (t.infoAdicional2Url && !isExternalLink(t.infoAdicional2Url)) addRef(t.infoAdicional2Url, `${tLabel} (Info adicional 2)`);
       if (t.materialUrl && !/^(https?:|mailto:|tel:)/i.test(t.materialUrl)) {
         addRef(t.materialUrl, `${tLabel} (Material)`);
       }
@@ -1793,6 +1804,7 @@
       ['fotoEspecificaUrl', 'fotoEpecificaUrl', 'fotoProfessorUrl',
        'audioEpecificoUrl', 'audioEspecificoUrl',
        'audioExtraUrl', 'audioTrilhaCurricularUrl', 'audioCurriculoUrl',
+       'infoAdicional2Url',
        'materialUrl'
       ].forEach(prop => swapField(t, prop));
     });
@@ -2618,6 +2630,26 @@
 
   // --- SELETOR DE MÍDIA INTEGRADO NOS MODAIS DE EDIÇÃO ---
 
+  function isLikelyAudioPath(val) {
+    const clean = String(val || '').trim();
+    if (!clean) return false;
+    if (/\.(ogg|opus|mp3|m4a|wav|aac|webm|mp4)(\?|#|$)/i.test(clean)) return true;
+    if (/^(\.?\/)?assets\/audio\//i.test(clean)) return true;
+    return false;
+  }
+
+  function isYouTubeUrl(val) {
+    const clean = String(val || '').trim();
+    return /(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/|live\/)|youtu\.be\/)[a-zA-Z0-9_-]{6,}/i.test(clean);
+  }
+
+  function normalizeExternalHref(val, resolvedUrl) {
+    const clean = String(val || '').trim();
+    if (/^(https?:\/\/|mailto:|tel:)/i.test(clean)) return clean;
+    if (/^(\.?\/)?assets\//i.test(clean) || clean.startsWith('/')) return resolvedUrl;
+    return `https://${clean}`;
+  }
+
   function renderInlineMediaPreview(inputId, category) {
     const input = document.getElementById(inputId);
     const preview = document.getElementById(`${inputId}-preview`);
@@ -2628,6 +2660,60 @@
       return;
     }
     const url = utils.resolveAssetUrl(val);
+    if (category === 'audio-or-link') {
+      if (isLikelyAudioPath(val)) {
+        preview.innerHTML = `
+          <div class="media-inline-preview-card">
+            <div style="flex: 1; min-width: 0;">
+              <div style="font-size: 11.5px; font-weight: 600; color: var(--primary-dark); margin-bottom: 4px;">🎙️ Áudio selecionado</div>
+              <audio controls preload="none" src="${utils.escapeHtml(url)}"></audio>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('${inputId}').value=''; app.refreshInlinePreview('${inputId}','audio-or-link');" title="Limpar campo">✕</button>
+          </div>
+        `;
+      } else if (isYouTubeUrl(val)) {
+        const linkHref = normalizeExternalHref(val, url);
+        preview.innerHTML = `
+          <div class="media-inline-preview-card">
+            <div class="media-inline-preview-icon is-video">🎬</div>
+            <div style="min-width: 0; flex: 1;">
+              <div style="font-size: 12.5px; font-weight: 700; color: #b91c1c;">Vídeo do YouTube</div>
+              <div class="media-card-path">${utils.escapeHtml(val)}</div>
+            </div>
+            <a class="btn btn-secondary btn-sm" href="${utils.escapeHtml(linkHref)}" target="_blank" rel="noopener noreferrer">▶️ Abrir Vídeo</a>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('${inputId}').value=''; app.refreshInlinePreview('${inputId}','audio-or-link');" title="Limpar campo">✕</button>
+          </div>
+        `;
+      } else if (/\.pdf(\?|#|$)/i.test(val)) {
+        const fileName = val.split('/').pop().split('?')[0] || 'Documento PDF';
+        const linkHref = normalizeExternalHref(val, url);
+        preview.innerHTML = `
+          <div class="media-inline-preview-card">
+            <div class="media-inline-preview-icon is-pdf">📄</div>
+            <div style="min-width: 0; flex: 1;">
+              <div style="font-size: 12.5px; font-weight: 700; color: #991b1b;">${utils.escapeHtml(fileName)}</div>
+              <div class="media-card-path">${utils.escapeHtml(val)}</div>
+            </div>
+            <a class="btn btn-secondary btn-sm" href="${utils.escapeHtml(linkHref)}" target="_blank" rel="noopener noreferrer">👁️ Abrir PDF</a>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('${inputId}').value=''; app.refreshInlinePreview('${inputId}','audio-or-link');" title="Limpar campo">✕</button>
+          </div>
+        `;
+      } else {
+        const linkHref = normalizeExternalHref(val, url);
+        preview.innerHTML = `
+          <div class="media-inline-preview-card">
+            <div class="media-inline-preview-icon is-link">🔗</div>
+            <div style="min-width: 0; flex: 1;">
+              <div style="font-size: 12.5px; font-weight: 700; color: #1d4ed8;">Link — Informações adicionais</div>
+              <div class="media-card-path">${utils.escapeHtml(val)}</div>
+            </div>
+            <a class="btn btn-secondary btn-sm" href="${utils.escapeHtml(linkHref)}" target="_blank" rel="noopener noreferrer">↗️ Testar Link</a>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('${inputId}').value=''; app.refreshInlinePreview('${inputId}','audio-or-link');" title="Limpar campo">✕</button>
+          </div>
+        `;
+      }
+      return;
+    }
     if (category === 'image') {
       preview.innerHTML = `
         <div class="media-inline-preview-card">
@@ -2753,9 +2839,11 @@
         if (mimeEl) mimeEl.value = utils.guessAudioMimeFromPath(relPath);
       }
       if (inputEl.id) {
-        const previewCat = state.mediaPicker.category === 'audio'
-          ? 'audio'
-          : (state.mediaPicker.category === 'pdf' ? 'pdf' : 'image');
+        const previewCat = inputEl.dataset.previewCategory || (
+          state.mediaPicker.category === 'audio'
+            ? 'audio'
+            : (state.mediaPicker.category === 'pdf' ? 'pdf' : 'image')
+        );
         renderInlineMediaPreview(inputEl.id, previewCat);
       }
     }
@@ -2969,7 +3057,8 @@
     [
       ['turma-form-audio', 'audio'],
       ['turma-form-foto-prof', 'image'],
-      ['turma-form-audio-extra', 'audio'],
+      ['turma-form-audio-extra', 'audio-or-link'],
+      ['turma-form-info-extra-2', 'audio-or-link'],
       ['prof-form-foto', 'image'],
       ['prof-form-audio-url', 'audio'],
       ['depo-form-audiourl', 'audio'],
@@ -3187,6 +3276,15 @@
       }
       document.getElementById('turma-form-audio-extra').value = turma.audioExtraUrl || turma.audioTrilhaCurricularUrl || turma.audioCurriculoUrl || '';
       document.getElementById('turma-form-audio-extra-titulo').value = turma.audioExtraTitulo || turma.audioTrilhaCurricularTitulo || turma.audioCurriculoTitulo || '';
+      if (document.getElementById('turma-form-info-extra-2')) {
+        document.getElementById('turma-form-info-extra-2').value = turma.infoAdicional2Url || '';
+      }
+      if (document.getElementById('turma-form-info-extra-2-titulo')) {
+        document.getElementById('turma-form-info-extra-2-titulo').value = turma.infoAdicional2Titulo || '';
+      }
+      if (document.getElementById('turma-form-info-extra-texto')) {
+        document.getElementById('turma-form-info-extra-texto').value = turma.infoAdicionalTexto || '';
+      }
       selMat.value = turma.materialId || '';
       document.getElementById('turma-form-ordem').value = turma.ordem || 10;
       document.getElementById('turma-form-ativo').checked = turma.ativo !== false;
@@ -3209,6 +3307,9 @@
       if (document.getElementById('turma-form-versiculo-prof')) document.getElementById('turma-form-versiculo-prof').value = '';
       document.getElementById('turma-form-audio-extra').value = '';
       document.getElementById('turma-form-audio-extra-titulo').value = '';
+      if (document.getElementById('turma-form-info-extra-2')) document.getElementById('turma-form-info-extra-2').value = '';
+      if (document.getElementById('turma-form-info-extra-2-titulo')) document.getElementById('turma-form-info-extra-2-titulo').value = '';
+      if (document.getElementById('turma-form-info-extra-texto')) document.getElementById('turma-form-info-extra-texto').value = '';
       selMat.value = '';
       document.getElementById('turma-form-ordem').value = ((state.data.turmas || []).length + 1) * 10;
       document.getElementById('turma-form-ativo').checked = true;
@@ -3217,7 +3318,8 @@
 
     renderInlineMediaPreview('turma-form-audio', 'audio');
     renderInlineMediaPreview('turma-form-foto-prof', 'image');
-    renderInlineMediaPreview('turma-form-audio-extra', 'audio');
+    renderInlineMediaPreview('turma-form-audio-extra', 'audio-or-link');
+    renderInlineMediaPreview('turma-form-info-extra-2', 'audio-or-link');
     openModal('modal-turma');
   }
 
@@ -3239,6 +3341,9 @@
     const versiculoProf = document.getElementById('turma-form-versiculo-prof')?.value.trim() || '';
     const audioExtraUrl = document.getElementById('turma-form-audio-extra').value.trim();
     const audioExtraTitulo = document.getElementById('turma-form-audio-extra-titulo').value.trim();
+    const infoExtra2Url = document.getElementById('turma-form-info-extra-2')?.value.trim() || '';
+    const infoExtra2Titulo = document.getElementById('turma-form-info-extra-2-titulo')?.value.trim() || '';
+    const infoExtraTexto = document.getElementById('turma-form-info-extra-texto')?.value.trim() || '';
     const materialId = document.getElementById('turma-form-material').value;
     const ordem = parseInt(document.getElementById('turma-form-ordem').value) || 10;
     const ativo = document.getElementById('turma-form-ativo').checked;
@@ -3337,6 +3442,24 @@
       delete turmaObj.audioExtraTitulo;
       delete turmaObj.audioTrilhaCurricularTitulo;
       delete turmaObj.audioCurriculoTitulo;
+    }
+
+    if (infoExtra2Url) {
+      turmaObj.infoAdicional2Url = infoExtra2Url;
+    } else {
+      delete turmaObj.infoAdicional2Url;
+    }
+
+    if (infoExtra2Titulo) {
+      turmaObj.infoAdicional2Titulo = infoExtra2Titulo;
+    } else {
+      delete turmaObj.infoAdicional2Titulo;
+    }
+
+    if (infoExtraTexto) {
+      turmaObj.infoAdicionalTexto = infoExtraTexto;
+    } else {
+      delete turmaObj.infoAdicionalTexto;
     }
 
     if (materialId) turmaObj.materialId = materialId;
@@ -3956,12 +4079,16 @@
     if (!id) id = utils.slugify(nome);
 
     const oldM = (state.editingMateriaIndex !== null && state.data.materias) ? (state.data.materias[state.editingMateriaIndex] || {}) : {};
+    const isLegacyMateriaRoute =
+      !oldM.rota ||
+      /^(?:turmas|materias)\//i.test(oldM.rota) ||
+      /^materia\.html(\?|$)/i.test(oldM.rota);
     const mObj = {
       ...oldM,
       id,
       nome,
       cargaSemanalMinutos,
-      rota: oldM.rota || `materia.html?materia=${encodeURIComponent(id)}`,
+      rota: isLegacyMateriaRoute ? `turmas.html?materia=${encodeURIComponent(id)}` : oldM.rota,
       ofertaIds: oldM.ofertaIds || [id]
     };
 
@@ -4021,7 +4148,7 @@
       id,
       nome,
       materiaId,
-      rota: `turmas/turmas-${encodeURIComponent(id)}.html`,
+      rota: `turmas.html?oferta=${encodeURIComponent(id)}`,
       ativo
     };
 

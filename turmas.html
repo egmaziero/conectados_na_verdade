@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Opções de turmas | Conectados na Verdade</title>
+    <link rel="stylesheet" href="assets/css/style.css" />
+    <link rel="stylesheet" href="assets/css/animations.css" />
+    <link rel="stylesheet" href="assets/css/responsive.css" />
+    <script src="assets/js/site-data-loader.js" defer></script>
+    <script src="assets/js/turmas-page.js?v=20261208" defer></script>
+    <script src="assets/js/home-button.js" defer></script>
+    <style>
+      .turmas-status {
+        margin: 18px 8px;
+        padding: 16px 14px;
+        border-radius: 14px;
+        background: #f8efe2;
+        border: 1px solid #e4d2ba;
+        color: #5c4632;
+        font-size: 13px;
+        line-height: 1.45;
+        text-align: center;
+      }
+      .turmas-status.is-error {
+        background: #fdeeee;
+        border-color: #e6b4b4;
+        color: #7d2424;
+      }
+      .turmas-subfilter {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+        margin: 0 0 12px;
+      }
+      .turmas-subfilter button {
+        padding: 5px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(118, 82, 58, 0.28);
+        background: rgba(255, 250, 242, 0.92);
+        color: #5c4632;
+        font-size: 11.5px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+      }
+      .turmas-subfilter button:hover {
+        background: #f1e2cd;
+      }
+      .turmas-subfilter button.is-active {
+        background: #21471f;
+        border-color: #d2ab61;
+        color: #fffaf2;
+      }
+      .turmas-offer-tag {
+        display: inline-block;
+        margin-bottom: 2px;
+        padding: 1px 6px;
+        border-radius: 999px;
+        background: rgba(184, 122, 66, 0.14);
+        color: #76523a;
+        font-size: 10px;
+        font-weight: 700;
+      }
+      .turmas-catalog-section-title {
+        margin: 16px 4px 8px;
+        color: #76523a;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      .turmas-catalog-section-title:first-child {
+        margin-top: 4px;
+      }
+      .turmas-empty-actions {
+        margin-top: 12px;
+        display: flex;
+        justify-content: center;
+      }
+      .turmas-obs-card {
+        background: linear-gradient(135deg, #fffcf7, #fbf2e5);
+        border: 1.5px solid #d8b78f;
+        display: block;
+        text-align: center;
+      }
+      .turmas-obs-card strong {
+        display: block;
+        margin-bottom: 6px;
+      }
+      .turmas-obs-card p {
+        margin: 4px 0;
+        font-size: 12.5px;
+        line-height: 1.4;
+      }
+    </style>
+  </head>
+
+  <body>
+    <main class="page-shell">
+      <section class="phone-frame">
+        <div class="screen english-screen" id="turmas-screen">
+          <div class="topbar">
+            <a
+              class="back"
+              href="javascript:history.back()"
+              aria-label="Voltar às turmas"
+              >←</a
+            >
+            <div class="topbar-title"><strong>Voltar</strong></div>
+          </div>
+
+          <div id="turmas-root" aria-live="polite">
+            <section class="english-list-card">
+              <h1>Opções de turmas</h1>
+              <div class="turmas-status">
+                Carregando turmas do banco de dados…
+              </div>
+            </section>
+          </div>
+
+          <footer class="screen-footer" id="turmas-footer" style="margin-top: auto; padding-top: 16px;">
+            <a
+              class="menu-card"
+              href="valores.html"
+              style="background: linear-gradient(135deg, #fffcf7, #fbf2e5); border: 1.5px solid #d8b78f;"
+            >
+              <span class="icon"
+                ><img src="assets/icons/badge.png" alt="" aria-hidden="true"
+              /></span>
+              <span>
+                <strong>Conheça os planos de valores</strong>
+                <span>Tabela de matérias, valores e descontos</span>
+              </span>
+            </a>
+            <div id="turmas-obs-wrap" style="margin-top: 12px;">
+              <div class="menu-card turmas-obs-card">
+                <strong>Observações:</strong>
+                <p>- A turma será realizada somente se houver, no mínimo, 5 crianças interessadas.</p>
+                <p>- Para garantir um acompanhamento próximo e de excelência, nossas turmas têm limite de até 15 alunos.</p>
+              </div>
+            </div>
+          </footer>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,19 +1,19 @@
 const scheduleLinks = {
-  Inglês: "turmas/turmas-ingles.html",
-  Inglês_I: "turmas/turmas-ingles.html",
-  Tutoria: "turmas/turmas-tutoria.html",
-  Extra: "turmas/turmas-extra.html",
-  Extras: "turmas/turmas-extra.html",
-  "Opções de Aulas Extras": "turmas/turmas-extra.html",
-  História: "turmas/turmas-historia.html",
-  Geografia: "turmas/turmas-geografia.html",
-  Ciências: "turmas/turmas-ciencias.html",
-  "Ciências e Fé": "turmas/turmas-ciencias.html",
-  "Química/Física": "turmas/turmas-fisica-quimica.html",
-  Matemática: "turmas/turmas-matematica.html",
-  Português: "turmas/turmas-portugues.html",
-  "Português Bilíngue": "turmas/turmas-portugues.html",
-  "Matemática Bilíngue": "turmas/turmas-matematica.html"
+  Inglês: "turmas.html?oferta=ingles",
+  Inglês_I: "turmas.html?oferta=ingles",
+  Tutoria: "turmas.html?oferta=tutoria",
+  Extra: "turmas.html?extras=1",
+  Extras: "turmas.html?extras=1",
+  "Opções de Aulas Extras": "turmas.html?extras=1",
+  História: "turmas.html?oferta=historia",
+  Geografia: "turmas.html?oferta=geografia",
+  Ciências: "turmas.html?oferta=ciencias",
+  "Ciências e Fé": "turmas.html?oferta=ciencias",
+  "Química/Física": "turmas.html?oferta=quimica-fisica",
+  Matemática: "turmas.html?oferta=matematica",
+  Português: "turmas.html?oferta=portugues",
+  "Português Bilíngue": "turmas.html?oferta=portugues",
+  "Matemática Bilíngue": "turmas.html?oferta=matematica"
 };
 
 document.querySelectorAll(".schedule-table td").forEach((cell) => {

@@ -69,22 +69,125 @@
         content.append(kicker, heading, info);
       } 
       else if (sectionType === "mensagem") {
-        kicker.textContent = "Mensagem";
+        const isInfoHash = ["#informacoes-adicionais", "#trilha", "#trilha-curricular"].includes(window.location.hash);
+        kicker.textContent = isInfoHash ? "Informações" : "Mensagem";
         heading.textContent = "Para a Turma";
         content.append(kicker, heading);
 
-        // Coleta todos os áudios disponíveis para a turma
+        const isAudioResource = (val) => {
+          const clean = String(val || "").trim();
+          if (!clean) return false;
+          if (/\.(ogg|opus|mp3|m4a|wav|aac|webm|mp4)(\?|#|$)/i.test(clean)) return true;
+          if (/^(\.?\/)?assets\/audio\//i.test(clean)) return true;
+          return false;
+        };
+
+        const extractYouTubeId = (val) => {
+          const clean = String(val || "").trim();
+          const match = clean.match(
+            /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,})/i
+          );
+          return match ? match[1] : null;
+        };
+
+        const normalizeHref = (val) => {
+          const clean = String(val || "").trim();
+          if (!clean) return "";
+          if (/^(https?:\/\/|mailto:|tel:)/i.test(clean)) return clean;
+          if (/^(\.?\/)?assets\//i.test(clean) || clean.startsWith("/")) return clean;
+          return `https://${clean}`;
+        };
+
+        const getLinkHost = (href) => {
+          try {
+            return new URL(href).hostname.replace(/^www\./i, "");
+          } catch (e) {
+            return "";
+          }
+        };
+
+        const createCardBox = () => {
+          const box = document.createElement("div");
+          box.className = "turma-audio-box";
+          box.style.background = "rgba(255, 255, 255, 0.78)";
+          box.style.border = "1px solid rgba(223, 207, 188, 0.7)";
+          box.style.borderRadius = "14px";
+          box.style.padding = "12px 14px";
+          box.style.boxShadow = "0 3px 10px rgba(35, 20, 10, 0.05)";
+          box.style.transition = "box-shadow 0.3s ease, border-color 0.3s ease";
+          return box;
+        };
+
+        const appendCardTitle = (box, text) => {
+          const titleEl = document.createElement("p");
+          titleEl.style.fontWeight = "bold";
+          titleEl.style.fontSize = "13.5px";
+          titleEl.style.color = "#4a3424";
+          titleEl.style.marginBottom = "8px";
+          titleEl.style.lineHeight = "1.35";
+          titleEl.textContent = text;
+          box.append(titleEl);
+        };
+
+        const appendRichText = (parentEl, rawText) => {
+          const paragraphs = String(rawText || "")
+            .replace(/\r\n/g, "\n")
+            .split(/\n\s*\n/)
+            .map((p) => p.trim())
+            .filter(Boolean);
+
+          const urlRegex = /(https?:\/\/[^\s<>"']+)/gi;
+
+          paragraphs.forEach((para, idx) => {
+            const pEl = document.createElement("p");
+            pEl.style.fontSize = "13.5px";
+            pEl.style.color = "#4a3424";
+            pEl.style.lineHeight = "1.55";
+            pEl.style.margin = idx === paragraphs.length - 1 ? "0" : "0 0 10px 0";
+            pEl.style.wordBreak = "break-word";
+
+            const lines = para.split("\n");
+            lines.forEach((line, lineIdx) => {
+              if (lineIdx > 0) pEl.append(document.createElement("br"));
+              let lastIndex = 0;
+              line.replace(urlRegex, (match, _p1, offset) => {
+                if (offset > lastIndex) {
+                  pEl.append(document.createTextNode(line.slice(lastIndex, offset)));
+                }
+                const a = document.createElement("a");
+                a.href = match;
+                a.target = "_blank";
+                a.rel = "noopener noreferrer";
+                a.textContent = match;
+                a.style.color = "#9b4d16";
+                a.style.textDecoration = "underline";
+                a.style.fontWeight = "600";
+                pEl.append(a);
+                lastIndex = offset + match.length;
+                return match;
+              });
+              if (lastIndex < line.length) {
+                pEl.append(document.createTextNode(line.slice(lastIndex)));
+              }
+            });
+
+            parentEl.append(pEl);
+          });
+        };
+
+        // Coleta áudios de apresentação disponíveis para a turma
         const audios = [];
 
         // 1. Array de áudios explícito no JSON (caso exista)
         if (Array.isArray(turma.audios)) {
           turma.audios.forEach((item) => {
             if (typeof item === "string" && item.trim()) {
-              audios.push({ url: item.trim(), titulo: "Áudio" });
+              audios.push({ url: item.trim(), titulo: "Áudio", icon: "🎙️" });
             } else if (item && item.url) {
               audios.push({
                 url: item.url.trim(),
-                titulo: item.titulo || item.descricao || "Áudio"
+                titulo: item.titulo || item.descricao || "Áudio",
+                icon: "🎙️"
               });
             }
           });
@@ -133,129 +236,248 @@
           });
         }
 
-        // 3. Trilha Curricular produzida com IA
-        const audioExtraUrl = turma.audioExtraUrl || turma.audioTrilhaCurricularUrl || turma.audioCurriculoUrl || turma.audioSegundoUrl || turma.audioIaUrl;
-        const tituloTrilha = turma.audioExtraTitulo || turma.audioTrilhaCurricularTitulo || turma.audioCurriculoTitulo || turma.audioSegundoTitulo || turma.audioIaTitulo || "Escute a trilha curricular desta matéria produzida com IA";
-        audios.push({
-          url: audioExtraUrl || null,
-          titulo: tituloTrilha,
-          icon: "🎧",
-          isTrilha: true,
-          tipo: "trilha"
+        const container = document.createElement("div");
+        container.className = "turma-audios-container";
+        container.style.display = "flex";
+        container.style.flexDirection = "column";
+        container.style.gap = "14px";
+        container.style.marginTop = "18px";
+        container.style.width = "100%";
+
+        const bindExclusiveAudioPlay = (audioEl) => {
+          audioEl.addEventListener("play", () => {
+            container.querySelectorAll("audio").forEach((other) => {
+              if (other !== audioEl && !other.paused) {
+                other.pause();
+              }
+            });
+          });
+        };
+
+        // Renderiza áudios de apresentação
+        audios.forEach((audioItem) => {
+          const box = createCardBox();
+          if (audioItem.titulo) {
+            appendCardTitle(box, `${audioItem.icon || "🎙️"} ${audioItem.titulo}`);
+          }
+
+          if (audioItem.url) {
+            const audioEl = document.createElement("audio");
+            audioEl.controls = true;
+            audioEl.preload = "metadata";
+            audioEl.src = audioItem.url;
+            audioEl.style.width = "100%";
+            audioEl.style.display = "block";
+            bindExclusiveAudioPlay(audioEl);
+            box.append(audioEl);
+          } else {
+            const pendingBox = document.createElement("div");
+            pendingBox.style.padding = "10px 12px";
+            pendingBox.style.background = "rgba(246, 237, 224, 0.6)";
+            pendingBox.style.border = "1px dashed rgba(143, 95, 53, 0.35)";
+            pendingBox.style.borderRadius = "10px";
+            pendingBox.style.fontSize = "12.5px";
+            pendingBox.style.color = "#7a583e";
+            pendingBox.style.lineHeight = "1.4";
+            pendingBox.style.display = "flex";
+            pendingBox.style.alignItems = "center";
+            pendingBox.style.gap = "8px";
+            pendingBox.innerHTML = `<span>⏳</span><span>Áudio de apresentação em gravação. Em breve disponível aqui!</span>`;
+            box.append(pendingBox);
+          }
+
+          container.append(box);
         });
 
-        if (audios.length > 0) {
-          const container = document.createElement("div");
-          container.className = "turma-audios-container";
-          container.style.display = "flex";
-          container.style.flexDirection = "column";
-          container.style.gap = "14px";
-          container.style.marginTop = "18px";
-          container.style.width = "100%";
+        // 3. Seção de Informações Adicionais (Texto + Link/Áudio 1 + Link/Áudio 2)
+        const infoTexto = String(turma.infoAdicionalTexto || "").trim();
+        const info1Url = String(
+          turma.audioExtraUrl ||
+          turma.audioTrilhaCurricularUrl ||
+          turma.audioCurriculoUrl ||
+          turma.audioSegundoUrl ||
+          turma.audioIaUrl ||
+          ""
+        ).trim();
+        const info1Titulo = String(
+          turma.audioExtraTitulo ||
+          turma.audioTrilhaCurricularTitulo ||
+          turma.audioCurriculoTitulo ||
+          turma.audioSegundoTitulo ||
+          turma.audioIaTitulo ||
+          ""
+        ).trim();
+        const info2Url = String(turma.infoAdicional2Url || "").trim();
+        const info2Titulo = String(turma.infoAdicional2Titulo || "").trim();
 
-          audios.forEach((audioItem) => {
-            const box = document.createElement("div");
-            box.className = "turma-audio-box";
-            if (audioItem.isTrilha) {
-              box.id = "trilha-curricular";
+        const renderResourceCard = (rawUrl, customTitle, fallbackTitle) => {
+          const box = createCardBox();
+          const isAudio = isAudioResource(rawUrl);
+          const ytId = !isAudio ? extractYouTubeId(rawUrl) : null;
+          const isPdf = !isAudio && !ytId && /\.pdf(\?|#|$)/i.test(rawUrl);
+          const icon = isAudio ? "🎧" : (ytId ? "🎬" : (isPdf ? "📄" : "🔗"));
+          const defaultLabel = fallbackTitle || (
+            isAudio
+              ? "Informações adicionais"
+              : (ytId ? "Vídeo — Informações adicionais" : (isPdf ? "Documento — Informações adicionais" : "Link — Informações adicionais"))
+          );
+          appendCardTitle(box, `${icon} ${customTitle || defaultLabel}`);
+
+          if (isAudio) {
+            const audioEl = document.createElement("audio");
+            audioEl.controls = true;
+            audioEl.preload = "metadata";
+            audioEl.src = rawUrl;
+            audioEl.style.width = "100%";
+            audioEl.style.display = "block";
+            bindExclusiveAudioPlay(audioEl);
+            box.append(audioEl);
+          } else if (ytId) {
+            const href = normalizeHref(rawUrl);
+            const embedWrap = document.createElement("div");
+            embedWrap.style.position = "relative";
+            embedWrap.style.width = "100%";
+            embedWrap.style.paddingBottom = "56.25%";
+            embedWrap.style.height = "0";
+            embedWrap.style.overflow = "hidden";
+            embedWrap.style.borderRadius = "10px";
+            embedWrap.style.background = "#1a120c";
+            embedWrap.style.marginBottom = "10px";
+
+            const iframe = document.createElement("iframe");
+            iframe.src = `https://www.youtube.com/embed/${encodeURIComponent(ytId)}`;
+            iframe.title = customTitle || "Vídeo — Informações adicionais";
+            iframe.loading = "lazy";
+            iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+            iframe.allowFullscreen = true;
+            iframe.style.position = "absolute";
+            iframe.style.top = "0";
+            iframe.style.left = "0";
+            iframe.style.width = "100%";
+            iframe.style.height = "100%";
+            iframe.style.border = "0";
+            embedWrap.append(iframe);
+            box.append(embedWrap);
+
+            const linkBtn = document.createElement("a");
+            linkBtn.className = "cta";
+            linkBtn.href = href;
+            linkBtn.target = "_blank";
+            linkBtn.rel = "noopener noreferrer";
+            linkBtn.style.display = "flex";
+            linkBtn.style.alignItems = "center";
+            linkBtn.style.justifyContent = "center";
+            linkBtn.style.textAlign = "center";
+            linkBtn.style.marginTop = "4px";
+            linkBtn.textContent = "▶️ Abrir vídeo no YouTube";
+            box.append(linkBtn);
+          } else {
+            const href = normalizeHref(rawUrl);
+            const host = getLinkHost(href);
+            const linkBtn = document.createElement("a");
+            linkBtn.className = "cta";
+            linkBtn.href = href;
+            linkBtn.target = "_blank";
+            linkBtn.rel = "noopener noreferrer";
+            linkBtn.style.display = "flex";
+            linkBtn.style.alignItems = "center";
+            linkBtn.style.justifyContent = "center";
+            linkBtn.style.textAlign = "center";
+            linkBtn.style.marginTop = "4px";
+            linkBtn.textContent = isPdf ? "📄 Abrir documento (PDF)" : "🔗 Acessar link";
+            box.append(linkBtn);
+
+            if (host) {
+              const hostHint = document.createElement("p");
+              hostHint.style.fontSize = "11.5px";
+              hostHint.style.color = "#85674f";
+              hostHint.style.margin = "6px 0 0 0";
+              hostHint.style.textAlign = "center";
+              hostHint.textContent = host;
+              box.append(hostHint);
             }
-            box.style.background = "rgba(255, 255, 255, 0.78)";
-            box.style.border = "1px solid rgba(223, 207, 188, 0.7)";
-            box.style.borderRadius = "14px";
-            box.style.padding = "12px 14px";
-            box.style.boxShadow = "0 3px 10px rgba(35, 20, 10, 0.05)";
-            box.style.transition = "box-shadow 0.3s ease, border-color 0.3s ease";
-
-            if (audioItem.titulo) {
-              const titleEl = document.createElement("p");
-              titleEl.style.fontWeight = "bold";
-              titleEl.style.fontSize = "13.5px";
-              titleEl.style.color = "#4a3424";
-              titleEl.style.marginBottom = "8px";
-              titleEl.style.lineHeight = "1.35";
-              titleEl.textContent = `${audioItem.icon || "🎙️"} ${audioItem.titulo}`;
-              box.append(titleEl);
-            }
-
-            if (audioItem.url) {
-              const audioEl = document.createElement("audio");
-              audioEl.controls = true;
-              audioEl.preload = "metadata";
-              audioEl.src = audioItem.url;
-              audioEl.style.width = "100%";
-              audioEl.style.display = "block";
-
-              // Pausa os outros reprodutores quando este iniciar
-              audioEl.addEventListener("play", () => {
-                container.querySelectorAll("audio").forEach((other) => {
-                  if (other !== audioEl && !other.paused) {
-                    other.pause();
-                  }
-                });
-              });
-
-              box.append(audioEl);
-            } else {
-              const pendingBox = document.createElement("div");
-              pendingBox.style.padding = "10px 12px";
-              pendingBox.style.background = "rgba(246, 237, 224, 0.6)";
-              pendingBox.style.border = "1px dashed rgba(143, 95, 53, 0.35)";
-              pendingBox.style.borderRadius = "10px";
-              pendingBox.style.fontSize = "12.5px";
-              pendingBox.style.color = "#7a583e";
-              pendingBox.style.lineHeight = "1.4";
-              pendingBox.style.display = "flex";
-              pendingBox.style.alignItems = "center";
-              pendingBox.style.gap = "8px";
-              const msg = audioItem.isTrilha
-                ? "Áudio da trilha curricular em produção com IA. Em breve disponível aqui!"
-                : "Áudio de apresentação em gravação. Em breve disponível aqui!";
-              pendingBox.innerHTML = `<span>⏳</span><span>${msg}</span>`;
-              box.append(pendingBox);
-            }
-
-            container.append(box);
-          });
-
-          content.append(container);
-
-          // Botão para voltar para a página da turma
-          // const backBtn = document.createElement("a");
-          // backBtn.className = "cta";
-          // backBtn.href = `professor-turma.html?turma=${encodeURIComponent(turma.id)}`;
-          // backBtn.style.marginTop = "20px";
-          // backBtn.style.textAlign = "center";
-          // backBtn.style.display = "block";
-          // backBtn.textContent = "Voltar para Opções da Turma";
-          // content.append(backBtn);
-
-          // Botão para voltar para a página da turma
-          const backBtn = document.createElement("a");
-          backBtn.className = "cta";
-          backBtn.href = `professor-turma.html?turma=${encodeURIComponent(turma.id)}`;
-          backBtn.style.marginTop = "20px";
-          backBtn.style.display = "flex";
-          backBtn.style.alignItems = "center";
-          backBtn.style.justifyContent = "center";
-          backBtn.style.textAlign = "center";
-          backBtn.textContent = "Voltar para Opções da Turma";
-          content.append(backBtn);
-
-          // Efeito de rolagem suave e destaque se veio pelo hash #trilha ou #trilha-curricular
-          if (window.location.hash === "#trilha" || window.location.hash === "#trilha-curricular") {
-            setTimeout(() => {
-              const target = document.getElementById("trilha-curricular");
-              if (target) {
-                target.scrollIntoView({ behavior: "smooth", block: "center" });
-                target.style.borderColor = "#b3541e";
-                target.style.boxShadow = "0 0 0 3px rgba(179, 84, 30, 0.25)";
-              }
-            }, 150);
           }
-        } else {
-          const p = document.createElement("p");
-          p.textContent = "Nenhum áudio disponível no momento.";
-          content.append(p);
+
+          return box;
+        };
+
+        const infoSection = document.createElement("div");
+        infoSection.id = "informacoes-adicionais";
+        infoSection.style.display = "flex";
+        infoSection.style.flexDirection = "column";
+        infoSection.style.gap = "14px";
+        infoSection.style.borderRadius = "16px";
+
+        const infoBoxes = [];
+
+        if (infoTexto) {
+          const textBox = createCardBox();
+          appendCardTitle(textBox, "📝 Informações adicionais");
+          appendRichText(textBox, infoTexto);
+          infoSection.append(textBox);
+          infoBoxes.push(textBox);
+        }
+
+        if (info1Url) {
+          const fallback1 = infoTexto ? "" : "Informações adicionais";
+          const box1 = renderResourceCard(info1Url, info1Titulo, fallback1);
+          infoSection.append(box1);
+          infoBoxes.push(box1);
+        }
+
+        if (info2Url) {
+          const box2 = renderResourceCard(info2Url, info2Titulo, "Informações adicionais (2)");
+          infoSection.append(box2);
+          infoBoxes.push(box2);
+        }
+
+        if (infoBoxes.length === 0) {
+          const emptyBox = createCardBox();
+          appendCardTitle(emptyBox, "ℹ️ Informações adicionais");
+          const pendingBox = document.createElement("div");
+          pendingBox.style.padding = "10px 12px";
+          pendingBox.style.background = "rgba(246, 237, 224, 0.6)";
+          pendingBox.style.border = "1px dashed rgba(143, 95, 53, 0.35)";
+          pendingBox.style.borderRadius = "10px";
+          pendingBox.style.fontSize = "12.5px";
+          pendingBox.style.color = "#7a583e";
+          pendingBox.style.lineHeight = "1.4";
+          pendingBox.style.display = "flex";
+          pendingBox.style.alignItems = "center";
+          pendingBox.style.gap = "8px";
+          pendingBox.innerHTML = `<span>⏳</span><span>Em breve informações adicionais estarão disponíveis aqui!</span>`;
+          emptyBox.append(pendingBox);
+          infoSection.append(emptyBox);
+          infoBoxes.push(emptyBox);
+        }
+
+        container.append(infoSection);
+        content.append(container);
+
+        // Botão para voltar para a página da turma
+        const backBtn = document.createElement("a");
+        backBtn.className = "cta";
+        backBtn.href = `professor-turma.html?turma=${encodeURIComponent(turma.id)}`;
+        backBtn.style.marginTop = "20px";
+        backBtn.style.display = "flex";
+        backBtn.style.alignItems = "center";
+        backBtn.style.justifyContent = "center";
+        backBtn.style.textAlign = "center";
+        backBtn.textContent = "Voltar para Opções da Turma";
+        content.append(backBtn);
+
+        // Efeito de rolagem suave e destaque se veio pelo hash #informacoes-adicionais (ou legado #trilha / #trilha-curricular)
+        if (isInfoHash) {
+          setTimeout(() => {
+            const target = document.getElementById("informacoes-adicionais");
+            if (target) {
+              target.scrollIntoView({ behavior: "smooth", block: "center" });
+              infoBoxes.forEach((b) => {
+                b.style.borderColor = "#b3541e";
+                b.style.boxShadow = "0 0 0 3px rgba(179, 84, 30, 0.25)";
+              });
+            }
+          }, 150);
         }
       }
       else if (sectionType === "material") {
