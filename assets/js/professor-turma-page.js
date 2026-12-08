@@ -63,8 +63,35 @@
       const topbar = document.querySelector(".topbar-title strong");
       if (topbar) topbar.textContent = "Voltar";
 
-      const oferta = data.ofertas.find(o => o.id === turma.ofertaId);
-      const subjectName = oferta?.nome || "Matéria";
+      const oferta = (data.ofertas || []).find(o => o.id === turma.ofertaId);
+      const materiaFallback = !oferta
+        ? (data.materias || []).find(
+            (m) =>
+              m.id === turma.ofertaId ||
+              (Array.isArray(m.ofertaIds) && m.ofertaIds.includes(turma.ofertaId))
+          )
+        : null;
+      const fallbackNames = {
+        ingles: "Inglês",
+        portugues: "Português",
+        matematica: "Matemática",
+        historia: "História",
+        geografia: "Geografia",
+        ciencias: "Ciências e Fé",
+        "quimica-fisica": "Introdução à Física e Química",
+        espanhol: "Espanhol",
+        hebraico: "Hebraico",
+        musica: "Música",
+        tutoria: "Tutoria",
+        xadrez: "Xadrez",
+        "astronomia-e-fe": "Astronomia e Fé",
+        "the-maker-cientistas": "The Maker Cientistas",
+      };
+      const subjectName =
+        oferta?.nome ||
+        fallbackNames[turma.ofertaId] ||
+        materiaFallback?.nome ||
+        "Matéria";
       document.title = `${subjectName} com ${professor.nome} | Conectados na Verdade`;
 
       content.replaceChildren();

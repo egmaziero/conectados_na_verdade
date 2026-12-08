@@ -32,10 +32,30 @@
   };
 
   const OFFER_TITLE_OVERRIDES = {
+    ingles: "Inglês",
+    portugues: "Português",
+    matematica: "Matemática",
+    historia: "História",
+    geografia: "Geografia",
     ciencias: "Ciências e Fé",
     "quimica-fisica": "Introdução à Física e Química",
     "fisica-quimica": "Introdução à Física e Química",
+    musica: "Música",
+    espanhol: "Espanhol",
+    hebraico: "Hebraico",
+    xadrez: "Xadrez",
+    tutoria: "Tutoria",
+    "aprendendo-palavra": "Aprendendo a Palavra",
+    "astronomia-e-fe": "Astronomia e Fé",
+    "logica-crista": "Lógica Cristã",
+    "culinaria-e-fe": "Culinária e Fé",
+    "desenho-e-fe": "Desenho e Fé",
+    "clube-adao": "Clube de Adão",
+    "clube-eva": "Clube de Eva",
+    "clube-leitura": "Clube da Leitura",
+    "projeto-de-vida": "Projeto de Vida e Empreendedorismo",
     "the-maker": "The Maker",
+    "the-maker-cientistas": "The Maker Cientistas",
   };
 
   const DAY_PLURAL = {
@@ -389,18 +409,39 @@
       if (m && m.id) materiasById.set(normalizeSlug(m.id), m);
     });
 
-    // Combina ofertas cadastradas ativas + eventuais ofertas presentes em turmas ativas
+    // Combina ofertas cadastradas ativas + turmas ativas cujo ofertaId foi renomeado
+    // (ex: turmas ainda apontando para "ingles", "espanhol", "musica" enquanto ofertas foram subdivididas)
     const offersBySlug = new Map();
+    const activeOfferSlugs = new Set();
     (data.ofertas || []).forEach((o) => {
       if (!o || !o.id || o.ativo === false) return;
-      offersBySlug.set(normalizeSlug(o.id), o);
+      const slug = normalizeSlug(o.id);
+      offersBySlug.set(slug, o);
+      activeOfferSlugs.add(slug);
     });
+
+    const isKnownMateriaOrParent = (slug) => {
+      if (materiasById.has(slug)) return true;
+      for (const m of materiasById.values()) {
+        const mSlug = normalizeSlug(m.id);
+        if (mSlug.startsWith(`${slug}-`) || mSlug === slug) return true;
+        if (Array.isArray(m.ofertaIds) && m.ofertaIds.some((oid) => normalizeSlug(oid) === slug)) {
+          return true;
+        }
+      }
+      for (const activeSlug of activeOfferSlugs) {
+        if (activeSlug.startsWith(`${slug}-`)) return true;
+      }
+      return false;
+    };
+
     turmasByOffer.forEach((list, slug) => {
-      if (!offersBySlug.has(slug)) {
+      if (!offersBySlug.has(slug) && isKnownMateriaOrParent(slug)) {
+        const mat = materiasById.get(slug);
         offersBySlug.set(slug, {
           id: list[0].ofertaId,
-          nome: humanizeSlug(slug),
-          materiaId: slug,
+          nome: OFFER_TITLE_OVERRIDES[slug] || mat?.nome || humanizeSlug(slug),
+          materiaId: mat?.id || slug,
           ativo: true,
         });
       }
@@ -511,18 +552,73 @@
     root.append(card);
   }
 
-  function resolveTargetSelection(data, ofertaParam, materiaParam) {
+  function buildEffectiveOffersIndex(data) {
     const ofertas = Array.isArray(data.ofertas) ? data.ofertas : [];
-    const materias = Array.isArray(data.materias) ? data.materias : [];
     const turmas = Array.isArray(data.turmas) ? data.turmas : [];
+    const materias = Array.isArray(data.materias) ? data.materias : [];
+
+    const bySlug = new Map();
+    ofertas.forEach((o) => {
+      if (!o || !o.id || o.ativo === false) return;
+      bySlug.set(normalizeSlug(o.id), o);
+    });
+
+    // Inclui também ofertaIds presentes em turmas ativas mesmo que a oferta tenha sido renomeada no painel
+    turmas.forEach((t) => {
+      if (!t || t.ativo === false || !t.ofertaId) return;
+      const slug = normalizeSlug(t.ofertaId);
+      if (!slug || bySlug.has(slug)) return;
+      const mat = materias.find(
+        (m) =>
+          normalizeSlug(m.id) === slug ||
+          (Array.isArray(m.ofertaIds) && m.ofertaIds.some((oid) => normalizeSlug(oid) === slug))
+      );
+      bySlug.set(slug, {
+        id: t.ofertaId,
+        nome: OFFER_TITLE_OVERRIDES[slug] || mat?.nome || humanizeSlug(slug),
+        materiaId: mat?.id || slug,
+        ativo: true,
+        fromTurmas: true,
+      });
+    });
+
+    return Array.from(bySlug.values());
+  }
+
+  function resolveTargetSelection(data, ofertaParam, materiaParam) {
+    const effectiveOffers = buildEffectiveOffersIndex(data);
+    const materias = Array.isArray(data.materias) ? data.materias : [];
 
     if (ofertaParam) {
       const rawSlug = normalizeSlug(ofertaParam);
       const slug = resolveAlias(rawSlug);
 
-      // 1. Correspondência exata de oferta pelo ID
-      const exactOffer = ofertas.find((o) => normalizeSlug(o.id) === slug);
-      if (exactOffer) {
+      const exactOffer = effectiveOffers.find((o) => normalizeSlug(o.id) === slug);
+      const matchingMaterias = materias.filter((m) => {
+        const mSlug = normalizeSlug(m.id);
+        return mSlug === slug || mSlug.startsWith(`${slug}-`);
+      });
+
+      const prefixedOffers = effectiveOffers.filter((o) => {
+        const oid = normalizeSlug(o.id);
+        return oid.startsWith(`${slug}-`);
+      });
+
+      const materiaLinkedOffers = [];
+      matchingMaterias.forEach((mat) => {
+        collectOffersForMateria(mat, effectiveOffers).forEach((o) => {
+          materiaLinkedOffers.push(o);
+        });
+      });
+
+      // Se houver oferta exata E ela não for um agrupador pai (ou seja, é uma sub-oferta específica sem filhos)
+      const isLeafExactOffer =
+        Boolean(exactOffer) &&
+        !exactOffer.fromTurmas &&
+        prefixedOffers.length === 0 &&
+        materiaLinkedOffers.every((o) => normalizeSlug(o.id) === slug);
+
+      if (isLeafExactOffer) {
         return {
           title: getOfferDisplayName(exactOffer, slug),
           offers: [exactOffer],
@@ -531,51 +627,32 @@
         };
       }
 
-      // 2. Correspondência por matéria com esse ID
-      const matchingMateria = materias.find((m) => normalizeSlug(m.id) === slug);
-      if (matchingMateria) {
-        const linked = collectOffersForMateria(matchingMateria, ofertas);
-        if (linked.length > 0) {
-          return {
-            title: OFFER_TITLE_OVERRIDES[slug] || matchingMateria.nome,
-            offers: linked,
-            primarySlug: slug,
-            isGrouped: linked.length > 1,
-          };
-        }
-      }
+      // Caso contrário (oferta base/pai, ou oferta cujo ID foi subdividido no painel),
+      // agrega a oferta exata + ofertas vinculadas à matéria + sub-ofertas com o mesmo prefixo
+      const combinedBySlug = new Map();
+      if (exactOffer) combinedBySlug.set(normalizeSlug(exactOffer.id), exactOffer);
+      materiaLinkedOffers.forEach((o) => combinedBySlug.set(normalizeSlug(o.id), o));
+      prefixedOffers.forEach((o) => combinedBySlug.set(normalizeSlug(o.id), o));
 
-      // 3. Correspondência por prefixo de oferta (ex: ?oferta=the-maker -> the-maker-cientistas, -exploradores, -investigadores)
-      const prefixedOffers = ofertas.filter((o) => {
-        if (!o || o.ativo === false) return false;
-        const oid = normalizeSlug(o.id);
-        return oid.startsWith(`${slug}-`);
-      });
-      if (prefixedOffers.length > 0) {
+      const combined = Array.from(combinedBySlug.values());
+      if (combined.length > 0) {
+        const exactMateria = matchingMaterias.find((m) => normalizeSlug(m.id) === slug);
+        const title =
+          OFFER_TITLE_OVERRIDES[slug] ||
+          (exactOffer && !exactOffer.fromTurmas ? getOfferDisplayName(exactOffer, slug) : null) ||
+          exactMateria?.nome ||
+          humanizeSlug(slug);
         return {
-          title: OFFER_TITLE_OVERRIDES[slug] || humanizeSlug(slug),
-          offers: prefixedOffers,
+          title,
+          offers: combined,
           primarySlug: slug,
-          isGrouped: prefixedOffers.length > 1,
-        };
-      }
-
-      // 4. Fallback: turmas que referenciam diretamente esse ofertaId (mesmo sem registro na tabela ofertas)
-      const directTurma = turmas.find(
-        (t) => t && t.ativo !== false && normalizeSlug(t.ofertaId) === slug
-      );
-      if (directTurma) {
-        return {
-          title: OFFER_TITLE_OVERRIDES[slug] || humanizeSlug(slug),
-          offers: [{ id: directTurma.ofertaId, nome: humanizeSlug(slug), ativo: true }],
-          primarySlug: slug,
-          isGrouped: false,
+          isGrouped: combined.length > 1,
         };
       }
 
       return {
         title: OFFER_TITLE_OVERRIDES[slug] || humanizeSlug(slug) || "Turmas",
-        offers: [{ id: slug, nome: humanizeSlug(slug), ativo: true }],
+        offers: [{ id: slug, nome: OFFER_TITLE_OVERRIDES[slug] || humanizeSlug(slug), ativo: true }],
         primarySlug: slug,
         isGrouped: false,
         notFoundInCatalog: true,
@@ -586,7 +663,7 @@
       const slug = resolveAlias(materiaParam);
       const matchingMateria = materias.find((m) => normalizeSlug(m.id) === slug);
       if (matchingMateria) {
-        const linked = collectOffersForMateria(matchingMateria, ofertas);
+        const linked = collectOffersForMateria(matchingMateria, effectiveOffers);
         return {
           title: OFFER_TITLE_OVERRIDES[slug] || matchingMateria.nome,
           offers: linked.length > 0 ? linked : [{ id: matchingMateria.id, nome: matchingMateria.nome, ativo: true }],
@@ -608,19 +685,22 @@
       (Array.isArray(materia.ofertaIds) ? materia.ofertaIds : []).map(normalizeSlug)
     );
 
-    const matched = ofertas.filter((o) => {
-      if (!o || o.ativo === false) return false;
+    const matchedBySlug = new Map();
+    ofertas.forEach((o) => {
+      if (!o || o.ativo === false) return;
       const oSlug = normalizeSlug(o.id);
       const oMatSlug = normalizeSlug(o.materiaId);
-      return oMatSlug === matSlug || listedIds.has(oSlug) || oSlug === matSlug;
+      if (
+        oMatSlug === matSlug ||
+        listedIds.has(oSlug) ||
+        oSlug === matSlug ||
+        oSlug.startsWith(`${matSlug}-`)
+      ) {
+        matchedBySlug.set(oSlug, o);
+      }
     });
 
-    if (matched.length > 0) return matched;
-
-    return ofertas.filter((o) => {
-      if (!o || o.ativo === false) return false;
-      return normalizeSlug(o.id).startsWith(`${matSlug}-`);
-    });
+    return Array.from(matchedBySlug.values());
   }
 
   function renderTurmasTable(data, selection) {

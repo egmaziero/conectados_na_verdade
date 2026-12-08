@@ -3231,7 +3231,11 @@
     document.getElementById('modal-turma-title').textContent = isNew ? (duplicate ? 'Duplicar Turma' : 'Nova Turma') : 'Editar Turma';
 
     const selOferta = document.getElementById('turma-form-oferta');
-    selOferta.innerHTML = (state.data.ofertas || []).map(o => `<option value="${o.id}">${o.nome}</option>`).join('');
+    const ofertaOptions = (state.data.ofertas || []).map(o => `<option value="${utils.escapeHtml(o.id)}">${utils.escapeHtml(o.nome)}</option>`);
+    if (turma && turma.ofertaId && !(state.data.ofertas || []).some(o => o.id === turma.ofertaId)) {
+      ofertaOptions.unshift(`<option value="${utils.escapeHtml(turma.ofertaId)}">${utils.escapeHtml(turma.ofertaId)} (atual)</option>`);
+    }
+    selOferta.innerHTML = ofertaOptions.join('');
 
     const selProf = document.getElementById('turma-form-professor');
     selProf.innerHTML = (state.data.professores || []).map(p => `<option value="${p.id}">${p.tratamento} ${p.nome}</option>`).join('');
@@ -4101,7 +4105,13 @@
     if (!state.data.materias) state.data.materias = [];
 
     if (state.editingMateriaIndex !== null) {
+      const oldId = oldM.id;
       state.data.materias[state.editingMateriaIndex] = mObj;
+      if (oldId && oldId !== id && Array.isArray(state.data.ofertas)) {
+        state.data.ofertas.forEach(o => {
+          if (o && o.materiaId === oldId) o.materiaId = id;
+        });
+      }
     } else {
       state.data.materias.push(mObj);
     }
@@ -4155,7 +4165,14 @@
     if (!state.data.ofertas) state.data.ofertas = [];
 
     if (state.editingOfertaIndex !== null) {
+      const oldO = state.data.ofertas[state.editingOfertaIndex] || {};
+      const oldId = oldO.id;
       state.data.ofertas[state.editingOfertaIndex] = oObj;
+      if (oldId && oldId !== id && Array.isArray(state.data.turmas)) {
+        state.data.turmas.forEach(t => {
+          if (t && t.ofertaId === oldId) t.ofertaId = id;
+        });
+      }
     } else {
       state.data.ofertas.push(oObj);
     }
