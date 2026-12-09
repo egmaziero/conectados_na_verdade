@@ -269,7 +269,7 @@ INSERT INTO `depoimentos` (`professor_id`, `materia`, `tipo`, `autor`, `autor_de
 
 -- 8. Séries
 DELETE FROM `series`;
-INSERT INTO `series` (`id`, `nome`, `idade_min`, `idade_max`, `observacao`, `rota`, `encontros_json`, `ordem`) VALUES ('3-ano', '3º ano', 7, 9, 'crianças alfabetizadas', 'horarios.html?serie=3-ano', '[{"dia":1,"horaInicio":"08:30","materiaId":"historia","duracaoMinutos":120},{"dia":4,"horaInicio":"08:30","status":"sem-aula"},{"dia":1,"horaInicio":"15:30","ofertaId":"ingles","rotulo":"Inglês I","duracaoMinutos":30}]', 0);
+INSERT INTO `series` (`id`, `nome`, `idade_min`, `idade_max`, `observacao`, `rota`, `encontros_json`, `ordem`) VALUES ('3-ano', '3º ano', 7, 9, 'crianças alfabetizadas', 'horarios.html?serie=3-ano', '[]', 0);
 
 -- 9. Programas
 DELETE FROM `site_programas`;

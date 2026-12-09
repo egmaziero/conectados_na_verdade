@@ -3,12 +3,14 @@
  * Renderização dinâmica da grade de horários por série (1º, 3º, 5º, 7º, 9º ano e Adultos)
  * a partir do banco de dados MySQL via api/site-data.php (site-data-loader.js).
  *
- * Modelo híbrido:
+ * Modelo baseado em `turmas`:
  *  1. Deriva automaticamente as matérias curriculares ativas da tabela `turmas`
- *     vinculadas à série selecionada.
- *  2. Mescla ajustes/blocos da tabela `series` (`encontros`), quando cadastrados.
- *  3. Aplica blocos complementares padrão (Inglês e Opções de Aulas Extras) caso
- *     não tenham sido sobrescritos em `series`.
+ *     (com oferta ativa) vinculadas à série selecionada; em Adultos, inclui todas
+ *     as ofertas ativas voltadas a adolescentes/adultos (exceto tutoria).
+ *  2. Não injeta blocos legados de `series.encontros`, evitando aulas fantasma
+ *     inexistentes em `turmas` (a tabela `series` fornece apenas metadados da série).
+ *  3. Aplica blocos complementares padrão (Inglês e Opções de Aulas Extras) nas
+ *     séries escolares, quando configurados.
  *  4. Gera dinamicamente as colunas de dias da semana de acordo com os dias
  *     efetivamente presentes nos dados do banco.
  *  5. Links apontam dinamicamente para a página unificada de turmas (`turmas.html?oferta=...` ou `turmas.html?extras=1`).
@@ -33,20 +35,6 @@
     "geografia",
     "ciencias",
     "quimica-fisica",
-  ]);
-
-  const EXTRA_OFFERS = new Set([
-    "aprendendo-palavra",
-    "astronomia-e-fe",
-    "clube-leitura",
-    "clube-adao",
-    "clube-eva",
-    "espanhol",
-    "hebraico",
-    "latim",
-    "musica",
-    "robotica",
-    "xadrez",
   ]);
 
   const DYNAMIC_EXTRA_COLOR_CLASSES = [
@@ -526,28 +514,24 @@
 
   /**
    * Extrai os anos escolares explicitamente citados em um texto como
-   * "5º ano", "Adicional ao 7º ano" ou "3º e 5ºano", ignorando faixas de idade
-   * ("5 a 7 anos") e intervalos genéricos ("2º a 5º ano").
+   * "5º ano", "Adicional ao 7º ano", "3º e 5ºano" ou "3º, 5º e 7º ano",
+   * ignorando faixas de idade ("5 a 7 anos") e intervalos genéricos ("2º a 5º ano").
    */
   function extractExplicitGrades(text) {
     if (!text) return [];
     const str = String(text);
     const grades = new Set();
 
-    if (/\d+\s*[ºo°]\s+a\s+\d+\s*[ºo°]\s*ano/i.test(str)) {
+    if (/\d+\s*[ºo°]\s+a\s+\d+\s*[ºo°]\s*anos?\b/i.test(str)) {
       return [];
     }
 
-    const compoundRe = /(\d{1,2})\s*[ºo°]\s*e\s*(\d{1,2})\s*[ºo°]\s*ano/gi;
+    const listRe =
+      /((?:\d{1,2}\s*[ºo°]\s*(?:,|\/|\be\b)\s*)*\d{1,2}\s*[ºo°])\s*anos?\b/gi;
     let m;
-    while ((m = compoundRe.exec(str)) !== null) {
-      grades.add(parseInt(m[1], 10));
-      grades.add(parseInt(m[2], 10));
-    }
-
-    const simpleRe = /(\d{1,2})\s*[ºo°]\s*ano\b/gi;
-    while ((m = simpleRe.exec(str)) !== null) {
-      grades.add(parseInt(m[1], 10));
+    while ((m = listRe.exec(str)) !== null) {
+      const nums = m[1].match(/\d{1,2}/g) || [];
+      nums.forEach((n) => grades.add(parseInt(n, 10)));
     }
 
     return Array.from(grades);
@@ -556,8 +540,17 @@
   function normalizeTimeKey(rawTime) {
     const val = String(rawTime || "").trim().toUpperCase();
     if (!val) return "";
-    if (val === "GRAV" || val === "GRAVADA" || val === "GRAVADO") {
+    const plain = val.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    if (
+      plain === "GRAV" ||
+      plain === "GRAVADA" ||
+      plain === "GRAVADO" ||
+      plain === "GRAVACAO"
+    ) {
       return "GRAV";
+    }
+    if (plain === "AO VIVO" || plain === "AOVIVO") {
+      return "AO VIVO";
     }
     const m = val.match(/^(\d{1,2}):(\d{2})$/);
     if (m) {
@@ -568,6 +561,7 @@
 
   function formatTimeDisplay(timeKey) {
     if (timeKey === "GRAV") return "GRAV";
+    if (timeKey === "AO VIVO") return "AO VIVO";
     const m = String(timeKey).match(/^0(\d:\d{2})$/);
     return m ? m[1] : timeKey;
   }
@@ -575,6 +569,9 @@
   function getTimeSortValue(timeKey) {
     if (timeKey === "GRAV") {
       return 14 * 60;
+    }
+    if (timeKey === "AO VIVO") {
+      return 14 * 60 + 30;
     }
     const m = String(timeKey).match(/^(\d{2}):(\d{2})$/);
     if (m) {
@@ -693,7 +690,6 @@
 
   function buildScheduleForSerie(serie, data) {
     const slots = new Map(); // key: `${timeKey}|${day}` -> Entry[]
-    const hiddenKeys = new Set(); // `${timeKey}|${day}|${offerId || "*"}`
 
     const addSlotEntry = (timeKey, day, entry) => {
       const normalizedTime = normalizeTimeKey(timeKey);
@@ -719,36 +715,31 @@
       }
     };
 
-    // 1. Regras de ocultação na tabela `series`, se houver
-    const dbEncontros = Array.isArray(serie.dbRecord?.encontros)
-      ? serie.dbRecord.encontros
-      : [];
-
-    dbEncontros.forEach((enc) => {
-      if (!enc || enc.status !== "ocultar") return;
-      const tKey = normalizeTimeKey(enc.horaInicio);
-      const days = Array.isArray(enc.dias)
-        ? enc.dias
-        : enc.dia != null
-          ? [enc.dia]
-          : [];
-      const offerKey = String(enc.ofertaId || enc.materiaId || "*").toLowerCase();
-      days.forEach((d) => {
-        hiddenKeys.add(`${tKey}|${parseInt(d, 10)}|${offerKey}`);
-      });
+    const ofertasById = new Map();
+    (data?.ofertas || []).forEach((oferta) => {
+      const id = String(oferta?.id || "").trim().toLowerCase();
+      if (id) {
+        ofertasById.set(id, oferta);
+      }
     });
 
-    // 2. Deriva automaticamente a partir das turmas ativas do banco (`data.turmas`)
+    // 1. Deriva exclusivamente a partir das turmas ativas do banco (`data.turmas`)
+    //    com oferta ativa. Para séries escolares (1º–9º), considera apenas matérias
+    //    curriculares (allowlist), evitando vazamento de aulas extras na grade.
     const allTurmas = Array.isArray(data?.turmas) ? data.turmas : [];
     const activeTurmas = allTurmas.filter((t) => t && t.ativo !== false);
 
     activeTurmas.forEach((turma) => {
-      const ofertaId = String(turma.ofertaId || "").toLowerCase();
+      const ofertaId = String(turma.ofertaId || "").trim().toLowerCase();
       if (!ofertaId || ofertaId === "tutoria") return;
 
-      const isCurricular = CURRICULAR_OFFERS.has(ofertaId);
-      const isExtra = EXTRA_OFFERS.has(ofertaId);
-      const isIngles = ofertaId === "ingles";
+      const offerRecord = ofertasById.get(ofertaId);
+      if (offerRecord && offerRecord.ativo === false) return;
+
+      const materiaId = String(offerRecord?.materiaId || "").trim().toLowerCase();
+      const isCurricular =
+        CURRICULAR_OFFERS.has(ofertaId) ||
+        (Boolean(materiaId) && CURRICULAR_OFFERS.has(materiaId));
       const matchesGrade = turmaMatchesGrade(turma, serie);
       const hasDays = Array.isArray(turma.dias) && turma.dias.length > 0;
       const timeKey = normalizeTimeKey(turma.horaInicio);
@@ -757,19 +748,13 @@
         hasDays &&
         Boolean(timeKey) &&
         matchesGrade &&
-        (serie.isAdultos || isCurricular || (!isExtra && !isIngles));
+        (serie.isAdultos || isCurricular);
 
       if (!shouldIncludeFromTurmas) return;
 
       const meta = getOfferMeta(ofertaId, data);
       turma.dias.forEach((day) => {
         const dayInt = parseInt(day, 10);
-        if (
-          hiddenKeys.has(`${timeKey}|${dayInt}|*`) ||
-          hiddenKeys.has(`${timeKey}|${dayInt}|${ofertaId}`)
-        ) {
-          return;
-        }
         addSlotEntry(timeKey, dayInt, {
           turmaId: turma.id,
           ofertaId: meta.id,
@@ -782,59 +767,7 @@
       });
     });
 
-    // 3. Mescla encontros/blocos da tabela `series` (`series.encontros`)
-    dbEncontros.forEach((enc) => {
-      if (!enc || enc.status === "ocultar") return;
-      const timeKey = normalizeTimeKey(enc.horaInicio);
-      const days = Array.isArray(enc.dias)
-        ? enc.dias
-        : enc.dia != null
-          ? [enc.dia]
-          : [];
-      if (!timeKey || days.length === 0) return;
-
-      if (enc.status === "sem-aula") {
-        days.forEach((day) => {
-          const dayInt = parseInt(day, 10);
-          const key = `${timeKey}|${dayInt}`;
-          if (enc.substituir) {
-            slots.set(key, []);
-          }
-          if (!slots.has(key) || slots.get(key).length === 0) {
-            addSlotEntry(timeKey, dayInt, {
-              ofertaId: "sem-aula",
-              label: enc.rotulo || "SEM AULA",
-              cssClass: "class-sem-aula",
-              durationMinutes: 0,
-              route: null,
-              status: "sem-aula",
-            });
-          }
-        });
-        return;
-      }
-
-      const offerKey = enc.ofertaId || enc.materiaId || "extra";
-      const meta = getOfferMeta(offerKey, data);
-      days.forEach((day) => {
-        const dayInt = parseInt(day, 10);
-        const key = `${timeKey}|${dayInt}`;
-        if (enc.substituir) {
-          slots.set(key, []);
-        }
-        addSlotEntry(timeKey, dayInt, {
-          ofertaId: meta.id,
-          label: enc.rotulo || meta.label,
-          cssClass: enc.corClasse || meta.cssClass,
-          durationMinutes: enc.duracaoMinutos ?? 0,
-          route: resolveDynamicRoute(enc.rota, meta.id) || meta.route,
-          status: "aula",
-        });
-      });
-    });
-
-    // 4. Blocos complementares padrão (Inglês e Opções de Aulas Extras) quando não
-    //    forem substituídos pela tabela `series`
+    // 2. Blocos complementares padrão (Inglês e Opções de Aulas Extras) nas séries escolares
     const hasInglesInSchedule = Array.from(slots.values()).some((list) =>
       list.some((e) => e.ofertaId === "ingles")
     );
@@ -865,7 +798,7 @@
       });
     }
 
-    // 5. Extrai dias e horários efetivamente presentes (colunas 100% dinâmicas)
+    // 3. Extrai dias e horários efetivamente presentes (colunas 100% dinâmicas)
     const daysSet = new Set();
     const timesSet = new Set();
     slots.forEach((entries, key) => {
