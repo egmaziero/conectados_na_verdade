@@ -108,6 +108,7 @@ CREATE TABLE IF NOT EXISTS `turmas` (
   `publico_rotulo` VARCHAR(255) DEFAULT NULL,
   `hora_inicio` VARCHAR(10) DEFAULT NULL,
   `dias_json` VARCHAR(100) DEFAULT NULL,
+  `series_json` VARCHAR(255) DEFAULT NULL,
   `duracao_minutos` SMALLINT UNSIGNED DEFAULT NULL,
   `preco_centavos` INT UNSIGNED DEFAULT NULL,
   `ativo` TINYINT(1) NOT NULL DEFAULT 1,

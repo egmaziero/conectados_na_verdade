@@ -3,17 +3,14 @@
  * Renderização dinâmica da grade de horários por série (1º, 3º, 5º, 7º, 9º ano e Adultos)
  * a partir do banco de dados MySQL via api/site-data.php (site-data-loader.js).
  *
- * Modelo baseado em `turmas`:
- *  1. Deriva automaticamente as matérias curriculares ativas da tabela `turmas`
- *     (com oferta ativa) vinculadas à série selecionada; em Adultos, inclui todas
- *     as ofertas ativas voltadas a adolescentes/adultos (exceto tutoria).
- *  2. Não injeta blocos legados de `series.encontros`, evitando aulas fantasma
- *     inexistentes em `turmas` (a tabela `series` fornece apenas metadados da série).
- *  3. Aplica blocos complementares padrão (Inglês e Opções de Aulas Extras) nas
- *     séries escolares, quando configurados.
- *  4. Gera dinamicamente as colunas de dias da semana de acordo com os dias
- *     efetivamente presentes nos dados do banco.
- *  5. Links apontam dinamicamente para a página unificada de turmas (`turmas.html?oferta=...` ou `turmas.html?extras=1`).
+ * Modelo 100% explícito (`turmas.series`):
+ *  1. Exibe na grade de cada série exclusivamente as turmas ativas (com oferta ativa,
+ *     horário e dias definidos) explicitamente vinculadas àquela série via `turma.series`
+ *     (`turmas.series_json` no MySQL, editável no painel administrativo).
+ *  2. Zero adivinhação por texto/regex e zero blocos fixos (hardcoded) de Inglês ou
+ *     Aulas Extras — a grade reflete fielmente o que estiver configurado no banco.
+ *  3. Gera dinamicamente as colunas de dias da semana conforme os dias presentes.
+ *  4. Links apontam dinamicamente para a página unificada de turmas (`turmas.html?oferta=...`).
  */
 (() => {
   "use strict";
@@ -27,15 +24,6 @@
     6: "Sábado",
     7: "Domingo",
   };
-
-  const CURRICULAR_OFFERS = new Set([
-    "portugues",
-    "matematica",
-    "historia",
-    "geografia",
-    "ciencias",
-    "quimica-fisica",
-  ]);
 
   const DYNAMIC_EXTRA_COLOR_CLASSES = [
     "class-extra-1",
@@ -245,37 +233,10 @@
   const DEFAULT_SERIES = [
     {
       id: "1-ano",
-      gradeNum: 1,
       nome: "1º ano",
       idadeMin: 5,
       idadeMax: 7,
       observacao: "",
-      defaultBlocks: [
-        {
-          horaInicio: "13:30",
-          dias: [1, 2, 3, 4],
-          ofertaId: "ingles",
-          rotulo: "Inglês",
-          duracaoMinutos: 30,
-          rota: "turmas.html?oferta=ingles",
-        },
-        {
-          horaInicio: "16:00",
-          dias: [1, 2, 3, 4],
-          ofertaId: "extra",
-          rotulo: "Opções de Aulas Extras",
-          duracaoMinutos: 60,
-          rota: "turmas.html?extras=1",
-        },
-        {
-          horaInicio: "17:00",
-          dias: [1, 2, 3, 4],
-          ofertaId: "extra",
-          rotulo: "Opções de Aulas Extras",
-          duracaoMinutos: 60,
-          rota: "turmas.html?extras=1",
-        },
-      ],
       ctas: [
         {
           href: "https://www.canva.com/design/DAGmIx3CclY/yB0jqZdogY0ltN6B5nk-ow/view#6",
@@ -289,37 +250,10 @@
     },
     {
       id: "3-ano",
-      gradeNum: 3,
       nome: "3º ano",
       idadeMin: 7,
       idadeMax: 9,
       observacao: "crianças alfabetizadas",
-      defaultBlocks: [
-        {
-          horaInicio: "08:00",
-          dias: [1, 2, 3, 4],
-          ofertaId: "ingles",
-          rotulo: "Inglês",
-          duracaoMinutos: 30,
-          rota: "turmas.html?oferta=ingles",
-        },
-        {
-          horaInicio: "16:00",
-          dias: [1, 2, 3, 4],
-          ofertaId: "extra",
-          rotulo: "Opções de Aulas Extras",
-          duracaoMinutos: 60,
-          rota: "turmas.html?extras=1",
-        },
-        {
-          horaInicio: "17:00",
-          dias: [1, 2, 3, 4],
-          ofertaId: "extra",
-          rotulo: "Opções de Aulas Extras",
-          duracaoMinutos: 60,
-          rota: "turmas.html?extras=1",
-        },
-      ],
       ctas: [
         {
           href: "https://www.canva.com/design/DAGmIx3CclY/yB0jqZdogY0ltN6B5nk-ow/view#8",
@@ -333,37 +267,10 @@
     },
     {
       id: "5-ano",
-      gradeNum: 5,
       nome: "5º ano",
       idadeMin: 9,
       idadeMax: 11,
       observacao: "",
-      defaultBlocks: [
-        {
-          horaInicio: "08:00",
-          dias: [1, 2, 3, 4],
-          ofertaId: "ingles",
-          rotulo: "Inglês",
-          duracaoMinutos: 30,
-          rota: "turmas.html?oferta=ingles",
-        },
-        {
-          horaInicio: "16:00",
-          dias: [1, 2, 3, 4],
-          ofertaId: "extra",
-          rotulo: "Opções de Aulas Extras",
-          duracaoMinutos: 60,
-          rota: "turmas.html?extras=1",
-        },
-        {
-          horaInicio: "17:00",
-          dias: [1, 2, 3, 4],
-          ofertaId: "extra",
-          rotulo: "Opções de Aulas Extras",
-          duracaoMinutos: 60,
-          rota: "turmas.html?extras=1",
-        },
-      ],
       ctas: [
         {
           href: "https://www.canva.com/design/DAGmIx3CclY/yB0jqZdogY0ltN6B5nk-ow/view#10",
@@ -377,37 +284,10 @@
     },
     {
       id: "7-ano",
-      gradeNum: 7,
       nome: "7º ano",
       idadeMin: 11,
       idadeMax: 13,
       observacao: "",
-      defaultBlocks: [
-        {
-          horaInicio: "08:00",
-          dias: [1, 2, 3, 4],
-          ofertaId: "ingles",
-          rotulo: "Inglês",
-          duracaoMinutos: 30,
-          rota: "turmas.html?oferta=ingles",
-        },
-        {
-          horaInicio: "16:00",
-          dias: [1, 2, 3, 4],
-          ofertaId: "extra",
-          rotulo: "Opções de Aulas Extras",
-          duracaoMinutos: 60,
-          rota: "turmas.html?extras=1",
-        },
-        {
-          horaInicio: "17:00",
-          dias: [1, 2, 3, 4],
-          ofertaId: "extra",
-          rotulo: "Opções de Aulas Extras",
-          duracaoMinutos: 60,
-          rota: "turmas.html?extras=1",
-        },
-      ],
       ctas: [
         {
           href: "https://www.canva.com/design/DAGmIx3CclY/yB0jqZdogY0ltN6B5nk-ow/view#15",
@@ -421,37 +301,10 @@
     },
     {
       id: "9-ano",
-      gradeNum: 9,
       nome: "9º ano",
       idadeMin: 13,
       idadeMax: 16,
       observacao: "",
-      defaultBlocks: [
-        {
-          horaInicio: "08:00",
-          dias: [1, 2, 3, 4],
-          ofertaId: "ingles",
-          rotulo: "Inglês",
-          duracaoMinutos: 30,
-          rota: "turmas.html?oferta=ingles",
-        },
-        {
-          horaInicio: "16:00",
-          dias: [1, 2, 3, 4],
-          ofertaId: "extra",
-          rotulo: "Opções de Aulas Extras",
-          duracaoMinutos: 60,
-          rota: "turmas.html?extras=1",
-        },
-        {
-          horaInicio: "17:00",
-          dias: [1, 2, 3, 4],
-          ofertaId: "extra",
-          rotulo: "Opções de Aulas Extras",
-          duracaoMinutos: 60,
-          rota: "turmas.html?extras=1",
-        },
-      ],
       ctas: [
         {
           href: "https://www.canva.com/design/DAGmIx3CclY/yB0jqZdogY0ltN6B5nk-ow/view#17",
@@ -465,7 +318,6 @@
     },
     {
       id: "adultos",
-      gradeNum: null,
       isAdultos: true,
       nome: "Adultos",
       kickerLabel: "Adolescentes e Adultos",
@@ -473,7 +325,6 @@
       idadeMin: null,
       idadeMax: null,
       observacao: "",
-      defaultBlocks: [],
       ctas: [],
     },
   ];
@@ -505,36 +356,6 @@
       return "adultos";
     }
     return slug;
-  }
-
-  function extractGradeNumFromId(serieId) {
-    const m = String(serieId || "").match(/(\d{1,2})/);
-    return m ? parseInt(m[1], 10) : null;
-  }
-
-  /**
-   * Extrai os anos escolares explicitamente citados em um texto como
-   * "5º ano", "Adicional ao 7º ano", "3º e 5ºano" ou "3º, 5º e 7º ano",
-   * ignorando faixas de idade ("5 a 7 anos") e intervalos genéricos ("2º a 5º ano").
-   */
-  function extractExplicitGrades(text) {
-    if (!text) return [];
-    const str = String(text);
-    const grades = new Set();
-
-    if (/\d+\s*[ºo°]\s+a\s+\d+\s*[ºo°]\s*anos?\b/i.test(str)) {
-      return [];
-    }
-
-    const listRe =
-      /((?:\d{1,2}\s*[ºo°]\s*(?:,|\/|\be\b)\s*)*\d{1,2}\s*[ºo°])\s*anos?\b/gi;
-    let m;
-    while ((m = listRe.exec(str)) !== null) {
-      const nums = m[1].match(/\d{1,2}/g) || [];
-      nums.forEach((n) => grades.add(parseInt(n, 10)));
-    }
-
-    return Array.from(grades);
   }
 
   function normalizeTimeKey(rawTime) {
@@ -590,19 +411,49 @@
     return `${hours}h${String(rem).padStart(2, "0")}`;
   }
 
+  function resolveColorClass(offerKey, offerFromDb) {
+    const key = String(offerKey || "").trim().toLowerCase();
+    const matKey = String(offerFromDb?.materiaId || "").trim().toLowerCase();
+    const direct =
+      OFFER_DISPLAY[key]?.cssClass ||
+      OFFER_DISPLAY[matKey]?.cssClass ||
+      null;
+    if (direct) return direct;
+
+    const plain = `${key} ${matKey}`
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+    if (plain.includes("ingles")) return "class-english";
+    if (plain.includes("portugues")) return "class-portuguese";
+    if (plain.includes("matematica")) return "class-math";
+    if (plain.includes("historia")) return "class-history";
+    if (plain.includes("geografia")) return "class-geography";
+    if (plain.includes("ciencia")) return "class-science";
+    if (plain.includes("quimica") || plain.includes("fisica")) return "class-physics";
+    if (plain.includes("espanhol")) return "class-espanhol";
+    if (plain.includes("hebraico")) return "class-hebraico";
+    if (plain.includes("musica")) return "class-extra-8";
+    if (plain.includes("astronomia") || plain.includes("the-maker") || plain.includes("logica")) {
+      return "class-extra-4";
+    }
+    if (plain.includes("xadrez") || plain.includes("book-club") || plain.includes("leitura")) {
+      return "class-extra-6";
+    }
+    if (plain.includes("tutoria") || plain.includes("turoria")) return "class-tutoring";
+    return pickDynamicColorClass(offerFromDb?.id || key || "extra");
+  }
+
   function getOfferMeta(offerKey, data) {
     const key = String(offerKey || "").trim().toLowerCase();
     const offerFromDb = (data?.ofertas || []).find(
-      (o) =>
-        String(o.id || "").toLowerCase() === key ||
-        String(o.materiaId || "").toLowerCase() === key
+      (o) => String(o.id || "").trim().toLowerCase() === key
     );
     const resolvedId = offerFromDb?.id || key || "extra";
     const preset = OFFER_DISPLAY[key] || OFFER_DISPLAY[offerFromDb?.id] || null;
     return {
       id: resolvedId,
       label: preset?.label || offerFromDb?.nome || key || "Aula",
-      cssClass: preset?.cssClass || pickDynamicColorClass(resolvedId),
+      cssClass: resolveColorClass(key, offerFromDb),
       route: resolveDynamicRoute(offerFromDb?.rota || preset?.defaultRoute, resolvedId),
     };
   }
@@ -636,13 +487,11 @@
       } else {
         byId.set(id, {
           id,
-          gradeNum: extractGradeNumFromId(id),
           isAdultos: id === "adultos",
           nome: dbSerie.nome || id,
           idadeMin: dbSerie.idadeMin ?? null,
           idadeMax: dbSerie.idadeMax ?? null,
           observacao: dbSerie.observacao || "",
-          defaultBlocks: [],
           ctas: Array.isArray(dbSerie.ctas) ? dbSerie.ctas : [],
           dbRecord: dbSerie,
         });
@@ -652,40 +501,11 @@
     return Array.from(byId.values());
   }
 
-  function isAdultosAudienceText(text) {
-    if (!text) return false;
-    const normalized = String(text)
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "");
-    return /\b(adultos?|adolescentes?)\b/i.test(normalized);
-  }
-
-  function turmaMatchesGrade(turma, serie) {
-    const pub = turma.publico || {};
-
-    if (serie.isAdultos) {
-      if (isAdultosAudienceText(pub.rotulo) || isAdultosAudienceText(pub.nivel)) {
-        return true;
-      }
-      const idadeMin = pub.idadeMin != null ? Number(pub.idadeMin) : null;
-      const idadeMax = pub.idadeMax != null ? Number(pub.idadeMax) : null;
-      if (
-        (Number.isFinite(idadeMin) && idadeMin >= 16) ||
-        (Number.isFinite(idadeMax) && idadeMax >= 18)
-      ) {
-        return true;
-      }
+  function turmaMatchesSerie(turma, serie) {
+    if (!Array.isArray(turma?.series) || turma.series.length === 0) {
       return false;
     }
-
-    const gradesFromNivel = extractExplicitGrades(pub.nivel);
-    const gradesFromRotulo = extractExplicitGrades(pub.rotulo);
-    const explicitGrades = Array.from(new Set([...gradesFromNivel, ...gradesFromRotulo]));
-
-    if (explicitGrades.length > 0) {
-      return serie.gradeNum != null && explicitGrades.includes(serie.gradeNum);
-    }
-    return false;
+    return turma.series.some((s) => normalizeSerieId(s) === serie.id);
   }
 
   function buildScheduleForSerie(serie, data) {
@@ -693,7 +513,8 @@
 
     const addSlotEntry = (timeKey, day, entry) => {
       const normalizedTime = normalizeTimeKey(timeKey);
-      const dayInt = parseInt(day, 10);
+      let dayInt = parseInt(day, 10);
+      if (dayInt === 0) dayInt = 7;
       if (!normalizedTime || !Number.isInteger(dayInt) || dayInt < 1 || dayInt > 7) {
         return;
       }
@@ -723,34 +544,22 @@
       }
     });
 
-    // 1. Deriva exclusivamente a partir das turmas ativas do banco (`data.turmas`)
-    //    com oferta ativa. Para séries escolares (1º–9º), considera apenas matérias
-    //    curriculares (allowlist), evitando vazamento de aulas extras na grade.
+    // 1. Exibe exclusivamente as turmas ativas explicitamente vinculadas à série
+    //    via `turma.series` (`turmas.series_json` no MySQL), com oferta ativa,
+    //    dias da semana e horário preenchidos.
     const allTurmas = Array.isArray(data?.turmas) ? data.turmas : [];
     const activeTurmas = allTurmas.filter((t) => t && t.ativo !== false);
 
     activeTurmas.forEach((turma) => {
       const ofertaId = String(turma.ofertaId || "").trim().toLowerCase();
-      if (!ofertaId || ofertaId === "tutoria") return;
+      if (!ofertaId) return;
 
       const offerRecord = ofertasById.get(ofertaId);
       if (offerRecord && offerRecord.ativo === false) return;
 
-      const materiaId = String(offerRecord?.materiaId || "").trim().toLowerCase();
-      const isCurricular =
-        CURRICULAR_OFFERS.has(ofertaId) ||
-        (Boolean(materiaId) && CURRICULAR_OFFERS.has(materiaId));
-      const matchesGrade = turmaMatchesGrade(turma, serie);
       const hasDays = Array.isArray(turma.dias) && turma.dias.length > 0;
       const timeKey = normalizeTimeKey(turma.horaInicio);
-
-      const shouldIncludeFromTurmas =
-        hasDays &&
-        Boolean(timeKey) &&
-        matchesGrade &&
-        (serie.isAdultos || isCurricular);
-
-      if (!shouldIncludeFromTurmas) return;
+      if (!hasDays || !timeKey || !turmaMatchesSerie(turma, serie)) return;
 
       const meta = getOfferMeta(ofertaId, data);
       turma.dias.forEach((day) => {
@@ -767,38 +576,7 @@
       });
     });
 
-    // 2. Blocos complementares padrão (Inglês e Opções de Aulas Extras) nas séries escolares
-    const hasInglesInSchedule = Array.from(slots.values()).some((list) =>
-      list.some((e) => e.ofertaId === "ingles")
-    );
-    const hasExtrasInSchedule = Array.from(slots.values()).some((list) =>
-      list.some((e) => e.ofertaId === "extra" || e.ofertaId === "extras")
-    );
-
-    if (!serie.dbRecord?.ocultarBlocosPadrao && Array.isArray(serie.defaultBlocks)) {
-      serie.defaultBlocks.forEach((block) => {
-        if (block.ofertaId === "ingles" && hasInglesInSchedule) return;
-        if (
-          (block.ofertaId === "extra" || block.ofertaId === "extras") &&
-          hasExtrasInSchedule
-        ) {
-          return;
-        }
-        const meta = getOfferMeta(block.ofertaId, data);
-        block.dias.forEach((day) => {
-          addSlotEntry(block.horaInicio, day, {
-            ofertaId: meta.id,
-            label: block.rotulo || meta.label,
-            cssClass: meta.cssClass,
-            durationMinutes: block.duracaoMinutos,
-            route: resolveDynamicRoute(block.rota, meta.id) || meta.route,
-            status: "aula",
-          });
-        });
-      });
-    }
-
-    // 3. Extrai dias e horários efetivamente presentes (colunas 100% dinâmicas)
+    // 2. Extrai dias e horários efetivamente presentes (colunas 100% dinâmicas)
     const daysSet = new Set();
     const timesSet = new Set();
     slots.forEach((entries, key) => {

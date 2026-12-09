@@ -33,7 +33,7 @@
     currentVersion: null,
     hasUnsavedChanges: false,
     activeTab: 'dashboard',
-    filterTurmas: { search: '', oferta: '', professor: '', status: '' },
+    filterTurmas: { search: '', oferta: '', professor: '', serie: '', status: '' },
     filterProfessores: { search: '', status: '' },
     filterDepoimentos: { search: '', professor: '', tipo: '' },
     filterMedia: { search: '', type: 'all', folder: '', usage: '', sort: 'path', view: 'grid' },
@@ -981,6 +981,35 @@
     }
   }
 
+  const DEFAULT_SERIES_OPTIONS = [
+    { id: '1-ano', label: '1º ano' },
+    { id: '3-ano', label: '3º ano' },
+    { id: '5-ano', label: '5º ano' },
+    { id: '7-ano', label: '7º ano' },
+    { id: '9-ano', label: '9º ano' },
+    { id: 'adultos', label: 'Adultos' }
+  ];
+
+  function getAvailableSeriesOptions() {
+    const byId = new Map();
+    DEFAULT_SERIES_OPTIONS.forEach(s => byId.set(s.id, { ...s }));
+    (state.data?.series || []).forEach(s => {
+      const id = String(s?.id || '').trim();
+      if (!id) return;
+      if (byId.has(id)) {
+        if (s.nome) byId.get(id).label = String(s.nome);
+      } else {
+        byId.set(id, { id, label: String(s.nome || id) });
+      }
+    });
+    return Array.from(byId.values());
+  }
+
+  function getSerieLabel(serieId) {
+    const found = getAvailableSeriesOptions().find(s => s.id === serieId);
+    return found ? found.label : serieId;
+  }
+
   // =========================================================================
   // ABA 2: TURMAS
   // =========================================================================
@@ -992,12 +1021,15 @@
 
     populateTurmaFilterSelects();
 
-    const { search, oferta, professor, status } = state.filterTurmas;
+    const { search, oferta, professor, serie, status } = state.filterTurmas;
     const searchLower = search.toLowerCase();
 
     const filtered = (data.turmas || []).map((t, idx) => ({ ...t, originalIndex: idx })).filter(t => {
       if (oferta && t.ofertaId !== oferta) return false;
       if (professor && t.professorId !== professor) return false;
+      const turmaSeries = Array.isArray(t.series) ? t.series : [];
+      if (serie === '__none__' && turmaSeries.length > 0) return false;
+      if (serie && serie !== '__none__' && !turmaSeries.includes(serie)) return false;
       if (status === 'ativo' && !t.ativo) return false;
       if (status === 'inativo' && t.ativo) return false;
       if (search) {
@@ -1005,7 +1037,8 @@
         const profName = prof ? prof.nome.toLowerCase() : '';
         const nivel = t.publico?.nivel?.toLowerCase() || '';
         const id = t.id.toLowerCase();
-        if (!profName.includes(searchLower) && !nivel.includes(searchLower) && !id.includes(searchLower)) {
+        const seriesText = turmaSeries.map(getSerieLabel).join(' ').toLowerCase();
+        if (!profName.includes(searchLower) && !nivel.includes(searchLower) && !id.includes(searchLower) && !seriesText.includes(searchLower)) {
           return false;
         }
       }
@@ -1015,7 +1048,7 @@
     document.getElementById('turmas-count-label').textContent = `${filtered.length} turma(s) listada(s)`;
 
     if (filtered.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:32px; color:var(--text-dim);">Nenhuma turma encontrada com os filtros selecionados.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:32px; color:var(--text-dim);">Nenhuma turma encontrada com os filtros selecionados.</td></tr>`;
       return;
     }
 
@@ -1057,6 +1090,11 @@
         audioBadges += ' <span title="Informações adicionais configuradas">ℹ️</span>';
       }
 
+      const turmaSeries = Array.isArray(t.series) ? t.series : [];
+      const seriesHtml = turmaSeries.length > 0
+        ? turmaSeries.map(sId => `<span class="tag-badge serie-badge">${utils.escapeHtml(getSerieLabel(sId))}</span>`).join('')
+        : `<span style="font-size: 12px; color: var(--text-dim);">Não exibida</span>`;
+
       return `
         <tr>
           <td>
@@ -1065,6 +1103,7 @@
           </td>
           <td>${profName}</td>
           <td><span class="tag-badge">${publicoStr}</span></td>
+          <td>${seriesHtml}</td>
           <td>
             <strong>${t.horaInicio}</strong> (${t.duracaoMinutos || 30} min)<br>
             <span style="font-size: 12px; color: var(--text-muted);">${utils.formatDias(t.dias)}</span>
@@ -1089,6 +1128,7 @@
   function populateTurmaFilterSelects() {
     const selOferta = document.getElementById('filter-turma-oferta');
     const selProf = document.getElementById('filter-turma-professor');
+    const selSerie = document.getElementById('filter-turma-serie');
     if (!selOferta || !selProf || !state.data) return;
 
     if (selOferta.children.length <= 1) {
@@ -1098,6 +1138,11 @@
     if (selProf.children.length <= 1) {
       selProf.innerHTML = '<option value="">Todos os professores</option>' + 
         (state.data.professores || []).map(p => `<option value="${p.id}">${p.tratamento} ${p.nome}</option>`).join('');
+    }
+    if (selSerie && selSerie.children.length <= 1) {
+      selSerie.innerHTML = '<option value="">Todas as séries (grade)</option>' +
+        getAvailableSeriesOptions().map(s => `<option value="${utils.escapeHtml(s.id)}">${utils.escapeHtml(s.label)}</option>`).join('') +
+        '<option value="__none__">Sem série na grade</option>';
     }
   }
 
@@ -3154,6 +3199,7 @@
     bindFilter('search-turmas', 'filterTurmas', 'search');
     bindFilter('filter-turma-oferta', 'filterTurmas', 'oferta');
     bindFilter('filter-turma-professor', 'filterTurmas', 'professor');
+    bindFilter('filter-turma-serie', 'filterTurmas', 'serie');
     bindFilter('filter-turma-status', 'filterTurmas', 'status');
 
     bindFilter('search-professores', 'filterProfessores', 'search');
@@ -3215,6 +3261,36 @@
     const selected = [];
     container.querySelectorAll('.day-chip.selected').forEach(chip => {
       selected.push(parseInt(chip.getAttribute('data-day')));
+    });
+    return selected;
+  }
+
+  function setupSeriesPicker(containerId, initialSeries = []) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    const selectedSet = new Set(Array.isArray(initialSeries) ? initialSeries.map(s => String(s).trim()) : []);
+    const options = getAvailableSeriesOptions();
+
+    container.innerHTML = options.map(s => `
+      <div class="day-chip ${selectedSet.has(s.id) ? 'selected' : ''}" data-serie="${utils.escapeHtml(s.id)}">
+        ${utils.escapeHtml(s.label)}
+      </div>
+    `).join('');
+
+    container.querySelectorAll('.day-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        chip.classList.toggle('selected');
+      });
+    });
+  }
+
+  function getSelectedSeries(containerId) {
+    const container = document.getElementById(containerId);
+    if (!container) return [];
+    const selected = [];
+    container.querySelectorAll('.day-chip.selected').forEach(chip => {
+      const val = chip.getAttribute('data-serie');
+      if (val) selected.push(val);
     });
     return selected;
   }
@@ -3293,6 +3369,7 @@
       document.getElementById('turma-form-ordem').value = turma.ordem || 10;
       document.getElementById('turma-form-ativo').checked = turma.ativo !== false;
       setupDaysPicker('turma-days-picker', turma.dias || [1, 2, 3, 4]);
+      setupSeriesPicker('turma-series-picker', Array.isArray(turma.series) ? turma.series : []);
     } else {
       document.getElementById('turma-form-id').value = '';
       selOferta.selectedIndex = 0;
@@ -3318,6 +3395,7 @@
       document.getElementById('turma-form-ordem').value = ((state.data.turmas || []).length + 1) * 10;
       document.getElementById('turma-form-ativo').checked = true;
       setupDaysPicker('turma-days-picker', [1, 2, 3, 4]);
+      setupSeriesPicker('turma-series-picker', []);
     }
 
     renderInlineMediaPreview('turma-form-audio', 'audio');
@@ -3352,6 +3430,7 @@
     const ordem = parseInt(document.getElementById('turma-form-ordem').value) || 10;
     const ativo = document.getElementById('turma-form-ativo').checked;
     const dias = getSelectedDays('turma-days-picker');
+    const series = getSelectedSeries('turma-series-picker');
 
     if (!horaInicio) {
       alert('Informe o horário de início da turma.');
@@ -3377,6 +3456,7 @@
       publico,
       horaInicio,
       dias,
+      series,
       duracaoMinutos,
       professorId,
       ativo,

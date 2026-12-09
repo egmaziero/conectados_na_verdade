@@ -223,6 +223,31 @@ function db_ensure_turmas_info_columns(PDO $pdo): array
 }
 
 /**
+ * Garante que a coluna `series_json` exista na tabela turmas.
+ * Deve ser chamada fora de transação (ALTER TABLE faz commit implícito no MySQL).
+ */
+function db_ensure_turmas_series_column(PDO $pdo): bool
+{
+    static $cached = null;
+    if ($cached === true) {
+        return true;
+    }
+
+    $exists = db_column_exists($pdo, 'turmas', 'series_json');
+    if (!$exists && !$pdo->inTransaction()) {
+        try {
+            $pdo->exec('ALTER TABLE `turmas` ADD COLUMN `series_json` VARCHAR(255) DEFAULT NULL AFTER `dias_json`');
+            $exists = true;
+        } catch (Throwable $e) {
+            $exists = db_column_exists($pdo, 'turmas', 'series_json');
+        }
+    }
+
+    $cached = $exists;
+    return $exists;
+}
+
+/**
  * Codifica valor para JSON UTF-8 preservando caracteres e barras.
  *
  * @param mixed $value
@@ -600,12 +625,26 @@ function db_load_site_data(PDO $pdo): array
             }
         }
 
+        $seriesIds = [];
+        if (array_key_exists('series_json', $row) && $row['series_json'] !== null && $row['series_json'] !== '') {
+            $decodedSeries = db_json_decode((string)$row['series_json'], []);
+            if (is_array($decodedSeries)) {
+                foreach ($decodedSeries as $sVal) {
+                    $sTrim = trim((string)$sVal);
+                    if ($sTrim !== '' && !in_array($sTrim, $seriesIds, true)) {
+                        $seriesIds[] = $sTrim;
+                    }
+                }
+            }
+        }
+
         $turma = [
             'id' => (string)$row['id'],
             'ofertaId' => (string)$row['oferta_id'],
             'publico' => $publico,
             'horaInicio' => $row['hora_inicio'] !== null ? (string)$row['hora_inicio'] : '',
             'dias' => $diasInts,
+            'series' => $seriesIds,
             'duracaoMinutos' => $row['duracao_minutos'] !== null ? (int)$row['duracao_minutos'] : 0,
             'professorId' => $row['professor_id'] !== null ? (string)$row['professor_id'] : '',
         ];
@@ -853,6 +892,7 @@ function db_save_site_data(PDO $pdo, array $data, string $note = '', bool $prese
     $hasTurmasInfoCols = !empty($turmasInfoCols['info_adicional_2_url'])
         && !empty($turmasInfoCols['info_adicional_2_titulo'])
         && !empty($turmasInfoCols['info_adicional_texto']);
+    $hasTurmasSeriesCol = db_ensure_turmas_series_column($pdo);
 
     $startedTx = !$pdo->inTransaction();
     if ($startedTx) {
@@ -1031,45 +1071,47 @@ function db_save_site_data(PDO $pdo, array $data, string $note = '', bool $prese
 
         // 6. Turmas
         $pdo->exec('DELETE FROM turmas');
-        if ($hasTurmasInfoCols) {
-            $stmtTurma = $pdo->prepare(
-                'INSERT INTO turmas (
-                    id, oferta_id, professor_id, material_id,
-                    publico_nivel, publico_idade_min, publico_idade_max, publico_rotulo,
-                    hora_inicio, dias_json, duracao_minutos, preco_centavos, ativo, ordem,
-                    audio_especifico_url, audio_especifico_titulo, audio_extra_url, audio_extra_titulo,
-                    info_adicional_2_url, info_adicional_2_titulo, info_adicional_texto,
-                    material_url, foto_especifica_url, apresentacao_especifica_json, versiculo_especifico,
-                    posicao
-                 ) VALUES (
-                    :id, :oferta_id, :professor_id, :material_id,
-                    :pub_nivel, :pub_min, :pub_max, :pub_rotulo,
-                    :hora_inicio, :dias_json, :duracao, :preco, :ativo, :ordem,
-                    :audio_url, :audio_titulo, :audio_extra_url, :audio_extra_titulo,
-                    :info_adicional_2_url, :info_adicional_2_titulo, :info_adicional_texto,
-                    :material_url, :foto_url, :apres_json, :versiculo,
-                    :posicao
-                 )'
-            );
-        } else {
-            $stmtTurma = $pdo->prepare(
-                'INSERT INTO turmas (
-                    id, oferta_id, professor_id, material_id,
-                    publico_nivel, publico_idade_min, publico_idade_max, publico_rotulo,
-                    hora_inicio, dias_json, duracao_minutos, preco_centavos, ativo, ordem,
-                    audio_especifico_url, audio_especifico_titulo, audio_extra_url, audio_extra_titulo,
-                    material_url, foto_especifica_url, apresentacao_especifica_json, versiculo_especifico,
-                    posicao
-                 ) VALUES (
-                    :id, :oferta_id, :professor_id, :material_id,
-                    :pub_nivel, :pub_min, :pub_max, :pub_rotulo,
-                    :hora_inicio, :dias_json, :duracao, :preco, :ativo, :ordem,
-                    :audio_url, :audio_titulo, :audio_extra_url, :audio_extra_titulo,
-                    :material_url, :foto_url, :apres_json, :versiculo,
-                    :posicao
-                 )'
-            );
+        $turmaCols = [
+            'id', 'oferta_id', 'professor_id', 'material_id',
+            'publico_nivel', 'publico_idade_min', 'publico_idade_max', 'publico_rotulo',
+            'hora_inicio', 'dias_json',
+        ];
+        $turmaPlaceholders = [
+            ':id', ':oferta_id', ':professor_id', ':material_id',
+            ':pub_nivel', ':pub_min', ':pub_max', ':pub_rotulo',
+            ':hora_inicio', ':dias_json',
+        ];
+        if ($hasTurmasSeriesCol) {
+            $turmaCols[] = 'series_json';
+            $turmaPlaceholders[] = ':series_json';
         }
+        $turmaCols = array_merge($turmaCols, [
+            'duracao_minutos', 'preco_centavos', 'ativo', 'ordem',
+            'audio_especifico_url', 'audio_especifico_titulo', 'audio_extra_url', 'audio_extra_titulo',
+        ]);
+        $turmaPlaceholders = array_merge($turmaPlaceholders, [
+            ':duracao', ':preco', ':ativo', ':ordem',
+            ':audio_url', ':audio_titulo', ':audio_extra_url', ':audio_extra_titulo',
+        ]);
+        if ($hasTurmasInfoCols) {
+            $turmaCols = array_merge($turmaCols, [
+                'info_adicional_2_url', 'info_adicional_2_titulo', 'info_adicional_texto',
+            ]);
+            $turmaPlaceholders = array_merge($turmaPlaceholders, [
+                ':info_adicional_2_url', ':info_adicional_2_titulo', ':info_adicional_texto',
+            ]);
+        }
+        $turmaCols = array_merge($turmaCols, [
+            'material_url', 'foto_especifica_url', 'apresentacao_especifica_json', 'versiculo_especifico',
+            'posicao',
+        ]);
+        $turmaPlaceholders = array_merge($turmaPlaceholders, [
+            ':material_url', ':foto_url', ':apres_json', ':versiculo',
+            ':posicao',
+        ]);
+        $stmtTurma = $pdo->prepare(
+            'INSERT INTO turmas (' . implode(', ', $turmaCols) . ') VALUES (' . implode(', ', $turmaPlaceholders) . ')'
+        );
         foreach (array_values($data['turmas']) as $idx => $t) {
             if (!is_array($t)) {
                 continue;
@@ -1079,6 +1121,14 @@ function db_save_site_data(PDO $pdo, array $data, string $note = '', bool $prese
             $diasClean = [];
             foreach ($diasRaw as $dItem) {
                 $diasClean[] = (int)$dItem;
+            }
+            $seriesRaw = isset($t['series']) && is_array($t['series']) ? $t['series'] : [];
+            $seriesClean = [];
+            foreach ($seriesRaw as $sItem) {
+                $sStr = trim((string)$sItem);
+                if ($sStr !== '' && !in_array($sStr, $seriesClean, true)) {
+                    $seriesClean[] = $sStr;
+                }
             }
 
             $audioUrl = null;
@@ -1125,6 +1175,9 @@ function db_save_site_data(PDO $pdo, array $data, string $note = '', bool $prese
                 ':versiculo' => !empty($t['versiculoEspecifico']) ? (string)$t['versiculoEspecifico'] : null,
                 ':posicao' => $idx,
             ];
+            if ($hasTurmasSeriesCol) {
+                $turmaParams[':series_json'] = db_json_encode($seriesClean);
+            }
             if ($hasTurmasInfoCols) {
                 $turmaParams[':info_adicional_2_url'] = !empty($t['infoAdicional2Url']) ? (string)$t['infoAdicional2Url'] : null;
                 $turmaParams[':info_adicional_2_titulo'] = !empty($t['infoAdicional2Titulo']) ? (string)$t['infoAdicional2Titulo'] : null;

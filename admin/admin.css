@@ -735,6 +735,15 @@ body {
   color: var(--primary-dark);
   font-weight: 500;
   margin-right: 4px;
+  margin-bottom: 3px;
+}
+
+.tag-badge.serie-badge {
+  background-color: #e6f2e6;
+  color: #1e4d1e;
+  border: 1px solid #c2dec2;
+  font-weight: 600;
+}
   margin-bottom: 2px;
 }
 

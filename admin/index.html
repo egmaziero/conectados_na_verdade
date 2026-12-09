@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Painel Administrativo | Conectados na Verdade</title>
     <link rel="icon" href="../favicon.ico" type="image/x-icon" />
-    <link rel="stylesheet" href="admin.css?v=20261208a" />
+    <link rel="stylesheet" href="admin.css?v=20261209" />
   </head>
   <body>
     <!-- TELA DE BLOQUEIO POR SENHA -->
@@ -220,6 +220,10 @@
                   <option value="">Todos os professores</option>
                 </select>
 
+                <select id="filter-turma-serie" class="select-filter">
+                  <option value="">Todas as séries (grade)</option>
+                </select>
+
                 <select id="filter-turma-status" class="select-filter">
                   <option value="">Todos os status</option>
                   <option value="ativo">Apenas Ativas</option>
@@ -243,6 +247,7 @@
                     <th>Oferta / Código</th>
                     <th>Professor(a)</th>
                     <th>Nível / Faixa Etária</th>
+                    <th>Grade de Horários</th>
                     <th>Horário & Dias</th>
                     <th>Investimento</th>
                     <th>Situação</th>
@@ -829,6 +834,12 @@
               <label class="form-label">Dias da Semana das Aulas</label>
               <div id="turma-days-picker" class="days-picker"></div>
               <span class="form-hint">Clique nos dias em que haverá aula.</span>
+            </div>
+
+            <div class="form-group form-full">
+              <label class="form-label">Exibir na Grade de Horários (Séries / Anos)</label>
+              <div id="turma-series-picker" class="days-picker"></div>
+              <span class="form-hint">Marque exatamente em quais grades (horarios.html) esta turma deve aparecer. Deixe todos desmarcados caso não deva aparecer na grade.</span>
             </div>
 
             <div class="form-group">
@@ -1431,6 +1442,6 @@
     <!-- CONTAINER DE NOTIFICAÇÕES (TOASTS) -->
     <div id="toast-container" class="toast-container"></div>
 
-    <script src="admin.js?v=20261208c"></script>
+    <script src="admin.js?v=20261209"></script>
   </body>
 </html>
