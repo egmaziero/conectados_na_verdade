@@ -214,17 +214,17 @@
       defaultRoute: "turmas.html?oferta=logica-crista",
     },
     "the-maker-cientistas": {
-      label: "The Maker",
+      label: "The Maker Cientistas",
       cssClass: "class-extra-4",
       defaultRoute: "turmas.html?oferta=the-maker-cientistas",
     },
     "the-maker-exploradores": {
-      label: "The Maker",
+      label: "The Maker Exploradores",
       cssClass: "class-extra-4",
       defaultRoute: "turmas.html?oferta=the-maker-exploradores",
     },
     "the-maker-investigadores": {
-      label: "The Maker",
+      label: "The Maker Investigadores",
       cssClass: "class-extra-4",
       defaultRoute: "turmas.html?oferta=the-maker-investigadores",
     },
@@ -450,9 +450,10 @@
     );
     const resolvedId = offerFromDb?.id || key || "extra";
     const preset = OFFER_DISPLAY[key] || OFFER_DISPLAY[offerFromDb?.id] || null;
+    const dbLabel = String(offerFromDb?.nome || "").trim();
     return {
       id: resolvedId,
-      label: preset?.label || offerFromDb?.nome || key || "Aula",
+      label: dbLabel || preset?.label || key || "Aula",
       cssClass: resolveColorClass(key, offerFromDb),
       route: resolveDynamicRoute(offerFromDb?.rota || preset?.defaultRoute, resolvedId),
     };
