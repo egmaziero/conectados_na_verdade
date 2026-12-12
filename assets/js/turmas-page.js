@@ -299,10 +299,11 @@
 
   function getOfferDisplayName(offer, fallbackSlug) {
     const slug = normalizeSlug(offer?.id || fallbackSlug);
-    if (OFFER_TITLE_OVERRIDES[slug]) {
-      return OFFER_TITLE_OVERRIDES[slug];
+    const dbName = String(offer?.nome || "").trim();
+    if (dbName) {
+      return dbName;
     }
-    return offer?.nome || humanizeSlug(slug) || "Turmas";
+    return OFFER_TITLE_OVERRIDES[slug] || humanizeSlug(slug) || "Turmas";
   }
 
   function loadData() {
@@ -440,7 +441,7 @@
         const mat = materiasById.get(slug);
         offersBySlug.set(slug, {
           id: list[0].ofertaId,
-          nome: OFFER_TITLE_OVERRIDES[slug] || mat?.nome || humanizeSlug(slug),
+          nome: String(mat?.nome || "").trim() || OFFER_TITLE_OVERRIDES[slug] || humanizeSlug(slug),
           materiaId: mat?.id || slug,
           ativo: true,
         });
@@ -575,7 +576,7 @@
       );
       bySlug.set(slug, {
         id: t.ofertaId,
-        nome: OFFER_TITLE_OVERRIDES[slug] || mat?.nome || humanizeSlug(slug),
+        nome: String(mat?.nome || "").trim() || OFFER_TITLE_OVERRIDES[slug] || humanizeSlug(slug),
         materiaId: mat?.id || slug,
         ativo: true,
         fromTurmas: true,
@@ -638,9 +639,9 @@
       if (combined.length > 0) {
         const exactMateria = matchingMaterias.find((m) => normalizeSlug(m.id) === slug);
         const title =
-          OFFER_TITLE_OVERRIDES[slug] ||
           (exactOffer && !exactOffer.fromTurmas ? getOfferDisplayName(exactOffer, slug) : null) ||
-          exactMateria?.nome ||
+          String(exactMateria?.nome || "").trim() ||
+          OFFER_TITLE_OVERRIDES[slug] ||
           humanizeSlug(slug);
         return {
           title,
@@ -665,7 +666,10 @@
       if (matchingMateria) {
         const linked = collectOffersForMateria(matchingMateria, effectiveOffers);
         return {
-          title: OFFER_TITLE_OVERRIDES[slug] || matchingMateria.nome,
+          title:
+            String(matchingMateria.nome || "").trim() ||
+            OFFER_TITLE_OVERRIDES[slug] ||
+            humanizeSlug(slug),
           offers: linked.length > 0 ? linked : [{ id: matchingMateria.id, nome: matchingMateria.nome, ativo: true }],
           primarySlug: slug,
           isGrouped: linked.length > 1,

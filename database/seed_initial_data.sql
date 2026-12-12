@@ -269,7 +269,12 @@ INSERT INTO `depoimentos` (`professor_id`, `materia`, `tipo`, `autor`, `autor_de
 
 -- 8. Séries
 DELETE FROM `series`;
-INSERT INTO `series` (`id`, `nome`, `idade_min`, `idade_max`, `observacao`, `rota`, `encontros_json`, `ordem`) VALUES ('3-ano', '3º ano', 7, 9, 'crianças alfabetizadas', 'horarios.html?serie=3-ano', '[]', 0);
+INSERT INTO `series` (`id`, `nome`, `idade_min`, `idade_max`, `observacao`, `rota`, `encontros_json`, `ordem`) VALUES ('1-ano', '1º ano', 5, 7, NULL, 'horarios.html?serie=1-ano', '[]', 10);
+INSERT INTO `series` (`id`, `nome`, `idade_min`, `idade_max`, `observacao`, `rota`, `encontros_json`, `ordem`) VALUES ('3-ano', '3º ano', 7, 9, 'crianças alfabetizadas', 'horarios.html?serie=3-ano', '[]', 20);
+INSERT INTO `series` (`id`, `nome`, `idade_min`, `idade_max`, `observacao`, `rota`, `encontros_json`, `ordem`) VALUES ('5-ano', '5º ano', 9, 11, NULL, 'horarios.html?serie=5-ano', '[]', 30);
+INSERT INTO `series` (`id`, `nome`, `idade_min`, `idade_max`, `observacao`, `rota`, `encontros_json`, `ordem`) VALUES ('7-ano', '7º ano', 11, 13, NULL, 'horarios.html?serie=7-ano', '[]', 40);
+INSERT INTO `series` (`id`, `nome`, `idade_min`, `idade_max`, `observacao`, `rota`, `encontros_json`, `ordem`) VALUES ('9-ano', '9º ano', 13, 16, NULL, 'horarios.html?serie=9-ano', '[]', 50);
+INSERT INTO `series` (`id`, `nome`, `idade_min`, `idade_max`, `observacao`, `rota`, `encontros_json`, `ordem`) VALUES ('adultos', 'Adultos', NULL, NULL, NULL, 'horarios.html?serie=adultos', '[]', 60);
 
 -- 9. Programas
 DELETE FROM `site_programas`;

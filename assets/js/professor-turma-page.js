@@ -148,36 +148,15 @@
         `;
       }
 
-      // 2. Depoimentos
-      if (professor.id !== "a-definir") {
-        const depoHref = turma.ofertaId === "tutoria"
-          ? "depoimentos/depoimentos-tutoria.html"
-          : `depoimentos/depoimentos-ingles.html?professor=${encodeURIComponent(professor.id)}&materia=${encodeURIComponent(turma.ofertaId)}`;
-        nav.innerHTML += `
-          <a class="subject-action" href="${depoHref}">
-            <b class="subject-icon"><img src="assets/icons/heart.png" alt="" /></b>
-            <span><em>Depoimentos</em> das famílias</span>
-          </a>
-        `;
-      }
-
-      // 3. Escute um áudio deste professor (sempre visível)
-      nav.innerHTML += `
-        <a class="subject-action" href="turma-mensagem.html?turma=${encodeURIComponent(turma.id)}">
-          <b class="subject-icon"><img src="assets/icons/tutoring.png" alt="" /></b>
-          <span>Escute um <em>áudio</em> deste professor</span>
-        </a>
-      `;
-
-      // 4. Informações adicionais (sempre visível)
+      // 2. Conheça esta matéria (sempre visível)
       nav.innerHTML += `
         <a class="subject-action" href="turma-mensagem.html?turma=${encodeURIComponent(turma.id)}#informacoes-adicionais">
           <b class="subject-icon"><img src="assets/icons/click.png" alt="" /></b>
-          <span><em>Informações</em> adicionais</span>
+          <span>Conheça esta <em>matéria</em></span>
         </a>
       `;
 
-      // 5. Aulas online (Vídeos desabilitados temporariamente - Moodle em breve)
+      // 3. Aulas online (Vídeos desabilitados temporariamente - Moodle em breve)
       nav.innerHTML += `
         <a class="subject-action is-disabled" href="javascript:void(0)" style="opacity: 0.55; cursor: default; pointer-events: none;">
           <b class="subject-icon"><img src="assets/icons/video.png" alt="" /></b>
@@ -185,7 +164,7 @@
         </a>
       `;
 
-      // 5. Grade de Horários (para matérias básicas) ou Material Utilizado (demais matérias)
+      // 4. Grade de Horários (para matérias básicas) ou Material Utilizado (demais matérias)
       const basicSubjects = ["ciencias", "historia", "geografia", "matematica", "portugues"];
       const scheduleByLevel = {
         "1º ano": "horarios.html?serie=1-ano",
@@ -226,7 +205,7 @@
         `;
       }
 
-      // 6. Conheça os planos de valores
+      // 5. Conheça os planos de valores
       nav.innerHTML += `
         <a class="subject-action" href="valores.html">
           <b class="subject-icon"><img src="assets/icons/badge.png" alt="" /></b>
@@ -234,13 +213,26 @@
         </a>
       `;
 
-      // 7. Matrícula das aulas online
+      // 6. Matrícula das aulas online
       nav.innerHTML += `
         <a class="subject-action subject-schedule" href="matriculas-online.html?turma=${encodeURIComponent(turma.id)}">
           <b class="subject-icon"><img src="assets/icons/cart-round.png" alt="" /></b>
           <span>Matrícula das <em>aulas online</em></span>
         </a>
       `;
+
+      // 7. Depoimentos
+      if (professor.id !== "a-definir") {
+        const depoHref = turma.ofertaId === "tutoria"
+          ? "depoimentos/depoimentos-tutoria.html"
+          : `depoimentos/depoimentos-ingles.html?professor=${encodeURIComponent(professor.id)}&materia=${encodeURIComponent(turma.ofertaId)}`;
+        nav.innerHTML += `
+          <a class="subject-action" href="${depoHref}">
+            <b class="subject-icon"><img src="assets/icons/heart.png" alt="" /></b>
+            <span><em>Depoimentos</em> das famílias</span>
+          </a>
+        `;
+      }
 
       subjectCard.append(nav);
       content.append(subjectCard);
