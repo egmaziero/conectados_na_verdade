@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="assets/css/animations.css" />
     <link rel="stylesheet" href="assets/css/responsive.css" />
     <script src="assets/js/site-data-loader.js" defer></script>
-    <script src="assets/js/horarios-page.js?v=20261210a" defer></script>
+    <script src="assets/js/horarios-page.js?v=20261214a" defer></script>
     <script src="assets/js/home-button.js" defer></script>
     <style>
       .schedule-switcher {
@@ -54,6 +54,24 @@
         color: #7d2424;
       }
 
+      /* Mais área útil horizontal na tela da grade */
+      .schedule-phone-frame {
+        width: min(100%, 520px);
+      }
+      .schedule-screen {
+        padding: 20px 10px 24px;
+      }
+      .schedule-screen .topbar {
+        margin-left: 6px;
+        margin-right: 6px;
+      }
+      .schedule-card {
+        padding: 18px 6px 16px;
+      }
+      .schedule-table-wrap {
+        padding: 0;
+      }
+
       .schedule-table .class-sem-aula {
         background: #ebe3d6;
         color: #776a5a;
@@ -63,7 +81,7 @@
         opacity: 0.85;
       }
       .schedule-table .class-multi {
-        padding: 3px;
+        padding: 2px;
         background: transparent;
       }
       .schedule-cell-stack {
@@ -73,7 +91,7 @@
       }
       .schedule-stack-item {
         display: block;
-        padding: 6px 3px;
+        padding: 5px 2px;
         border-radius: 7px;
         color: #40382e;
         text-decoration: none;
@@ -82,8 +100,39 @@
         filter: brightness(0.96);
       }
 
+      /* Hifenização em português, balanceamento e escala adaptativa por célula */
       .schedule-table td strong {
+        font-size: 11px;
+        line-height: 1.15;
         overflow-wrap: break-word;
+        word-break: normal;
+        hyphens: auto;
+        -webkit-hyphens: auto;
+        text-wrap: balance;
+      }
+      .schedule-table td strong.is-long-label {
+        font-size: 10px;
+        line-height: 1.12;
+        letter-spacing: -0.015em;
+      }
+      .schedule-table td strong.is-very-long-label {
+        font-size: 9.2px;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+      }
+      .schedule-table td span {
+        white-space: nowrap;
+      }
+
+      /* Cabeçalhos de dia completos vs abreviados */
+      .schedule-table thead th .day-short {
+        display: none;
+      }
+      .schedule-table.is-very-dense thead th .day-full {
+        display: none;
+      }
+      .schedule-table.is-very-dense thead th .day-short {
+        display: inline;
       }
 
       /* Quando houver 5 ou mais dias na semana, compacta levemente para caber bem no celular */
@@ -94,27 +143,81 @@
       .schedule-table.is-dense td {
         padding: 6px 2px;
       }
+      .schedule-table.is-dense td.class-multi {
+        padding: 2px;
+      }
+      .schedule-table.is-dense td > a:not(.schedule-cta),
+      .schedule-table.is-dense [class*="class-extra-"] a,
+      .schedule-table.is-dense .class-english a {
+        margin: -6px -2px;
+        padding: 6px 2px;
+      }
       .schedule-table.is-dense thead th {
-        font-size: 9.5px;
+        font-size: 10px;
       }
       .schedule-table.is-dense thead th:first-child {
-        width: 34px;
+        width: 32px;
       }
       .schedule-table.is-dense tbody th {
         font-size: 11.5px;
       }
       .schedule-table.is-dense td strong {
-        font-size: 9.5px;
+        font-size: 10px;
+      }
+      .schedule-table.is-dense td strong.is-long-label {
+        font-size: 9.2px;
+      }
+      .schedule-table.is-dense td strong.is-very-long-label {
+        font-size: 8.5px;
       }
       .schedule-table.is-dense td span {
+        margin-top: 3px;
         font-size: 9px;
+      }
+
+      .schedule-table.is-very-dense {
+        border-spacing: 2px 5px;
+      }
+      .schedule-table.is-very-dense thead th:first-child {
+        width: 28px;
+      }
+      .schedule-table.is-very-dense tbody th {
+        font-size: 10.5px;
+      }
+
+      @media (max-width: 460px) {
+        .schedule-screen {
+          padding: 16px 6px 22px;
+        }
+        .schedule-card {
+          padding: 16px 4px 14px;
+          border-radius: 22px;
+        }
+        .schedule-table.is-dense thead th .day-full {
+          display: none;
+        }
+        .schedule-table.is-dense thead th .day-short {
+          display: inline;
+        }
+        .schedule-table.is-dense td strong {
+          font-size: 9.5px;
+        }
+        .schedule-table.is-dense td strong.is-long-label {
+          font-size: 8.8px;
+        }
+        .schedule-table.is-dense td strong.is-very-long-label {
+          font-size: 8.2px;
+        }
+        .schedule-table.is-dense td span {
+          font-size: 8.5px;
+        }
       }
     </style>
   </head>
 
   <body>
     <main class="page-shell">
-      <section class="phone-frame">
+      <section class="phone-frame schedule-phone-frame">
         <div class="screen schedule-screen">
           <div class="topbar">
             <a

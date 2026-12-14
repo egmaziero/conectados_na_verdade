@@ -25,6 +25,16 @@
     7: "Domingo",
   };
 
+  const DAY_SHORT_NAMES = {
+    1: "Seg",
+    2: "Ter",
+    3: "Qua",
+    4: "Qui",
+    5: "Sex",
+    6: "Sáb",
+    7: "Dom",
+  };
+
   const DYNAMIC_EXTRA_COLOR_CLASSES = [
     "class-extra-1",
     "class-extra-2",
@@ -595,14 +605,56 @@
     return { days, times, slots };
   }
 
+  function classifyLabelLength(text) {
+    const clean = String(text || "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (!clean) return "";
+    const words = clean.split(/[\s/\-–—]+/).filter(Boolean);
+    const maxWordLen = words.reduce((max, w) => Math.max(max, w.length), 0);
+    if (maxWordLen >= 13 || clean.length >= 26) {
+      return "is-very-long-label";
+    }
+    if (maxWordLen >= 10 || clean.length >= 16) {
+      return "is-long-label";
+    }
+    return "";
+  }
+
+  function appendLineWithSlashBreaks(parent, line) {
+    const parts = String(line || "").split("/");
+    parts.forEach((part, idx) => {
+      if (idx > 0) {
+        parent.append(document.createTextNode("/"));
+        parent.append(document.createElement("wbr"));
+      }
+      if (part) {
+        parent.append(document.createTextNode(part));
+      }
+    });
+  }
+
   function createMultilineStrong(text) {
     const strong = document.createElement("strong");
+    strong.lang = "pt-BR";
+    const sizeClass = classifyLabelLength(text);
+    if (sizeClass) {
+      strong.className = sizeClass;
+    }
     const lines = String(text || "").split("\n");
     lines.forEach((line, idx) => {
       if (idx > 0) strong.append(document.createElement("br"));
-      strong.append(document.createTextNode(line));
+      appendLineWithSlashBreaks(strong, line);
     });
     return strong;
+  }
+
+  function formatEntryTooltip(entry) {
+    const label = String(entry?.label || "")
+      .replace(/\s+/g, " ")
+      .trim();
+    const durText = formatDuration(entry?.durationMinutes);
+    return durText ? `${label} (${durText})` : label;
   }
 
   function renderEntryInner(entry) {
@@ -637,8 +689,12 @@
 
     const table = document.createElement("table");
     table.className = "schedule-table";
+    table.lang = "pt-BR";
     if (schedule.days.length >= 5) {
       table.classList.add("is-dense");
+    }
+    if (schedule.days.length >= 6) {
+      table.classList.add("is-very-dense");
     }
 
     const thead = document.createElement("thead");
@@ -651,7 +707,21 @@
     schedule.days.forEach((day) => {
       const th = document.createElement("th");
       th.scope = "col";
-      th.textContent = DAY_NAMES[day] || `Dia ${day}`;
+      const fullName = DAY_NAMES[day] || `Dia ${day}`;
+      const shortName = DAY_SHORT_NAMES[day] || fullName;
+      th.title = fullName;
+      th.setAttribute("aria-label", fullName);
+
+      const fullSpan = document.createElement("span");
+      fullSpan.className = "day-full";
+      fullSpan.textContent = fullName;
+
+      const shortSpan = document.createElement("span");
+      shortSpan.className = "day-short";
+      shortSpan.setAttribute("aria-hidden", "true");
+      shortSpan.textContent = shortName;
+
+      th.append(fullSpan, shortSpan);
       headRow.append(th);
     });
     thead.append(headRow);
@@ -680,12 +750,15 @@
         } else if (entries.length === 1) {
           const entry = entries[0];
           td.className = entry.cssClass || "class-extra";
+          const tooltip = formatEntryTooltip(entry);
           if (entry.route && entry.status !== "sem-aula") {
             const link = document.createElement("a");
             link.href = entry.route;
+            if (tooltip) link.title = tooltip;
             link.append(renderEntryInner(entry));
             td.append(link);
           } else {
+            if (tooltip) td.title = tooltip;
             td.append(renderEntryInner(entry));
           }
         } else {
@@ -699,6 +772,8 @@
                 ? document.createElement("a")
                 : document.createElement("div");
             el.className = `schedule-stack-item ${entry.cssClass || "class-extra"}`;
+            const tooltip = formatEntryTooltip(entry);
+            if (tooltip) el.title = tooltip;
             if (el.tagName === "A") {
               el.href = entry.route;
             }
