@@ -2,6 +2,105 @@
   const content = document.querySelector("[data-teacher-content]");
   const turmaId = new URLSearchParams(window.location.search).get("turma");
 
+  const ALICERCES_MATERIAL_CTAS_BY_SERIE = {
+    "1-ano": [
+      {
+        href: "https://www.canva.com/design/DAGmIx3CclY/yB0jqZdogY0ltN6B5nk-ow/view#6",
+        text: "Conheça o material Alicerces do Aluno e do Professor das matérias de português, matemática, ciências e fé, história e geografia.",
+      },
+      {
+        href: "https://editoracrista.org/Alicerces/Alicerces/trilhas/1/index.html",
+        text: "Conheça a Trilha Curricular Alicerces das matérias de português, matemática, ciências e fé, história e geografia",
+      },
+    ],
+    "3-ano": [
+      {
+        href: "https://www.canva.com/design/DAGmIx3CclY/yB0jqZdogY0ltN6B5nk-ow/view#8",
+        text: "Conheça o material Alicerces do Aluno e do Professor das matérias de português, matemática, ciências e fé, história e geografia.",
+      },
+      {
+        href: "https://editoracrista.org/Alicerces/Alicerces/trilhas/3/index.html",
+        text: "Conheça a Trilha Curricular Alicerces das matérias de português, matemática, ciências e fé, história e geografia",
+      },
+    ],
+    "5-ano": [
+      {
+        href: "https://www.canva.com/design/DAGmIx3CclY/yB0jqZdogY0ltN6B5nk-ow/view#10",
+        text: "Conheça o material Alicerces do Aluno e do Professor das matérias de português, matemática, ciências e fé, história e geografia.",
+      },
+      {
+        href: "https://editoracrista.org/Alicerces/Alicerces/trilhas/5/index.html",
+        text: "Conheça a Trilha Curricular Alicerces das matérias de português, matemática, ciências e fé, história e geografia",
+      },
+    ],
+    "7-ano": [
+      {
+        href: "https://www.canva.com/design/DAGmIx3CclY/yB0jqZdogY0ltN6B5nk-ow/view#15",
+        text: "Conheça o material Alicerces do Aluno e do Professor das matérias de português, matemática, ciências e fé, história e geografia.",
+      },
+      {
+        href: "https://editoracrista.org/Alicerces/Alicerces/trilhas/7/index.html",
+        text: "Conheça a Trilha Curricular Alicerces das matérias de português, matemática, ciências e fé, história e geografia",
+      },
+    ],
+    "9-ano": [
+      {
+        href: "https://www.canva.com/design/DAGmIx3CclY/yB0jqZdogY0ltN6B5nk-ow/view#17",
+        text: "Conheça o material Alicerces do Aluno e do Professor das matérias de português, matemática, ciências, história e geografia.",
+      },
+      {
+        href: "https://editoracrista.org/Alicerces/Alicerces/trilhas/9/index.html",
+        text: "Conheça a Trilha Curricular Alicerces das matérias de português, matemática, ciências, história e geografia",
+      },
+    ],
+  };
+
+  const SERIE_LABELS = {
+    "1-ano": "1º ano",
+    "3-ano": "3º ano",
+    "5-ano": "5º ano",
+    "7-ano": "7º ano",
+    "9-ano": "9º ano",
+  };
+
+  const normalizeSerieId = (raw) => {
+    if (!raw) return null;
+    const cleaned = String(raw)
+      .trim()
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+    const anoMatch = cleaned.match(/\b(\d{1,2})\s*[oº°]?\s*-?\s*ano\b/);
+    if (anoMatch) {
+      return `${anoMatch[1]}-ano`;
+    }
+    const bareMatch = cleaned.match(/^(\d{1,2})$/);
+    if (bareMatch) {
+      return `${bareMatch[1]}-ano`;
+    }
+    return null;
+  };
+
+  const resolveBasicSerieId = (turma) => {
+    if (Array.isArray(turma?.series)) {
+      for (const s of turma.series) {
+        const id = normalizeSerieId(s);
+        if (id && ALICERCES_MATERIAL_CTAS_BY_SERIE[id]) {
+          return id;
+        }
+      }
+    }
+    const fromNivel = normalizeSerieId(turma?.publico?.nivel);
+    if (fromNivel && ALICERCES_MATERIAL_CTAS_BY_SERIE[fromNivel]) {
+      return fromNivel;
+    }
+    const fromRotulo = normalizeSerieId(turma?.publico?.rotulo);
+    if (fromRotulo && ALICERCES_MATERIAL_CTAS_BY_SERIE[fromRotulo]) {
+      return fromRotulo;
+    }
+    return null;
+  };
+
   const buildProfessorProfileUrl = (professor, turma) => {
     const params = new URLSearchParams();
     params.set("professor", professor.id);
@@ -166,22 +265,20 @@
 
       // 4. Grade de Horários (para matérias básicas) ou Material Utilizado (demais matérias)
       const basicSubjects = ["ciencias", "historia", "geografia", "matematica", "portugues"];
-      const scheduleByLevel = {
-        "1º ano": "horarios.html?serie=1-ano",
-        "3º ano": "horarios.html?serie=3-ano",
-        "5º ano": "horarios.html?serie=5-ano",
-        "7º ano": "horarios.html?serie=7-ano",
-        "9º ano": "horarios.html?serie=9-ano"
-      };
+      const normalizedOfertaId = String(turma.ofertaId || "").trim().toLowerCase();
+      const normalizedMateriaId = String(oferta?.materiaId || "").trim().toLowerCase();
+      const isBasicSubject =
+        basicSubjects.includes(normalizedOfertaId) ||
+        basicSubjects.includes(normalizedMateriaId);
+      const resolvedSerieId = isBasicSubject ? resolveBasicSerieId(turma) : null;
 
-      if (basicSubjects.includes(turma.ofertaId)) {
-        const nivel = turma.publico?.nivel || "";
-        const scheduleHref = scheduleByLevel[nivel];
-        if (scheduleHref) {
+      if (isBasicSubject) {
+        if (resolvedSerieId) {
+          const nivelLabel = turma.publico?.nivel || SERIE_LABELS[resolvedSerieId] || resolvedSerieId;
           nav.innerHTML += `
-            <a class="subject-action" href="${scheduleHref}">
+            <a class="subject-action" href="horarios.html?serie=${encodeURIComponent(resolvedSerieId)}">
               <b class="subject-icon"><img src="assets/icons/calendar.png" alt="" /></b>
-              <span>Grade de <em>horários</em> (${nivel})</span>
+              <span>Grade de <em>horários</em> (${nivelLabel})</span>
             </a>
           `;
         }
@@ -235,6 +332,25 @@
       }
 
       subjectCard.append(nav);
+
+      if (isBasicSubject && resolvedSerieId && ALICERCES_MATERIAL_CTAS_BY_SERIE[resolvedSerieId]) {
+        const ctasWrap = document.createElement("div");
+        ctasWrap.className = "subject-material-ctas";
+        ALICERCES_MATERIAL_CTAS_BY_SERIE[resolvedSerieId].forEach((cta) => {
+          if (!cta || !cta.href || !cta.text) return;
+          const link = document.createElement("a");
+          link.className = "schedule-cta";
+          link.href = cta.href;
+          link.target = "_blank";
+          link.rel = "noopener";
+          link.textContent = cta.text;
+          ctasWrap.append(link);
+        });
+        if (ctasWrap.childElementCount > 0) {
+          subjectCard.append(ctasWrap);
+        }
+      }
+
       content.append(subjectCard);
     })
     .catch((err) => {

@@ -631,6 +631,17 @@ button.cta {
 .subject-icon img { width: 46px; height: 46px; object-fit: contain; }
 .subject-action span { color: #392a20; font-family: Georgia, serif; font-size: 18px; line-height: 1.18; }
 .subject-action em { color: #ae681e; font-style: normal; }
+.subject-material-ctas {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  margin-top: 14px;
+}
+.subject-material-ctas .schedule-cta {
+  width: 100%;
+  margin-top: 0;
+}
 .subject-card .mini { margin: 14px 6px 0; text-align: center; }
 .mini {
   font-size: 12px;

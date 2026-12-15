@@ -247,16 +247,6 @@
       idadeMin: 5,
       idadeMax: 7,
       observacao: "",
-      ctas: [
-        {
-          href: "https://www.canva.com/design/DAGmIx3CclY/yB0jqZdogY0ltN6B5nk-ow/view#6",
-          text: "Conheça o material Alicerces do Aluno e do Professor das matérias de português, matemática, ciências e fé, história e geografia.",
-        },
-        {
-          href: "https://editoracrista.org/Alicerces/Alicerces/trilhas/1/index.html",
-          text: "Conheça a Trilha Curricular Alicerces das matérias de português, matemática, ciências e fé, história e geografia",
-        },
-      ],
     },
     {
       id: "3-ano",
@@ -264,16 +254,6 @@
       idadeMin: 7,
       idadeMax: 9,
       observacao: "crianças alfabetizadas",
-      ctas: [
-        {
-          href: "https://www.canva.com/design/DAGmIx3CclY/yB0jqZdogY0ltN6B5nk-ow/view#8",
-          text: "Conheça o material Alicerces do Aluno e do Professor das matérias de português, matemática, ciências e fé, história e geografia.",
-        },
-        {
-          href: "https://editoracrista.org/Alicerces/Alicerces/trilhas/3/index.html",
-          text: "Conheça a Trilha Curricular Alicerces das matérias de português, matemática, ciências e fé, história e geografia",
-        },
-      ],
     },
     {
       id: "5-ano",
@@ -281,16 +261,6 @@
       idadeMin: 9,
       idadeMax: 11,
       observacao: "",
-      ctas: [
-        {
-          href: "https://www.canva.com/design/DAGmIx3CclY/yB0jqZdogY0ltN6B5nk-ow/view#10",
-          text: "Conheça o material Alicerces do Aluno e do Professor das matérias de português, matemática, ciências e fé, história e geografia.",
-        },
-        {
-          href: "https://editoracrista.org/Alicerces/Alicerces/trilhas/5/index.html",
-          text: "Conheça a Trilha Curricular Alicerces das matérias de português, matemática, ciências e fé, história e geografia",
-        },
-      ],
     },
     {
       id: "7-ano",
@@ -298,16 +268,6 @@
       idadeMin: 11,
       idadeMax: 13,
       observacao: "",
-      ctas: [
-        {
-          href: "https://www.canva.com/design/DAGmIx3CclY/yB0jqZdogY0ltN6B5nk-ow/view#15",
-          text: "Conheça o material Alicerces do Aluno e do Professor das matérias de português, matemática, ciências e fé, história e geografia.",
-        },
-        {
-          href: "https://editoracrista.org/Alicerces/Alicerces/trilhas/7/index.html",
-          text: "Conheça a Trilha Curricular Alicerces das matérias de português, matemática, ciências e fé, história e geografia",
-        },
-      ],
     },
     {
       id: "9-ano",
@@ -315,16 +275,6 @@
       idadeMin: 13,
       idadeMax: 16,
       observacao: "",
-      ctas: [
-        {
-          href: "https://www.canva.com/design/DAGmIx3CclY/yB0jqZdogY0ltN6B5nk-ow/view#17",
-          text: "Conheça o material Alicerces do Aluno e do Professor das matérias de português, matemática, ciências, história e geografia.",
-        },
-        {
-          href: "https://editoracrista.org/Alicerces/Alicerces/trilhas/9/index.html",
-          text: "Conheça a Trilha Curricular Alicerces das matérias de português, matemática, ciências, história e geografia",
-        },
-      ],
     },
     {
       id: "adultos",
@@ -335,7 +285,6 @@
       idadeMin: null,
       idadeMax: null,
       observacao: "",
-      ctas: [],
     },
   ];
 
@@ -489,10 +438,6 @@
             dbSerie.observacao !== undefined && dbSerie.observacao !== null
               ? dbSerie.observacao
               : existing.observacao,
-          ctas:
-            Array.isArray(dbSerie.ctas) && dbSerie.ctas.length > 0
-              ? dbSerie.ctas
-              : existing.ctas,
           dbRecord: dbSerie,
         });
       } else {
@@ -503,7 +448,6 @@
           idadeMin: dbSerie.idadeMin ?? null,
           idadeMax: dbSerie.idadeMax ?? null,
           observacao: dbSerie.observacao || "",
-          ctas: Array.isArray(dbSerie.ctas) ? dbSerie.ctas : [],
           dbRecord: dbSerie,
         });
       }
@@ -672,28 +616,27 @@
     return frag;
   }
 
-  function renderScheduleTable(schedule, serie) {
-    const wrap = document.getElementById("schedule-table-wrap");
-    if (!wrap) return;
-    wrap.replaceChildren();
+  function createTableForDays(days, schedule, options = {}) {
+    if (!Array.isArray(days) || days.length === 0) return null;
 
-    if (schedule.times.length === 0 || schedule.days.length === 0) {
-      const emptyBox = document.createElement("div");
-      emptyBox.className = "schedule-status";
-      emptyBox.textContent = serie?.isAdultos
-        ? "Nenhum horário ativo encontrado no banco de dados para Adolescentes e Adultos."
-        : "Nenhum horário ativo encontrado no banco de dados para esta série.";
-      wrap.append(emptyBox);
-      return;
-    }
+    const relevantTimes = schedule.times.filter((timeKey) =>
+      days.some((day) => (schedule.slots.get(`${timeKey}|${day}`) || []).length > 0)
+    );
+    if (relevantTimes.length === 0) return null;
 
     const table = document.createElement("table");
     table.className = "schedule-table";
     table.lang = "pt-BR";
-    if (schedule.days.length >= 5) {
+    if (options.extraClass) {
+      table.classList.add(options.extraClass);
+    }
+    if (days.length === 1) {
+      table.classList.add("is-single-day");
+    }
+    if (days.length >= 5) {
       table.classList.add("is-dense");
     }
-    if (schedule.days.length >= 6) {
+    if (days.length >= 6) {
       table.classList.add("is-very-dense");
     }
 
@@ -704,7 +647,7 @@
     thHora.textContent = "Horário";
     headRow.append(thHora);
 
-    schedule.days.forEach((day) => {
+    days.forEach((day) => {
       const th = document.createElement("th");
       th.scope = "col";
       const fullName = DAY_NAMES[day] || `Dia ${day}`;
@@ -729,14 +672,14 @@
 
     const tbody = document.createElement("tbody");
 
-    schedule.times.forEach((timeKey) => {
+    relevantTimes.forEach((timeKey) => {
       const tr = document.createElement("tr");
       const th = document.createElement("th");
       th.scope = "row";
       th.textContent = formatTimeDisplay(timeKey);
       tr.append(th);
 
-      schedule.days.forEach((day) => {
+      days.forEach((day) => {
         const entries = schedule.slots.get(`${timeKey}|${day}`) || [];
         const td = document.createElement("td");
 
@@ -791,10 +734,51 @@
     });
 
     table.append(tbody);
-    wrap.append(table);
+    return table;
   }
 
-  function renderHeaderAndCtas(serie) {
+  function renderScheduleTable(schedule, serie) {
+    const wrap = document.getElementById("schedule-table-wrap");
+    if (!wrap) return;
+    wrap.replaceChildren();
+
+    if (schedule.times.length === 0 || schedule.days.length === 0) {
+      const emptyBox = document.createElement("div");
+      emptyBox.className = "schedule-status";
+      emptyBox.textContent = serie?.isAdultos
+        ? "Nenhum horário ativo encontrado no banco de dados para Adolescentes e Adultos."
+        : "Nenhum horário ativo encontrado no banco de dados para esta série.";
+      wrap.append(emptyBox);
+      return;
+    }
+
+    // Grade principal: Segunda a Quinta (dias 1..4)
+    const monToThuDays = schedule.days.filter((day) => day >= 1 && day <= 4);
+    // Grade secundária abaixo: Sexta (e Sábado/Domingo, caso existam)
+    const fridayPlusDays = schedule.days.filter((day) => day >= 5);
+
+    const primaryTable = createTableForDays(monToThuDays, schedule);
+    const secondaryTable = createTableForDays(fridayPlusDays, schedule, {
+      extraClass: "schedule-table-secondary",
+    });
+
+    if (primaryTable) {
+      wrap.append(primaryTable);
+    }
+
+    if (secondaryTable) {
+      if (primaryTable) {
+        const secondarySection = document.createElement("div");
+        secondarySection.className = "schedule-secondary-section";
+        secondarySection.append(secondaryTable);
+        wrap.append(secondarySection);
+      } else {
+        wrap.append(secondaryTable);
+      }
+    }
+  }
+
+  function renderHeader(serie) {
     const titlePrefix = serie.pageTitle
       ? serie.pageTitle
       : serie.isAdultos
@@ -816,21 +800,6 @@
         kicker.append(document.createElement("br"));
         kicker.append(document.createTextNode(`(${serie.observacao})`));
       }
-    }
-
-    const ctasEl = document.getElementById("schedule-ctas");
-    if (ctasEl) {
-      ctasEl.replaceChildren();
-      (serie.ctas || []).forEach((cta) => {
-        if (!cta || !cta.href || !cta.text) return;
-        const link = document.createElement("a");
-        link.className = "schedule-cta";
-        link.href = cta.href;
-        link.target = "_blank";
-        link.rel = "noopener";
-        link.textContent = cta.text;
-        ctasEl.append(link);
-      });
     }
   }
 
@@ -863,7 +832,7 @@
 
     state.currentSerieId = serie.id;
     renderSwitcher();
-    renderHeaderAndCtas(serie);
+    renderHeader(serie);
     const schedule = buildScheduleForSerie(serie, state.siteData);
     renderScheduleTable(schedule, serie);
   }
