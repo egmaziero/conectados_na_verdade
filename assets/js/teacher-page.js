@@ -1,11 +1,53 @@
 (() => {
   const content = document.querySelector("[data-teacher-content]");
+  const statusCard = document.querySelector("[data-teacher-status]");
+  const modal = document.querySelector("[data-teacher-modal]");
+  const modalCard = modal ? modal.querySelector(".modal-card") : null;
+  const openBtn = document.querySelector("[data-teacher-bio-open]");
+  const closeTriggers = document.querySelectorAll("[data-teacher-bio-close]");
   const frame = document.querySelector("[data-teacher-frame]");
   const topbar = document.querySelector("[data-teacher-topbar]");
   const searchParams = new URLSearchParams(window.location.search);
   const professorParam = searchParams.get("professor");
   const materiaParam = searchParams.get("materia");
   const turmaParam = searchParams.get("turma");
+
+  const openBioModal = () => {
+    if (!modal) return;
+    modal.hidden = false;
+    if (openBtn) openBtn.setAttribute("aria-expanded", "true");
+    document.body.style.overflow = "hidden";
+    if (modalCard) modalCard.scrollTop = 0;
+    const closeBtn = modal.querySelector(".modal-close");
+    if (closeBtn) closeBtn.focus();
+  };
+
+  const closeBioModal = ({ restoreFocus = true } = {}) => {
+    if (!modal || modal.hidden) return;
+    modal.querySelectorAll("audio").forEach((audio) => {
+      if (!audio.paused) audio.pause();
+    });
+    modal.hidden = true;
+    if (openBtn) {
+      openBtn.setAttribute("aria-expanded", "false");
+      if (restoreFocus && !openBtn.hidden && !openBtn.disabled) {
+        openBtn.focus();
+      }
+    }
+    document.body.style.overflow = "";
+  };
+
+  if (openBtn) {
+    openBtn.addEventListener("click", openBioModal);
+  }
+  closeTriggers.forEach((trigger) => {
+    trigger.addEventListener("click", () => closeBioModal());
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && modal && !modal.hidden) {
+      closeBioModal();
+    }
+  });
 
   const normalizeKey = (s) =>
     (s || "")
@@ -262,12 +304,20 @@
 
   const showMessage = (title, message) => {
     document.title = `${title} | Conectados na Verdade`;
-    content.replaceChildren();
+    closeBioModal({ restoreFocus: false });
+    if (openBtn) {
+      openBtn.hidden = true;
+      openBtn.disabled = true;
+    }
+    const target = statusCard || content;
+    if (!target) return;
+    target.replaceChildren();
     const heading = document.createElement("h1");
     heading.textContent = title;
     const paragraph = document.createElement("p");
     paragraph.textContent = message;
-    content.append(heading, paragraph);
+    target.append(heading, paragraph);
+    if (statusCard) statusCard.hidden = false;
   };
 
   if (!professorParam && !turmaParam) {
@@ -313,12 +363,14 @@
       document.title = `${perfil.tratamento} ${perfil.nome} | Conectados na Verdade`;
       topbar.textContent = "Voltar";
       if (perfil.fotoUrl) frame.style.backgroundImage = `url("${encodeURI(perfil.fotoUrl)}")`;
+      if (statusCard) statusCard.hidden = true;
 
       content.replaceChildren();
       const kicker = document.createElement("p");
       kicker.className = "kicker";
       kicker.textContent = perfil.tratamento;
       const heading = document.createElement("h1");
+      heading.id = "teacher-bio-title";
       heading.textContent = perfil.nome;
       content.append(kicker, heading);
 
@@ -360,6 +412,11 @@
 
         audioBox.append(audioTitle, audioEl);
         content.append(audioBox);
+      }
+
+      if (openBtn) {
+        openBtn.hidden = false;
+        openBtn.disabled = false;
       }
     })
     .catch(() => {

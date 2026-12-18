@@ -768,6 +768,73 @@ textarea { min-height: 92px; resize: vertical; }
   z-index: 5;
 }
 
+/* Página dinâmica professor.html: inicia apenas com a foto e o botão Biografia. */
+body[data-page="professor"] .teacher-screen {
+  background: linear-gradient(180deg, rgba(31,19,10,0) 58%, rgba(31,19,10,.45) 100%);
+}
+body[data-page="professor"] .teacher-bottom-actions {
+  width: 100%;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  z-index: 5;
+}
+body[data-page="professor"] .teacher-bio-trigger {
+  width: min(100%, 240px);
+  min-height: 50px;
+  border-radius: 999px;
+  letter-spacing: 0.02em;
+  box-shadow: 0 14px 30px rgba(35,20,10,.38);
+}
+body[data-page="professor"] .teacher-bio-trigger:disabled {
+  opacity: .72;
+  cursor: wait;
+}
+body[data-page="professor"] .teacher-notice {
+  position: static;
+  width: 100%;
+  margin: 0;
+  padding: 6px 10px;
+  font-size: 10.5px;
+  text-align: center;
+}
+body[data-page="professor"] .teacher-status-card {
+  width: 100%;
+  align-self: center;
+  margin: auto 0 12px;
+}
+.teacher-bio-modal[hidden],
+.teacher-status-card[hidden],
+.teacher-bio-trigger[hidden] {
+  display: none;
+}
+.teacher-bio-modal-card {
+  padding: 24px 22px;
+}
+.teacher-bio-modal-content .kicker {
+  margin-bottom: 6px;
+  font-size: 11px;
+  padding-right: 34px;
+}
+.teacher-bio-modal-content h1 {
+  margin-bottom: 12px;
+  font-size: 25px;
+  line-height: 1.1;
+  color: var(--ink);
+  padding-right: 34px;
+}
+.teacher-bio-modal-content p {
+  margin-bottom: 11px;
+  color: #594331;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.teacher-bio-modal-content p:last-child {
+  margin-bottom: 0;
+}
+
 /* Apresentações em áudio dos professores. */
 .teacher-audio-link { min-height: 40px; margin-top: 4px; border-radius: 13px; font-size: 13px; box-shadow: 0 8px 18px rgba(143,95,53,.2); }
 .teacher-audio-screen { justify-content: flex-end; }

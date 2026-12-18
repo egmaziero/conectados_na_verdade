@@ -4,11 +4,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Professor | Conectados na Verdade</title>
-    <link rel="stylesheet" href="assets/css/style.css" />
+    <link rel="stylesheet" href="assets/css/style.css?v=20261218b" />
     <link rel="stylesheet" href="assets/css/animations.css" />
     <link rel="stylesheet" href="assets/css/responsive.css" />
     <script src="assets/js/site-data-loader.js" defer></script>
-    <script src="assets/js/teacher-page.js" defer></script>
+    <script src="assets/js/teacher-page.js?v=20261218b" defer></script>
     <script src="assets/js/home-button.js" defer></script>
   </head>
   <body data-page="professor">
@@ -26,13 +26,56 @@
               <strong data-teacher-topbar>Voltar</strong>
             </div>
           </div>
-          <article class="teacher-bio" aria-live="polite" data-teacher-content>
-            <p class="kicker">Professor</p>
-            <h1>Carregando perfil…</h1>
-          </article>
-          <p class="teacher-notice">Em fase de recontratação, o corpo docente de 2027 será apresentado em breve.</p>
+          <article
+            class="teacher-bio teacher-status-card"
+            aria-live="polite"
+            data-teacher-status
+            hidden
+          ></article>
+          <div class="teacher-bottom-actions">
+            <button
+              type="button"
+              class="cta teacher-bio-trigger"
+              data-teacher-bio-open
+              aria-haspopup="dialog"
+              aria-controls="modal-teacher-bio"
+              aria-expanded="false"
+              disabled
+            >
+              Biografia
+            </button>
+            <p class="teacher-notice">
+              Em fase de recontratação, o corpo docente de 2027 será apresentado em breve.
+            </p>
+          </div>
         </div>
       </section>
     </main>
+
+    <div
+      id="modal-teacher-bio"
+      class="custom-modal teacher-bio-modal"
+      data-teacher-modal
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="teacher-bio-title"
+      hidden
+    >
+      <div class="modal-backdrop" data-teacher-bio-close></div>
+      <div class="modal-card teacher-bio-modal-card">
+        <button
+          type="button"
+          class="modal-close"
+          data-teacher-bio-close
+          aria-label="Fechar biografia"
+        >
+          &times;
+        </button>
+        <article class="teacher-bio-modal-content" aria-live="polite" data-teacher-content>
+          <p class="kicker">Professor</p>
+          <h1 id="teacher-bio-title">Carregando perfil…</h1>
+        </article>
+      </div>
+    </div>
   </body>
 </html>
