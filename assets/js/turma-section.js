@@ -545,15 +545,31 @@
           heading.textContent = material.nome;
           content.append(heading);
 
-          if (material.precoCentavos) {
-            const info = document.createElement("p");
-            const formattedPrice = (material.precoCentavos / 100).toLocaleString("pt-BR", {
+          const formatBrl = (centavos) =>
+            (centavos / 100).toLocaleString("pt-BR", {
               style: "currency",
               currency: "BRL",
             });
-            const parcelasTxt = material.maxParcelas > 1 ? ` (até ${material.maxParcelas}x)` : "";
-            info.textContent = `Valor: ${formattedPrice}${parcelasTxt}`;
+          const hasPreco = material.precoCentavos != null;
+          const hasPrecoParcelado = material.precoParceladoCentavos != null;
+          const parcelasTxt = material.maxParcelas > 1 ? ` (até ${material.maxParcelas}x)` : "";
+
+          if (hasPreco && hasPrecoParcelado) {
+            const infoVista = document.createElement("p");
+            infoVista.textContent = `Valor à vista: ${formatBrl(material.precoCentavos)}`;
+            content.append(infoVista);
+
+            const infoParcelado = document.createElement("p");
+            infoParcelado.textContent = `Valor parcelado: ${formatBrl(material.precoParceladoCentavos)}${parcelasTxt}`;
+            content.append(infoParcelado);
+          } else if (hasPreco) {
+            const info = document.createElement("p");
+            info.textContent = `Valor: ${formatBrl(material.precoCentavos)}${parcelasTxt}`;
             content.append(info);
+          } else if (hasPrecoParcelado) {
+            const infoParcelado = document.createElement("p");
+            infoParcelado.textContent = `Valor parcelado: ${formatBrl(material.precoParceladoCentavos)}${parcelasTxt}`;
+            content.append(infoParcelado);
           }
         } else {
           heading.textContent = turma.materialId || "Material não especificado";

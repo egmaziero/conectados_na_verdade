@@ -1490,6 +1490,7 @@
         <td><code>${utils.escapeHtml(m.id)}</code></td>
         <td>${m.idadeMin || 0} a ${m.idadeMax || '+'} anos</td>
         <td>${m.precoCentavos != null ? `<strong>${utils.formatMoney(m.precoCentavos)}</strong>` : '<span style="color: var(--text-dim);">Não definido</span>'}</td>
+        <td>${m.precoParceladoCentavos != null ? `<strong>${utils.formatMoney(m.precoParceladoCentavos)}</strong>` : '<span style="color: var(--text-dim);">—</span>'}</td>
         <td>${m.maxParcelas ? m.maxParcelas + 'x' : 'À vista'}</td>
         <td>${m.frete ? '✅ Incluso / Sim' : '❌ Não'}</td>
         <td>${resourceCell}</td>
@@ -4250,6 +4251,7 @@
       document.getElementById('mat-form-id-min').value = mat.idadeMin || '';
       document.getElementById('mat-form-id-max').value = mat.idadeMax || '';
       document.getElementById('mat-form-preco').value = mat.precoCentavos != null ? utils.formatMoneyInput(mat.precoCentavos) : '';
+      document.getElementById('mat-form-preco-parcelado').value = mat.precoParceladoCentavos != null ? utils.formatMoneyInput(mat.precoParceladoCentavos) : '';
       document.getElementById('mat-form-parcelas').value = mat.maxParcelas || 12;
       document.getElementById('mat-form-frete').checked = mat.frete !== false;
       state.editingMaterialItems = getMaterialResources(mat).map(item => ({ ...item }));
@@ -4259,6 +4261,7 @@
       document.getElementById('mat-form-id-min').value = '';
       document.getElementById('mat-form-id-max').value = '';
       document.getElementById('mat-form-preco').value = '';
+      document.getElementById('mat-form-preco-parcelado').value = '';
       document.getElementById('mat-form-parcelas').value = 12;
       document.getElementById('mat-form-frete').checked = true;
       state.editingMaterialItems = [];
@@ -4274,6 +4277,7 @@
     const idadeMin = document.getElementById('mat-form-id-min').value ? parseInt(document.getElementById('mat-form-id-min').value) : null;
     const idadeMax = document.getElementById('mat-form-id-max').value ? parseInt(document.getElementById('mat-form-id-max').value) : null;
     const precoCentavos = utils.parseOptionalMoney(document.getElementById('mat-form-preco').value);
+    const precoParceladoCentavos = utils.parseOptionalMoney(document.getElementById('mat-form-preco-parcelado').value);
     const maxParcelas = parseInt(document.getElementById('mat-form-parcelas').value) || 12;
     const frete = document.getElementById('mat-form-frete').checked;
 
@@ -4299,6 +4303,8 @@
     const matObj = { ...oldMat, id, nome, maxParcelas, frete };
     if (precoCentavos !== null) matObj.precoCentavos = precoCentavos;
     else delete matObj.precoCentavos;
+    if (precoParceladoCentavos !== null) matObj.precoParceladoCentavos = precoParceladoCentavos;
+    else delete matObj.precoParceladoCentavos;
     if (idadeMin !== null) matObj.idadeMin = idadeMin;
     else delete matObj.idadeMin;
     if (idadeMax !== null) matObj.idadeMax = idadeMax;

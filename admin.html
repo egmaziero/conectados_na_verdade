@@ -396,7 +396,8 @@
                       <th>Título / Kit</th>
                       <th>Código (ID)</th>
                       <th>Faixa Etária</th>
-                      <th>Valor (R$)</th>
+                      <th>Valor à Vista (R$)</th>
+                      <th>Valor Parcelado (R$)</th>
                       <th>Parcelamento</th>
                       <th>Frete Grátis</th>
                       <th>Materiais (PDFs / Links)</th>
@@ -1135,15 +1136,19 @@
             </div>
 
             <div class="form-group">
-              <label class="form-label">Valor do Kit (R$)</label>
+              <label class="form-label">Valor à Vista (R$)</label>
               <input type="text" id="mat-form-preco" class="form-input" placeholder="ex: 548.90" />
             </div>
+            <div class="form-group">
+              <label class="form-label">Valor Parcelado (R$)</label>
+              <input type="text" id="mat-form-preco-parcelado" class="form-input" placeholder="ex: 615.00" />
+            </div>
+
             <div class="form-group">
               <label class="form-label">Parcelamento Máximo</label>
               <input type="number" id="mat-form-parcelas" class="form-input" value="12" />
             </div>
-
-            <div class="form-group form-full">
+            <div class="form-group">
               <label class="form-label">Código / ID</label>
               <input type="text" id="mat-form-id" class="form-input" placeholder="ex: infantil" />
             </div>
@@ -1415,6 +1420,6 @@
     <!-- CONTAINER DE NOTIFICAÇÕES (TOASTS) -->
     <div id="toast-container" class="toast-container"></div>
 
-    <script src="admin/admin.js?v=20261218a"></script>
+    <script src="admin/admin.js?v=20261218b"></script>
   </body>
 </html>

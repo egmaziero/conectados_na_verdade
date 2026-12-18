@@ -248,6 +248,31 @@ function db_ensure_turmas_series_column(PDO $pdo): bool
 }
 
 /**
+ * Garante que a coluna `preco_parcelado_centavos` exista na tabela materiais.
+ * Deve ser chamada fora de transação (ALTER TABLE faz commit implícito no MySQL).
+ */
+function db_ensure_materiais_preco_parcelado_column(PDO $pdo): bool
+{
+    static $cached = null;
+    if ($cached === true) {
+        return true;
+    }
+
+    $exists = db_column_exists($pdo, 'materiais', 'preco_parcelado_centavos');
+    if (!$exists && !$pdo->inTransaction()) {
+        try {
+            $pdo->exec('ALTER TABLE `materiais` ADD COLUMN `preco_parcelado_centavos` INT UNSIGNED DEFAULT NULL AFTER `preco_centavos`');
+            $exists = true;
+        } catch (Throwable $e) {
+            $exists = db_column_exists($pdo, 'materiais', 'preco_parcelado_centavos');
+        }
+    }
+
+    $cached = $exists;
+    return $exists;
+}
+
+/**
  * Codifica valor para JSON UTF-8 preservando caracteres e barras.
  *
  * @param mixed $value
@@ -745,6 +770,9 @@ function db_load_site_data(PDO $pdo): array
         if ($row['preco_centavos'] !== null) {
             $mat['precoCentavos'] = (int)$row['preco_centavos'];
         }
+        if (array_key_exists('preco_parcelado_centavos', $row) && $row['preco_parcelado_centavos'] !== null) {
+            $mat['precoParceladoCentavos'] = (int)$row['preco_parcelado_centavos'];
+        }
         if ($row['max_parcelas'] !== null) {
             $mat['maxParcelas'] = (int)$row['max_parcelas'];
         }
@@ -893,6 +921,7 @@ function db_save_site_data(PDO $pdo, array $data, string $note = '', bool $prese
         && !empty($turmasInfoCols['info_adicional_2_titulo'])
         && !empty($turmasInfoCols['info_adicional_texto']);
     $hasTurmasSeriesCol = db_ensure_turmas_series_column($pdo);
+    $hasMateriaisPrecoParceladoCol = db_ensure_materiais_preco_parcelado_column($pdo);
 
     $startedTx = !$pdo->inTransaction();
     if ($startedTx) {
@@ -1040,18 +1069,23 @@ function db_save_site_data(PDO $pdo, array $data, string $note = '', bool $prese
         // 5. Materiais
         $pdo->exec('DELETE FROM materiais');
         $materiais = isset($data['materiais']) && is_array($data['materiais']) ? $data['materiais'] : [];
+        $materialCols = ['id', 'nome', 'idade_min', 'idade_max', 'preco_centavos'];
+        $materialPlaceholders = [':id', ':nome', ':idade_min', ':idade_max', ':preco'];
+        if ($hasMateriaisPrecoParceladoCol) {
+            $materialCols[] = 'preco_parcelado_centavos';
+            $materialPlaceholders[] = ':preco_parcelado';
+        }
+        $materialCols = array_merge($materialCols, ['max_parcelas', 'frete', 'edicoes_json', 'links_json', 'ordem']);
+        $materialPlaceholders = array_merge($materialPlaceholders, [':max_parcelas', ':frete', ':edicoes', ':links', ':ordem']);
+
         $stmtMaterial = $pdo->prepare(
-            'INSERT INTO materiais (
-                id, nome, idade_min, idade_max, preco_centavos, max_parcelas, frete, edicoes_json, links_json, ordem
-             ) VALUES (
-                :id, :nome, :idade_min, :idade_max, :preco, :max_parcelas, :frete, :edicoes, :links, :ordem
-             )'
+            'INSERT INTO materiais (' . implode(', ', $materialCols) . ') VALUES (' . implode(', ', $materialPlaceholders) . ')'
         );
         foreach (array_values($materiais) as $idx => $mat) {
             if (!is_array($mat)) {
                 continue;
             }
-            $stmtMaterial->execute([
+            $matParams = [
                 ':id' => trim((string)$mat['id']),
                 ':nome' => isset($mat['nome']) ? (string)$mat['nome'] : '',
                 ':idade_min' => isset($mat['idadeMin']) && $mat['idadeMin'] !== '' ? (int)$mat['idadeMin'] : null,
@@ -1066,7 +1100,13 @@ function db_save_site_data(PDO $pdo, array $data, string $note = '', bool $prese
                     ? db_json_encode($mat['links'])
                     : null,
                 ':ordem' => $idx,
-            ]);
+            ];
+            if ($hasMateriaisPrecoParceladoCol) {
+                $matParams[':preco_parcelado'] = isset($mat['precoParceladoCentavos']) && $mat['precoParceladoCentavos'] !== ''
+                    ? (int)$mat['precoParceladoCentavos']
+                    : null;
+            }
+            $stmtMaterial->execute($matParams);
         }
 
         // 6. Turmas

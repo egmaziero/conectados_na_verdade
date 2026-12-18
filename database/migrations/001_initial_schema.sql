@@ -86,6 +86,7 @@ CREATE TABLE IF NOT EXISTS `materiais` (
   `idade_min` TINYINT UNSIGNED DEFAULT NULL,
   `idade_max` TINYINT UNSIGNED DEFAULT NULL,
   `preco_centavos` INT UNSIGNED DEFAULT NULL,
+  `preco_parcelado_centavos` INT UNSIGNED DEFAULT NULL,
   `max_parcelas` TINYINT UNSIGNED DEFAULT NULL,
   `frete` TINYINT(1) NOT NULL DEFAULT 1,
   `edicoes_json` LONGTEXT DEFAULT NULL,
