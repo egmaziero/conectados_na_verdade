@@ -48,6 +48,45 @@
       
       const heading = document.createElement("h1");
 
+      const normalizeHref = (val) => {
+        const clean = String(val || "").trim();
+        if (!clean) return "";
+        if (/^(https?:\/\/|mailto:|tel:)/i.test(clean)) return clean;
+        if (/^(\.?\.?\/)?assets\//i.test(clean) || clean.startsWith("/")) return clean;
+        return `https://${clean}`;
+      };
+
+      const getLinkHost = (href) => {
+        try {
+          return new URL(href).hostname.replace(/^www\./i, "");
+        } catch (e) {
+          return "";
+        }
+      };
+
+      const createCardBox = () => {
+        const box = document.createElement("div");
+        box.className = "turma-audio-box";
+        box.style.background = "rgba(255, 255, 255, 0.78)";
+        box.style.border = "1px solid rgba(223, 207, 188, 0.7)";
+        box.style.borderRadius = "14px";
+        box.style.padding = "12px 14px";
+        box.style.boxShadow = "0 3px 10px rgba(35, 20, 10, 0.05)";
+        box.style.transition = "box-shadow 0.3s ease, border-color 0.3s ease";
+        return box;
+      };
+
+      const appendCardTitle = (box, text) => {
+        const titleEl = document.createElement("p");
+        titleEl.style.fontWeight = "bold";
+        titleEl.style.fontSize = "13.5px";
+        titleEl.style.color = "#4a3424";
+        titleEl.style.marginBottom = "8px";
+        titleEl.style.lineHeight = "1.35";
+        titleEl.textContent = text;
+        box.append(titleEl);
+      };
+
       if (sectionType === "detalhes") {
         kicker.textContent = "Detalhes da Turma";
         heading.textContent = `${professor ? professor.tratamento + ' ' + professor.nome : 'Professor'}`;
@@ -88,45 +127,6 @@
             /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,})/i
           );
           return match ? match[1] : null;
-        };
-
-        const normalizeHref = (val) => {
-          const clean = String(val || "").trim();
-          if (!clean) return "";
-          if (/^(https?:\/\/|mailto:|tel:)/i.test(clean)) return clean;
-          if (/^(\.?\/)?assets\//i.test(clean) || clean.startsWith("/")) return clean;
-          return `https://${clean}`;
-        };
-
-        const getLinkHost = (href) => {
-          try {
-            return new URL(href).hostname.replace(/^www\./i, "");
-          } catch (e) {
-            return "";
-          }
-        };
-
-        const createCardBox = () => {
-          const box = document.createElement("div");
-          box.className = "turma-audio-box";
-          box.style.background = "rgba(255, 255, 255, 0.78)";
-          box.style.border = "1px solid rgba(223, 207, 188, 0.7)";
-          box.style.borderRadius = "14px";
-          box.style.padding = "12px 14px";
-          box.style.boxShadow = "0 3px 10px rgba(35, 20, 10, 0.05)";
-          box.style.transition = "box-shadow 0.3s ease, border-color 0.3s ease";
-          return box;
-        };
-
-        const appendCardTitle = (box, text) => {
-          const titleEl = document.createElement("p");
-          titleEl.style.fontWeight = "bold";
-          titleEl.style.fontSize = "13.5px";
-          titleEl.style.color = "#4a3424";
-          titleEl.style.marginBottom = "8px";
-          titleEl.style.lineHeight = "1.35";
-          titleEl.textContent = text;
-          box.append(titleEl);
         };
 
         const appendRichText = (parentEl, rawText) => {
@@ -483,45 +483,161 @@
       else if (sectionType === "material") {
         kicker.textContent = "Material Recomendado";
         content.append(kicker);
-        
+
+        const getMaterialItems = (mat) => {
+          const links = mat && mat.links && typeof mat.links === "object" ? mat.links : null;
+          if (!links) return [];
+
+          if (Array.isArray(links.itens) && links.itens.length > 0) {
+            return links.itens
+              .filter((it) => it && typeof it === "object" && typeof it.url === "string" && it.url.trim())
+              .map((it) => {
+                const href = normalizeHref(it.url);
+                const isPdf = it.tipo === "pdf" || /\.pdf(\?|#|$)/i.test(href);
+                return {
+                  tipo: isPdf ? "pdf" : "link",
+                  url: href,
+                  titulo: typeof it.titulo === "string" ? it.titulo.trim() : "",
+                };
+              });
+          }
+
+          const rawUrl =
+            (typeof links.pdfUrl === "string" && links.pdfUrl.trim()) ||
+            (typeof links.url === "string" && links.url.trim()) ||
+            (typeof links.planoCurricular === "string" && links.planoCurricular.trim()) ||
+            "";
+          if (!rawUrl) return [];
+
+          const href = normalizeHref(rawUrl);
+          const isPdf =
+            links.tipo === "pdf" ||
+            Boolean(links.pdfUrl) ||
+            /\.pdf(\?|#|$)/i.test(href);
+          return [{ tipo: isPdf ? "pdf" : "link", url: href, titulo: "" }];
+        };
+
+        const getPdfDisplayName = (url) => {
+          const clean = String(url || "").split(/[?#]/)[0];
+          const base = clean.split("/").pop() || "Material.pdf";
+          try {
+            return decodeURIComponent(base);
+          } catch (e) {
+            return base;
+          }
+        };
+
         const material = (data.materiais || []).find((m) => m.id === turma.materialId);
+        const items = getMaterialItems(material);
+        if (turma.materialUrl) {
+          const directHref = normalizeHref(turma.materialUrl);
+          if (directHref && !items.some((it) => it.url === directHref)) {
+            items.unshift({
+              tipo: /\.pdf(\?|#|$)/i.test(directHref) ? "pdf" : "link",
+              url: directHref,
+              titulo: "",
+            });
+          }
+        }
+
         if (material) {
+          document.title = `${material.nome} | Conectados na Verdade`;
           heading.textContent = material.nome;
           content.append(heading);
 
           if (material.precoCentavos) {
             const info = document.createElement("p");
-            info.textContent = `Valor: ${(material.precoCentavos / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`;
+            const formattedPrice = (material.precoCentavos / 100).toLocaleString("pt-BR", {
+              style: "currency",
+              currency: "BRL",
+            });
+            const parcelasTxt = material.maxParcelas > 1 ? ` (até ${material.maxParcelas}x)` : "";
+            info.textContent = `Valor: ${formattedPrice}${parcelasTxt}`;
             content.append(info);
-          }
-
-          const materialHref =
-            material.links?.pdfUrl ||
-            material.links?.url ||
-            material.links?.planoCurricular ||
-            "";
-          if (materialHref) {
-            const isPdf =
-              material.links?.tipo === "pdf" ||
-              Boolean(material.links?.pdfUrl) ||
-              /\.pdf(\?|#|$)/i.test(materialHref);
-            const linkBtn = document.createElement("a");
-            linkBtn.className = "cta";
-            linkBtn.href = materialHref;
-            linkBtn.target = "_blank";
-            linkBtn.rel = "noopener noreferrer";
-            linkBtn.style.marginTop = "16px";
-            linkBtn.style.display = "flex";
-            linkBtn.style.alignItems = "center";
-            linkBtn.style.justifyContent = "center";
-            linkBtn.style.textAlign = "center";
-            linkBtn.textContent = isPdf ? "📄 Abrir Material (PDF)" : "🔗 Acessar Material";
-            content.append(linkBtn);
           }
         } else {
           heading.textContent = turma.materialId || "Material não especificado";
           content.append(heading);
         }
+
+        if (items.length === 1 && !items[0].titulo) {
+          const item = items[0];
+          const isPdf = item.tipo === "pdf";
+          const linkBtn = document.createElement("a");
+          linkBtn.className = "cta";
+          linkBtn.href = item.url;
+          linkBtn.target = "_blank";
+          linkBtn.rel = "noopener noreferrer";
+          linkBtn.style.marginTop = "16px";
+          linkBtn.style.display = "flex";
+          linkBtn.style.alignItems = "center";
+          linkBtn.style.justifyContent = "center";
+          linkBtn.style.textAlign = "center";
+          linkBtn.textContent = isPdf ? "📄 Abrir Material (PDF)" : "🔗 Acessar Material";
+          content.append(linkBtn);
+        } else if (items.length > 0) {
+          const listWrap = document.createElement("div");
+          listWrap.style.display = "flex";
+          listWrap.style.flexDirection = "column";
+          listWrap.style.gap = "12px";
+          listWrap.style.marginTop = "16px";
+          listWrap.style.width = "100%";
+
+          items.forEach((item, idx) => {
+            const isPdf = item.tipo === "pdf";
+            const box = createCardBox();
+            const host = !isPdf ? getLinkHost(item.url) : "";
+            const fallbackLabel = isPdf
+              ? getPdfDisplayName(item.url)
+              : (host || `Material ${idx + 1}`);
+            const titleText = item.titulo || fallbackLabel;
+            const icon = isPdf ? "📄" : "🔗";
+            appendCardTitle(box, `${icon} ${titleText}`);
+
+            const linkBtn = document.createElement("a");
+            linkBtn.className = "cta";
+            linkBtn.href = item.url;
+            linkBtn.target = "_blank";
+            linkBtn.rel = "noopener noreferrer";
+            linkBtn.style.display = "flex";
+            linkBtn.style.alignItems = "center";
+            linkBtn.style.justifyContent = "center";
+            linkBtn.style.textAlign = "center";
+            linkBtn.style.marginTop = "4px";
+            linkBtn.textContent = isPdf ? "📄 Abrir PDF" : "🔗 Acessar Material";
+            box.append(linkBtn);
+
+            if (!isPdf && host && host !== titleText) {
+              const hostHint = document.createElement("p");
+              hostHint.style.fontSize = "11.5px";
+              hostHint.style.color = "#85674f";
+              hostHint.style.margin = "6px 0 0 0";
+              hostHint.style.textAlign = "center";
+              hostHint.textContent = host;
+              box.append(hostHint);
+            }
+
+            listWrap.append(box);
+          });
+
+          content.append(listWrap);
+        } else {
+          const emptyMsg = document.createElement("p");
+          emptyMsg.style.marginTop = "12px";
+          emptyMsg.textContent = "Nenhum arquivo ou link disponível para este material no momento.";
+          content.append(emptyMsg);
+        }
+
+        const backBtn = document.createElement("a");
+        backBtn.className = "cta ghost";
+        backBtn.href = `professor-turma.html?turma=${encodeURIComponent(turma.id)}`;
+        backBtn.style.marginTop = "18px";
+        backBtn.style.display = "flex";
+        backBtn.style.alignItems = "center";
+        backBtn.style.justifyContent = "center";
+        backBtn.style.textAlign = "center";
+        backBtn.textContent = "Voltar para Opções da Turma";
+        content.append(backBtn);
       }
     })
     .catch((err) => {

@@ -52,6 +52,7 @@
     mediaPicker: {
       targetInputId: null,
       targetInputEl: null,
+      onSelect: null,
       category: 'all',
       defaultFolder: 'assets/img',
       search: '',
@@ -64,6 +65,7 @@
     editingMateriaIndex: null,
     editingOfertaIndex: null,
     editingMaterialIndex: null,
+    editingMaterialItems: [],
     editingPlanoItemIndex: null
   };
 
@@ -1402,24 +1404,64 @@
   // =========================================================================
   // ABA 6: MATERIAIS DIDÁTICOS
   // =========================================================================
-  function getMaterialResource(mat) {
+  function getMaterialResources(mat) {
     const links = (mat && mat.links && typeof mat.links === 'object') ? mat.links : null;
-    if (!links) return { tipo: 'link', url: '' };
+    if (!links) return [];
+
+    if (Array.isArray(links.itens) && links.itens.length > 0) {
+      return links.itens
+        .filter(item => item && typeof item === 'object' && typeof item.url === 'string' && item.url.trim())
+        .map(item => {
+          const url = item.url.trim();
+          const looksLikePdf =
+            item.tipo === 'pdf' ||
+            (/\.pdf(\?|#|$)/i.test(url) && !/^https?:/i.test(url));
+          return {
+            tipo: looksLikePdf ? 'pdf' : 'link',
+            url,
+            titulo: typeof item.titulo === 'string' ? item.titulo.trim() : ''
+          };
+        });
+    }
+
     const rawPdf = typeof links.pdfUrl === 'string' ? links.pdfUrl.trim() : '';
     const rawUrl = typeof links.url === 'string' ? links.url.trim() : '';
     const rawPlano = typeof links.planoCurricular === 'string' ? links.planoCurricular.trim() : '';
     const candidate = rawPdf || rawUrl || rawPlano;
-    if (!candidate) {
-      return { tipo: links.tipo === 'pdf' ? 'pdf' : 'link', url: '' };
-    }
+    if (!candidate) return [];
+
     const looksLikePdf =
       links.tipo === 'pdf' ||
       Boolean(rawPdf) ||
       (/\.pdf(\?|#|$)/i.test(candidate) && !/^https?:/i.test(candidate));
-    return {
+    return [{
       tipo: looksLikePdf ? 'pdf' : 'link',
-      url: candidate
-    };
+      url: candidate,
+      titulo: ''
+    }];
+  }
+
+  function getMaterialResource(mat) {
+    const list = getMaterialResources(mat);
+    return list[0] || { tipo: 'link', url: '', titulo: '' };
+  }
+
+  function getMaterialResourceDisplayLabel(res) {
+    if (res.titulo) return res.titulo;
+    if (res.tipo === 'pdf') {
+      const rawName = (res.url || '').split('/').pop() || 'Material.pdf';
+      try {
+        return decodeURIComponent(rawName);
+      } catch (e) {
+        return rawName;
+      }
+    }
+    let displayLabel = res.url || '';
+    try {
+      const parsed = new URL(displayLabel);
+      displayLabel = parsed.hostname.replace(/^www\./, '');
+    } catch (e) {}
+    return displayLabel || 'Link';
   }
 
   function renderMateriais() {
@@ -1429,21 +1471,17 @@
     if (!tbody) return;
 
     tbody.innerHTML = (data.materiais || []).map((m, idx) => {
-      const res = getMaterialResource(m);
+      const resources = getMaterialResources(m);
       let resourceCell = '<span style="color: var(--text-dim);">—</span>';
-      if (res.url) {
-        const href = utils.resolveAssetUrl(res.url);
-        if (res.tipo === 'pdf') {
-          const fileName = res.url.split('/').pop() || 'Material.pdf';
-          resourceCell = `<a class="material-resource-link is-pdf" href="${utils.escapeHtml(href)}" target="_blank" rel="noopener noreferrer" title="${utils.escapeHtml(res.url)}">📄 ${utils.escapeHtml(fileName)}</a>`;
-        } else {
-          let displayLabel = res.url;
-          try {
-            const parsed = new URL(res.url);
-            displayLabel = parsed.hostname.replace(/^www\./, '');
-          } catch (e) {}
-          resourceCell = `<a class="material-resource-link is-url" href="${utils.escapeHtml(href)}" target="_blank" rel="noopener noreferrer" title="${utils.escapeHtml(res.url)}">🔗 ${utils.escapeHtml(displayLabel)}</a>`;
-        }
+      if (resources.length > 0) {
+        const badgesHtml = resources.map(res => {
+          const href = utils.resolveAssetUrl(res.url);
+          const label = getMaterialResourceDisplayLabel(res);
+          const cls = res.tipo === 'pdf' ? 'is-pdf' : 'is-url';
+          const icon = res.tipo === 'pdf' ? '📄' : '🔗';
+          return `<a class="material-resource-link ${cls}" href="${utils.escapeHtml(href)}" target="_blank" rel="noopener noreferrer" title="${utils.escapeHtml(res.url)}">${icon} ${utils.escapeHtml(label)}</a>`;
+        }).join('');
+        resourceCell = `<div class="material-resource-cell-list">${badgesHtml}</div>`;
       }
 
       return `
@@ -1790,6 +1828,14 @@
       const mLabel = `📦 Material ${m.nome || m.id || ''}`.trim();
       const links = m.links;
       if (links && typeof links === 'object') {
+        if (Array.isArray(links.itens)) {
+          links.itens.forEach(item => {
+            if (item && typeof item.url === 'string' && item.url.trim() && !/^(https?:|mailto:|tel:)/i.test(item.url.trim())) {
+              const suffix = item.titulo ? ` (${item.titulo})` : ' (PDF)';
+              addRef(item.url, `${mLabel}${suffix}`);
+            }
+          });
+        }
         if (links.pdfUrl && !/^(https?:|mailto:|tel:)/i.test(links.pdfUrl)) {
           addRef(links.pdfUrl, `${mLabel} (PDF)`);
         }
@@ -1857,6 +1903,13 @@
     (data.materiais || []).forEach(m => {
       if (m && m.links && typeof m.links === 'object') {
         ['pdfUrl', 'url', 'planoCurricular'].forEach(prop => swapField(m.links, prop));
+        if (Array.isArray(m.links.itens)) {
+          m.links.itens.forEach(item => {
+            if (item && typeof item === 'object') {
+              swapField(item, 'url');
+            }
+          });
+        }
       }
     });
 
@@ -2809,9 +2862,13 @@
   }
 
   async function openMediaPicker(targetInputOrId, category = 'all', defaultFolder = 'assets/img') {
-    const isEl = typeof targetInputOrId !== 'string';
-    state.mediaPicker.targetInputEl = isEl ? targetInputOrId : document.getElementById(targetInputOrId);
-    state.mediaPicker.targetInputId = isEl ? null : targetInputOrId;
+    const isCallback = typeof targetInputOrId === 'function';
+    const isEl = !isCallback && typeof targetInputOrId !== 'string';
+    state.mediaPicker.onSelect = isCallback ? targetInputOrId : null;
+    state.mediaPicker.targetInputEl = isCallback
+      ? null
+      : (isEl ? targetInputOrId : document.getElementById(targetInputOrId));
+    state.mediaPicker.targetInputId = (!isCallback && !isEl) ? targetInputOrId : null;
     state.mediaPicker.category = category;
     state.mediaPicker.defaultFolder = defaultFolder;
     state.mediaPicker.search = '';
@@ -2869,11 +2926,21 @@
   }
 
   function closeMediaPicker() {
+    state.mediaPicker.onSelect = null;
     const modal = document.getElementById('modal-media-picker');
     if (modal) modal.classList.remove('active');
   }
 
   function applyMediaPickerSelection(relPath) {
+    if (typeof state.mediaPicker.onSelect === 'function') {
+      const cb = state.mediaPicker.onSelect;
+      state.mediaPicker.onSelect = null;
+      cb(relPath);
+      closeMediaPicker();
+      utils.showToast(`Arquivo selecionado: ${relPath}`, 'success');
+      return;
+    }
+
     const inputEl = state.mediaPicker.targetInputEl ||
       (state.mediaPicker.targetInputId ? document.getElementById(state.mediaPicker.targetInputId) : null);
     if (inputEl) {
@@ -3106,9 +3173,7 @@
       ['turma-form-info-extra-2', 'audio-or-link'],
       ['prof-form-foto', 'image'],
       ['prof-form-audio-url', 'audio'],
-      ['depo-form-audiourl', 'audio'],
-      ['mat-form-pdf-url', 'pdf'],
-      ['mat-form-link-url', 'link']
+      ['depo-form-audiourl', 'audio']
     ].forEach(([id, cat]) => {
       document.getElementById(id)?.addEventListener('input', () => {
         renderInlineMediaPreview(id, cat);
@@ -3120,17 +3185,13 @@
       });
     });
 
-    // Alternância Link / PDF e upload direto no modal de Materiais Didáticos
-    document.querySelectorAll('.material-source-tab').forEach(tabBtn => {
-      tabBtn.addEventListener('click', () => {
-        const mode = tabBtn.getAttribute('data-mat-source') === 'pdf' ? 'pdf' : 'link';
-        setMaterialSourceMode(mode);
-      });
-    });
-
+    // Gerenciamento de múltiplos PDFs e Links no modal de Materiais Didáticos
     const matUploadBtn = document.getElementById('btn-mat-upload-pdf');
+    const matPickPdfBtn = document.getElementById('btn-mat-pick-pdf');
+    const matAddLinkBtn = document.getElementById('btn-mat-add-link');
     const matPdfFileInput = document.getElementById('mat-form-pdf-file');
-    const matPdfBox = document.getElementById('mat-source-box-pdf');
+    const matDropzone = document.getElementById('mat-resources-dropzone');
+
     if (matUploadBtn && matPdfFileInput) {
       matUploadBtn.addEventListener('click', () => {
         matPdfFileInput.value = '';
@@ -3142,17 +3203,31 @@
         }
       });
     }
-    if (matPdfBox) {
-      matPdfBox.addEventListener('dragover', (e) => {
-        e.preventDefault();
-        matPdfBox.classList.add('dragover');
+    if (matPickPdfBtn) {
+      matPickPdfBtn.addEventListener('click', () => {
+        openMediaPicker((relPath) => {
+          addMaterialResourceItem({ tipo: 'pdf', url: relPath, titulo: '' });
+        }, 'pdf', 'assets/materiais');
       });
-      matPdfBox.addEventListener('dragleave', () => {
-        matPdfBox.classList.remove('dragover');
+    }
+    if (matAddLinkBtn) {
+      matAddLinkBtn.addEventListener('click', () => {
+        addMaterialResourceItem({ tipo: 'link', url: '', titulo: '' }, true);
       });
-      matPdfBox.addEventListener('drop', (e) => {
+    }
+    if (matDropzone) {
+      matDropzone.addEventListener('dragover', (e) => {
         e.preventDefault();
-        matPdfBox.classList.remove('dragover');
+        matDropzone.classList.add('dragover');
+      });
+      matDropzone.addEventListener('dragleave', (e) => {
+        if (!matDropzone.contains(e.relatedTarget)) {
+          matDropzone.classList.remove('dragover');
+        }
+      });
+      matDropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        matDropzone.classList.remove('dragover');
         if (e.dataTransfer?.files?.length) {
           handleMaterialDirectPdfUpload(e.dataTransfer.files);
         }
@@ -3948,25 +4023,157 @@
   }
 
   // --- MATERIAIS ---
-  function setMaterialSourceMode(mode) {
-    const normalized = mode === 'pdf' ? 'pdf' : 'link';
-    const hiddenType = document.getElementById('mat-form-source-type');
-    if (hiddenType) hiddenType.value = normalized;
+  function renderMaterialResourcesEditor(focusIndex = null) {
+    const listEl = document.getElementById('mat-resources-list');
+    const countEl = document.getElementById('mat-resources-count');
+    if (!listEl) return;
 
-    const tabLink = document.getElementById('mat-source-tab-link');
-    const tabPdf = document.getElementById('mat-source-tab-pdf');
-    const boxLink = document.getElementById('mat-source-box-link');
-    const boxPdf = document.getElementById('mat-source-box-pdf');
+    const items = state.editingMaterialItems || [];
+    if (countEl) {
+      countEl.textContent = items.length === 1 ? '1 item' : `${items.length} itens`;
+    }
 
-    if (tabLink) tabLink.classList.toggle('active', normalized === 'link');
-    if (tabPdf) tabPdf.classList.toggle('active', normalized === 'pdf');
-    if (boxLink) boxLink.style.display = normalized === 'link' ? 'flex' : 'none';
-    if (boxPdf) boxPdf.style.display = normalized === 'pdf' ? 'flex' : 'none';
+    if (items.length === 0) {
+      listEl.innerHTML = `
+        <div class="material-resources-empty">
+          Nenhum PDF ou link adicionado ainda. Use os botões abaixo para enviar PDF(s), escolher na Biblioteca ou adicionar um link.
+        </div>
+      `;
+      return;
+    }
+
+    listEl.innerHTML = items.map((item, idx) => {
+      const isPdf = item.tipo === 'pdf';
+      const trimmedUrl = (item.url || '').trim();
+      const openHref = trimmedUrl
+        ? (/^(https?:\/\/|mailto:|tel:)/i.test(trimmedUrl) ? trimmedUrl : utils.resolveAssetUrl(trimmedUrl))
+        : '';
+
+      return `
+        <div class="material-resource-card" data-mat-item-index="${idx}">
+          <div class="material-resource-card-head">
+            <span class="material-resource-badge ${isPdf ? 'is-pdf' : 'is-url'}">
+              ${isPdf ? '📄 PDF' : '🔗 Link'} #${idx + 1}
+            </span>
+            <div class="material-resource-card-tools">
+              <a class="btn btn-ghost btn-sm" data-mat-open-link href="${utils.escapeHtml(openHref || '#')}" target="_blank" rel="noopener noreferrer" title="Abrir em nova aba" style="${openHref ? '' : 'display: none;'}">👁️ Abrir</a>
+              <button type="button" class="btn btn-ghost btn-sm" data-mat-action="up" ${idx === 0 ? 'disabled' : ''} title="Mover para cima">↑</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-mat-action="down" ${idx === items.length - 1 ? 'disabled' : ''} title="Mover para baixo">↓</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-mat-action="remove" style="color: var(--danger);" title="Remover item">✕</button>
+            </div>
+          </div>
+          <div class="material-resource-card-fields">
+            <input
+              type="text"
+              class="form-input"
+              data-mat-field="titulo"
+              value="${utils.escapeHtml(item.titulo || '')}"
+              placeholder="${isPdf ? 'Título / Descrição (opcional, ex: Apostila do Aluno, Caderno de Exercícios)' : 'Título / Descrição (opcional, ex: Plano Curricular, Amostra Digital)'}"
+            />
+            <div class="media-input-group">
+              <input
+                type="${isPdf ? 'text' : 'url'}"
+                class="form-input"
+                data-mat-field="url"
+                value="${utils.escapeHtml(item.url || '')}"
+                placeholder="${isPdf ? 'assets/materiais/arquivo.pdf' : 'https://editoracrista.org/... ou link do Google Drive / Canva'}"
+              />
+              ${isPdf ? `<button type="button" class="btn btn-secondary btn-sm" data-mat-action="pick" title="Trocar por outro PDF da Biblioteca">🗂️ Trocar</button>` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    listEl.querySelectorAll('.material-resource-card').forEach(card => {
+      const idx = parseInt(card.getAttribute('data-mat-item-index'), 10);
+      if (isNaN(idx) || !state.editingMaterialItems[idx]) return;
+
+      const tituloInput = card.querySelector('[data-mat-field="titulo"]');
+      const urlInput = card.querySelector('[data-mat-field="url"]');
+      const openLinkEl = card.querySelector('[data-mat-open-link]');
+
+      if (tituloInput) {
+        tituloInput.addEventListener('input', () => {
+          if (state.editingMaterialItems[idx]) {
+            state.editingMaterialItems[idx].titulo = tituloInput.value;
+          }
+        });
+      }
+      if (urlInput) {
+        urlInput.addEventListener('input', () => {
+          if (state.editingMaterialItems[idx]) {
+            state.editingMaterialItems[idx].url = urlInput.value;
+          }
+          if (openLinkEl) {
+            const raw = urlInput.value.trim();
+            if (raw) {
+              const normalized = /^(https?:\/\/|mailto:|tel:)/i.test(raw)
+                ? raw
+                : (/^[a-z0-9.-]+\.[a-z]{2,}/i.test(raw) && state.editingMaterialItems[idx]?.tipo === 'link'
+                  ? `https://${raw}`
+                  : utils.resolveAssetUrl(raw));
+              openLinkEl.href = normalized;
+              openLinkEl.style.display = '';
+            } else {
+              openLinkEl.href = '#';
+              openLinkEl.style.display = 'none';
+            }
+          }
+        });
+      }
+
+      card.querySelector('[data-mat-action="up"]')?.addEventListener('click', () => {
+        if (idx <= 0) return;
+        const arr = state.editingMaterialItems;
+        [arr[idx - 1], arr[idx]] = [arr[idx], arr[idx - 1]];
+        renderMaterialResourcesEditor();
+      });
+
+      card.querySelector('[data-mat-action="down"]')?.addEventListener('click', () => {
+        const arr = state.editingMaterialItems;
+        if (idx >= arr.length - 1) return;
+        [arr[idx + 1], arr[idx]] = [arr[idx], arr[idx + 1]];
+        renderMaterialResourcesEditor();
+      });
+
+      card.querySelector('[data-mat-action="remove"]')?.addEventListener('click', () => {
+        state.editingMaterialItems.splice(idx, 1);
+        renderMaterialResourcesEditor();
+      });
+
+      card.querySelector('[data-mat-action="pick"]')?.addEventListener('click', () => {
+        openMediaPicker((relPath) => {
+          if (state.editingMaterialItems[idx]) {
+            state.editingMaterialItems[idx].url = relPath;
+            renderMaterialResourcesEditor();
+          }
+        }, 'pdf', 'assets/materiais');
+      });
+    });
+
+    if (focusIndex !== null && focusIndex >= 0) {
+      const targetCard = listEl.querySelector(`.material-resource-card[data-mat-item-index="${focusIndex}"]`);
+      const targetUrlInput = targetCard?.querySelector('[data-mat-field="url"]');
+      if (targetUrlInput) targetUrlInput.focus();
+    }
+  }
+
+  function addMaterialResourceItem(item, shouldFocus = false) {
+    if (!Array.isArray(state.editingMaterialItems)) {
+      state.editingMaterialItems = [];
+    }
+    state.editingMaterialItems.push({
+      tipo: item.tipo === 'pdf' ? 'pdf' : 'link',
+      url: String(item.url || '').trim(),
+      titulo: String(item.titulo || '').trim()
+    });
+    renderMaterialResourcesEditor(shouldFocus ? state.editingMaterialItems.length - 1 : null);
   }
 
   async function handleMaterialDirectPdfUpload(fileList) {
-    const file = fileList && fileList[0];
-    if (!file) return;
+    const allFiles = Array.from(fileList || []);
+    if (!allFiles.length) return;
 
     const statusEl = document.getElementById('mat-form-pdf-upload-status');
     const showMatStatus = (msg, type = '') => {
@@ -3976,8 +4183,11 @@
       statusEl.style.display = 'block';
     };
 
-    if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') {
-      const msg = 'Selecione um arquivo no formato PDF (.pdf).';
+    const validPdfs = allFiles.filter(f => /\.pdf$/i.test(f.name) || f.type === 'application/pdf');
+    const invalidCount = allFiles.length - validPdfs.length;
+
+    if (!validPdfs.length) {
+      const msg = 'Selecione um ou mais arquivos no formato PDF (.pdf).';
       showMatStatus(`❌ ${msg}`, 'error');
       utils.showToast(msg, 'danger');
       return;
@@ -3992,19 +4202,28 @@
 
     const uploadBtn = document.getElementById('btn-mat-upload-pdf');
     if (uploadBtn) uploadBtn.disabled = true;
-    showMatStatus(`⏳ Enviando "${file.name}" para assets/materiais/...`);
+    showMatStatus(`⏳ Enviando ${validPdfs.length} PDF(s) para assets/materiais/...`);
 
     try {
-      const uploaded = await uploadMediaFiles([file], 'assets/materiais', false, 'pdf');
-      if (uploaded && uploaded[0] && uploaded[0].path) {
-        const pdfInput = document.getElementById('mat-form-pdf-url');
-        if (pdfInput) {
-          pdfInput.value = uploaded[0].path;
-        }
-        renderInlineMediaPreview('mat-form-pdf-url', 'pdf');
-        showMatStatus(`✅ PDF "${uploaded[0].name}" enviado! Clique em "Gravar Material" e depois em "Salvar Alterações".`, 'success');
+      const uploaded = await uploadMediaFiles(validPdfs, 'assets/materiais', false, 'pdf');
+      if (uploaded && uploaded.length > 0) {
+        uploaded.forEach(u => {
+          if (u && u.path) {
+            state.editingMaterialItems.push({
+              tipo: 'pdf',
+              url: u.path,
+              titulo: ''
+            });
+          }
+        });
+        renderMaterialResourcesEditor();
+        const skippedNote = invalidCount > 0 ? ` (${invalidCount} arquivo(s) não-PDF ignorado(s).)` : '';
+        const msg = uploaded.length === 1
+          ? `✅ PDF "${uploaded[0].name}" adicionado! Clique em "Gravar Material" e depois em "Salvar Alterações".${skippedNote}`
+          : `✅ ${uploaded.length} PDFs enviados e adicionados! Clique em "Gravar Material" e depois em "Salvar Alterações".${skippedNote}`;
+        showMatStatus(msg, 'success');
       } else {
-        showMatStatus('❌ Não foi possível enviar o arquivo PDF. Verifique o formato e o limite do servidor.', 'error');
+        showMatStatus('❌ Não foi possível enviar o(s) arquivo(s) PDF. Verifique o formato e o limite do servidor.', 'error');
       }
     } finally {
       if (uploadBtn) uploadBtn.disabled = false;
@@ -4019,8 +4238,6 @@
 
     document.getElementById('modal-mat-title').textContent = isNew ? 'Novo Material' : 'Editar Material';
 
-    const linkInput = document.getElementById('mat-form-link-url');
-    const pdfInput = document.getElementById('mat-form-pdf-url');
     const uploadStatus = document.getElementById('mat-form-pdf-upload-status');
     if (uploadStatus) {
       uploadStatus.style.display = 'none';
@@ -4035,17 +4252,7 @@
       document.getElementById('mat-form-preco').value = mat.precoCentavos != null ? utils.formatMoneyInput(mat.precoCentavos) : '';
       document.getElementById('mat-form-parcelas').value = mat.maxParcelas || 12;
       document.getElementById('mat-form-frete').checked = mat.frete !== false;
-
-      const res = getMaterialResource(mat);
-      if (res.tipo === 'pdf') {
-        if (pdfInput) pdfInput.value = res.url || '';
-        if (linkInput) linkInput.value = '';
-        setMaterialSourceMode('pdf');
-      } else {
-        if (linkInput) linkInput.value = res.url || '';
-        if (pdfInput) pdfInput.value = '';
-        setMaterialSourceMode('link');
-      }
+      state.editingMaterialItems = getMaterialResources(mat).map(item => ({ ...item }));
     } else {
       document.getElementById('mat-form-id').value = '';
       document.getElementById('mat-form-nome').value = '';
@@ -4054,13 +4261,10 @@
       document.getElementById('mat-form-preco').value = '';
       document.getElementById('mat-form-parcelas').value = 12;
       document.getElementById('mat-form-frete').checked = true;
-      if (linkInput) linkInput.value = '';
-      if (pdfInput) pdfInput.value = '';
-      setMaterialSourceMode('link');
+      state.editingMaterialItems = [];
     }
 
-    renderInlineMediaPreview('mat-form-link-url', 'link');
-    renderInlineMediaPreview('mat-form-pdf-url', 'pdf');
+    renderMaterialResourcesEditor();
     openModal('modal-material');
   }
 
@@ -4072,18 +4276,24 @@
     const precoCentavos = utils.parseOptionalMoney(document.getElementById('mat-form-preco').value);
     const maxParcelas = parseInt(document.getElementById('mat-form-parcelas').value) || 12;
     const frete = document.getElementById('mat-form-frete').checked;
-    const sourceType = document.getElementById('mat-form-source-type')?.value === 'pdf' ? 'pdf' : 'link';
-    let linkVal = (document.getElementById('mat-form-link-url')?.value || '').trim();
-    const pdfVal = (document.getElementById('mat-form-pdf-url')?.value || '').trim();
 
     if (!nome) { alert('Informe o nome do material didático.'); return; }
     if (!id) id = utils.slugify(nome);
 
-    if (sourceType === 'link' && linkVal) {
-      if (!/^(https?:\/\/|assets\/|\/)/i.test(linkVal) && /^[a-z0-9.-]+\.[a-z]{2,}/i.test(linkVal)) {
-        linkVal = `https://${linkVal}`;
-      }
-    }
+    const cleanItems = (state.editingMaterialItems || [])
+      .map(item => {
+        const tipo = item.tipo === 'pdf' ? 'pdf' : 'link';
+        let url = String(item.url || '').trim();
+        const titulo = String(item.titulo || '').trim();
+        if (!url) return null;
+        if (tipo === 'link' && !/^(https?:\/\/|assets\/|\/)/i.test(url) && /^[a-z0-9.-]+\.[a-z]{2,}/i.test(url)) {
+          url = `https://${url}`;
+        }
+        const entry = { tipo, url };
+        if (titulo) entry.titulo = titulo;
+        return entry;
+      })
+      .filter(Boolean);
 
     const oldMat = (state.editingMaterialIndex !== null && state.data.materiais) ? (state.data.materiais[state.editingMaterialIndex] || {}) : {};
     const matObj = { ...oldMat, id, nome, maxParcelas, frete };
@@ -4099,15 +4309,18 @@
     delete existingLinks.url;
     delete existingLinks.pdfUrl;
     delete existingLinks.planoCurricular;
+    delete existingLinks.itens;
 
-    if (sourceType === 'pdf' && pdfVal) {
-      existingLinks.tipo = 'pdf';
-      existingLinks.pdfUrl = pdfVal;
-      existingLinks.url = pdfVal;
-    } else if (sourceType === 'link' && linkVal) {
-      existingLinks.tipo = 'link';
-      existingLinks.url = linkVal;
-      existingLinks.planoCurricular = linkVal;
+    if (cleanItems.length > 0) {
+      existingLinks.itens = cleanItems;
+      const primary = cleanItems[0];
+      existingLinks.tipo = primary.tipo;
+      existingLinks.url = primary.url;
+      if (primary.tipo === 'pdf') {
+        existingLinks.pdfUrl = primary.url;
+      } else {
+        existingLinks.planoCurricular = primary.url;
+      }
     }
 
     if (Object.keys(existingLinks).length > 0) {

@@ -101,6 +101,47 @@
     return null;
   };
 
+  const normalizeMaterialHref = (raw) => {
+    const clean = String(raw || "").trim();
+    if (!clean) return "";
+    if (/^(https?:\/\/|mailto:|tel:)/i.test(clean)) return clean;
+    if (/^(\.?\.?\/)?assets\//i.test(clean) || clean.startsWith("/")) return clean;
+    if (/^[a-z0-9.-]+\.[a-z]{2,}/i.test(clean)) return `https://${clean}`;
+    return clean;
+  };
+
+  const getMaterialItems = (material) => {
+    const links = material && material.links && typeof material.links === "object"
+      ? material.links
+      : null;
+    if (!links) return [];
+
+    if (Array.isArray(links.itens) && links.itens.length > 0) {
+      return links.itens
+        .filter((it) => it && typeof it === "object" && typeof it.url === "string" && it.url.trim())
+        .map((it) => {
+          const url = normalizeMaterialHref(it.url);
+          const isPdf = it.tipo === "pdf" || /\.pdf(\?|#|$)/i.test(url);
+          return {
+            tipo: isPdf ? "pdf" : "link",
+            url,
+            titulo: typeof it.titulo === "string" ? it.titulo.trim() : "",
+          };
+        });
+    }
+
+    const rawUrl =
+      (typeof links.pdfUrl === "string" && links.pdfUrl.trim()) ||
+      (typeof links.url === "string" && links.url.trim()) ||
+      (typeof links.planoCurricular === "string" && links.planoCurricular.trim()) ||
+      "";
+    if (!rawUrl) return [];
+
+    const url = normalizeMaterialHref(rawUrl);
+    const isPdf = links.tipo === "pdf" || Boolean(links.pdfUrl) || /\.pdf(\?|#|$)/i.test(url);
+    return [{ tipo: isPdf ? "pdf" : "link", url, titulo: "" }];
+  };
+
   const buildProfessorProfileUrl = (professor, turma) => {
     const params = new URLSearchParams();
     params.set("professor", professor.id);
@@ -286,20 +327,36 @@
         const linkedMaterial = turma.materialId
           ? (data.materiais || []).find((m) => m.id === turma.materialId)
           : null;
-        const linkedMaterialUrl =
-          linkedMaterial?.links?.pdfUrl ||
-          linkedMaterial?.links?.url ||
-          linkedMaterial?.links?.planoCurricular ||
-          "";
-        const resolvedMaterialUrl = turma.materialUrl || linkedMaterialUrl;
-        const hasMaterial = Boolean(resolvedMaterialUrl);
-        const materialHref = resolvedMaterialUrl || `material-em-fase-escolha.html?turma=${encodeURIComponent(turma.id)}`;
-        nav.innerHTML += `
-          <a class="subject-action" href="${materialHref}" ${hasMaterial ? 'target="_blank" rel="noopener"' : ''}>
-            <b class="subject-icon"><img src="assets/icons/book.png" alt="" /></b>
-            <span>Confira o <em>material</em> utilizado</span>
-          </a>
-        `;
+        const materialItems = getMaterialItems(linkedMaterial);
+        if (turma.materialUrl) {
+          const directUrl = normalizeMaterialHref(turma.materialUrl);
+          if (directUrl && !materialItems.some((it) => it.url === directUrl)) {
+            materialItems.unshift({
+              tipo: /\.pdf(\?|#|$)/i.test(directUrl) ? "pdf" : "link",
+              url: directUrl,
+              titulo: "",
+            });
+          }
+        }
+
+        if (materialItems.length > 1) {
+          nav.innerHTML += `
+            <a class="subject-action" href="turma-material.html?turma=${encodeURIComponent(turma.id)}">
+              <b class="subject-icon"><img src="assets/icons/book.png" alt="" /></b>
+              <span>Confira o <em>material</em> utilizado</span>
+            </a>
+          `;
+        } else {
+          const resolvedMaterialUrl = materialItems[0]?.url || "";
+          const hasMaterial = Boolean(resolvedMaterialUrl);
+          const materialHref = resolvedMaterialUrl || `material-em-fase-escolha.html?turma=${encodeURIComponent(turma.id)}`;
+          nav.innerHTML += `
+            <a class="subject-action" href="${materialHref}" ${hasMaterial ? 'target="_blank" rel="noopener"' : ''}>
+              <b class="subject-icon"><img src="assets/icons/book.png" alt="" /></b>
+              <span>Confira o <em>material</em> utilizado</span>
+            </a>
+          `;
+        }
       }
 
       // 5. Conheça os planos de valores

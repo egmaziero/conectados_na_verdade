@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Painel Administrativo | Conectados na Verdade</title>
     <link rel="icon" href="favicon.ico" type="image/x-icon" />
-    <link rel="stylesheet" href="admin/admin.css?v=20261208a" />
+    <link rel="stylesheet" href="admin/admin.css?v=20261218a" />
   </head>
   <body>
     <!-- TELA DE BLOQUEIO POR SENHA -->
@@ -399,7 +399,7 @@
                       <th>Valor (R$)</th>
                       <th>Parcelamento</th>
                       <th>Frete Grátis</th>
-                      <th>Material (PDF / Link)</th>
+                      <th>Materiais (PDFs / Links)</th>
                       <th>Ações</th>
                     </tr>
                   </thead>
@@ -1148,54 +1148,36 @@
               <input type="text" id="mat-form-id" class="form-input" placeholder="ex: infantil" />
             </div>
 
-            <div class="form-group form-full material-source-section">
-              <label class="form-label">Material Didático (PDF ou Link)</label>
-              <div class="material-source-tabs" role="tablist">
-                <button type="button" class="material-source-tab active" data-mat-source="link" id="mat-source-tab-link">
-                  <span>🔗</span> Colocar Link
-                </button>
-                <button type="button" class="material-source-tab" data-mat-source="pdf" id="mat-source-tab-pdf">
-                  <span>📄</span> Subir PDF
-                </button>
-              </div>
-              <input type="hidden" id="mat-form-source-type" value="link" />
-
-              <div id="mat-source-box-link" class="material-source-box">
-                <input
-                  type="url"
-                  id="mat-form-link-url"
-                  class="form-input"
-                  placeholder="https://editoracrista.org/... ou link do Google Drive / Canva"
-                />
-                <span class="form-hint">Informe o endereço completo (https://...) do plano curricular, amostra digital ou página do material.</span>
-                <div id="mat-form-link-url-preview" class="media-inline-preview"></div>
+            <div class="form-group form-full material-source-section" id="mat-resources-dropzone">
+              <div class="material-resources-header">
+                <label class="form-label" style="margin-bottom: 0;">Arquivos e Links do Material (PDFs / Links)</label>
+                <span id="mat-resources-count" class="tag-badge">0 itens</span>
               </div>
 
-              <div id="mat-source-box-pdf" class="material-source-box" style="display: none;">
-                <div class="media-input-group">
-                  <input
-                    type="text"
-                    id="mat-form-pdf-url"
-                    class="form-input"
-                    placeholder="assets/materiais/material.pdf"
-                  />
-                  <button type="button" id="btn-mat-upload-pdf" class="btn btn-primary btn-sm">
-                    📤 Enviar PDF
-                  </button>
-                  <button
-                    type="button"
-                    class="btn btn-secondary btn-sm"
-                    onclick="app.openMediaPicker('mat-form-pdf-url', 'pdf', 'assets/materiais')"
-                    title="Escolher um PDF já enviado no servidor"
-                  >
-                    🗂️ Biblioteca
-                  </button>
-                </div>
-                <input type="file" id="mat-form-pdf-file" accept=".pdf,application/pdf" style="display: none;" />
-                <div id="mat-form-pdf-upload-status" class="media-upload-status" style="display: none; margin-top: 6px;"></div>
-                <span class="form-hint">Envie um arquivo <strong>.pdf</strong> do seu computador (salvo em <code>assets/materiais/</code>) ou escolha um já enviado na Biblioteca.</span>
-                <div id="mat-form-pdf-url-preview" class="media-inline-preview"></div>
+              <div id="mat-resources-list" class="material-resources-list"></div>
+
+              <div class="material-resources-actions">
+                <button type="button" id="btn-mat-upload-pdf" class="btn btn-primary btn-sm">
+                  📤 Enviar PDF(s)
+                </button>
+                <button
+                  type="button"
+                  id="btn-mat-pick-pdf"
+                  class="btn btn-secondary btn-sm"
+                  title="Escolher um PDF já enviado no servidor"
+                >
+                  🗂️ Escolher PDF na Biblioteca
+                </button>
+                <button type="button" id="btn-mat-add-link" class="btn btn-secondary btn-sm">
+                  🔗 Adicionar Link
+                </button>
               </div>
+
+              <input type="file" id="mat-form-pdf-file" accept=".pdf,application/pdf" multiple style="display: none;" />
+              <div id="mat-form-pdf-upload-status" class="media-upload-status" style="display: none; margin-top: 6px;"></div>
+              <span class="form-hint">
+                Adicione <strong>um ou mais PDFs e/ou links</strong> neste material (ex: Apostila do Aluno, Caderno de Atividades, Plano Curricular). Você também pode arrastar vários arquivos <strong>.pdf</strong> diretamente para esta área.
+              </span>
             </div>
 
             <div class="form-group form-full">
@@ -1433,6 +1415,6 @@
     <!-- CONTAINER DE NOTIFICAÇÕES (TOASTS) -->
     <div id="toast-container" class="toast-container"></div>
 
-    <script src="admin/admin.js?v=20261208c"></script>
+    <script src="admin/admin.js?v=20261218a"></script>
   </body>
 </html>
