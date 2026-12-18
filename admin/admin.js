@@ -1040,7 +1040,9 @@
         const nivel = t.publico?.nivel?.toLowerCase() || '';
         const id = t.id.toLowerCase();
         const seriesText = turmaSeries.map(getSerieLabel).join(' ').toLowerCase();
-        if (!profName.includes(searchLower) && !nivel.includes(searchLower) && !id.includes(searchLower) && !seriesText.includes(searchLower)) {
+        const linkedMat = t.materialId ? (data.materiais || []).find(m => m.id === t.materialId) : null;
+        const matText = `${t.materialId || ''} ${linkedMat?.nome || ''} ${t.materialUrl || ''}`.toLowerCase();
+        if (!profName.includes(searchLower) && !nivel.includes(searchLower) && !id.includes(searchLower) && !seriesText.includes(searchLower) && !matText.includes(searchLower)) {
           return false;
         }
       }
@@ -1090,6 +1092,18 @@
         (t.infoAdicionalTexto && String(t.infoAdicionalTexto).trim())
       ) {
         audioBadges += ' <span title="Informações adicionais configuradas">ℹ️</span>';
+      }
+      if (t.materialId) {
+        const linkedMat = (data.materiais || []).find(m => m.id === t.materialId);
+        const matTitle = linkedMat
+          ? `Material Didático: ${linkedMat.nome}`
+          : `Material Didático: ${t.materialId}`;
+        audioBadges += ` <span title="${utils.escapeHtml(matTitle)}">📦</span>`;
+      }
+      if (t.materialUrl && String(t.materialUrl).trim()) {
+        const isDirectPdf = /\.pdf(\?|#|$)/i.test(String(t.materialUrl).trim());
+        const directMatTitle = `Link / PDF direto de material: ${String(t.materialUrl).trim()}`;
+        audioBadges += ` <span title="${utils.escapeHtml(directMatTitle)}">${isDirectPdf ? '📄' : '🔗'}</span>`;
       }
 
       const turmaSeries = Array.isArray(t.series) ? t.series : [];
@@ -2824,6 +2838,35 @@
           <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('${inputId}').value=''; app.refreshInlinePreview('${inputId}','image');" title="Limpar campo">✕</button>
         </div>
       `;
+    } else if (category === 'pdf-or-link') {
+      if (/\.pdf(\?|#|$)/i.test(val)) {
+        const fileName = val.split('/').pop().split('?')[0] || 'Documento PDF';
+        const linkHref = normalizeExternalHref(val, url);
+        preview.innerHTML = `
+          <div class="media-inline-preview-card">
+            <div class="media-inline-preview-icon is-pdf">📄</div>
+            <div style="min-width: 0; flex: 1;">
+              <div style="font-size: 12.5px; font-weight: 700; color: #991b1b;">${utils.escapeHtml(fileName)}</div>
+              <div class="media-card-path">${utils.escapeHtml(val)}</div>
+            </div>
+            <a class="btn btn-secondary btn-sm" href="${utils.escapeHtml(linkHref)}" target="_blank" rel="noopener noreferrer">👁️ Abrir PDF</a>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('${inputId}').value=''; app.refreshInlinePreview('${inputId}','pdf-or-link');" title="Limpar campo">✕</button>
+          </div>
+        `;
+      } else {
+        const linkHref = normalizeExternalHref(val, url);
+        preview.innerHTML = `
+          <div class="media-inline-preview-card">
+            <div class="media-inline-preview-icon is-link">🔗</div>
+            <div style="min-width: 0; flex: 1;">
+              <div style="font-size: 12.5px; font-weight: 700; color: #1d4ed8;">Link Direto do Material</div>
+              <div class="media-card-path">${utils.escapeHtml(val)}</div>
+            </div>
+            <a class="btn btn-secondary btn-sm" href="${utils.escapeHtml(linkHref)}" target="_blank" rel="noopener noreferrer">↗️ Testar Link</a>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('${inputId}').value=''; app.refreshInlinePreview('${inputId}','pdf-or-link');" title="Limpar campo">✕</button>
+          </div>
+        `;
+      }
     } else if (category === 'pdf') {
       const fileName = val.split('/').pop() || 'Documento PDF';
       preview.innerHTML = `
@@ -3168,6 +3211,7 @@
 
     // Prévia ao vivo nos campos de mídia dos modais
     [
+      ['turma-form-material-url', 'pdf-or-link'],
       ['turma-form-audio', 'audio'],
       ['turma-form-foto-prof', 'image'],
       ['turma-form-audio-extra', 'audio-or-link'],
@@ -3184,6 +3228,10 @@
           if (val && mimeEl) mimeEl.value = utils.guessAudioMimeFromPath(val);
         }
       });
+    });
+
+    document.getElementById('turma-form-material')?.addEventListener('change', (e) => {
+      renderTurmaSelectedMaterialPreview(e.target.value);
     });
 
     // Gerenciamento de múltiplos PDFs e Links no modal de Materiais Didáticos
@@ -3372,6 +3420,69 @@
   }
 
   // --- TURMAS ---
+  function renderTurmaSelectedMaterialPreview(materialId) {
+    const box = document.getElementById('turma-form-material-preview');
+    if (!box) return;
+    if (!materialId) {
+      box.style.display = 'none';
+      box.innerHTML = '';
+      return;
+    }
+
+    const mat = (state.data?.materiais || []).find(m => m.id === materialId);
+    if (!mat) {
+      box.style.display = 'block';
+      box.innerHTML = `
+        <div class="media-inline-preview-card">
+          <div style="font-size: 12.5px; color: var(--text-dim);">
+            ⚠️ Material <code>${utils.escapeHtml(materialId)}</code> não encontrado no cadastro de Materiais Didáticos.
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    const items = getMaterialResources(mat);
+    const priceParts = [];
+    if (mat.precoCentavos != null) priceParts.push(`À vista: ${utils.formatMoney(mat.precoCentavos)}`);
+    if (mat.precoParceladoCentavos != null) {
+      const parc = mat.maxParcelas > 1 ? ` (até ${mat.maxParcelas}x)` : '';
+      priceParts.push(`Parcelado: ${utils.formatMoney(mat.precoParceladoCentavos)}${parc}`);
+    }
+    const priceLine = priceParts.length > 0
+      ? `<div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">${utils.escapeHtml(priceParts.join(' • '))}</div>`
+      : '';
+
+    const itemsHtml = items.length > 0
+      ? `<div style="display: flex; flex-direction: column; gap: 6px; margin-top: 8px;">${items.map(it => {
+          const isPdf = it.tipo === 'pdf';
+          const resolvedUrl = utils.resolveAssetUrl(it.url);
+          const href = normalizeExternalHref(it.url, resolvedUrl);
+          const label = it.titulo || (isPdf ? (it.url.split('/').pop().split('?')[0] || 'PDF') : it.url);
+          return `
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; background: rgba(255,255,255,0.7); border: 1px solid var(--border); border-radius: 6px;">
+              <div style="min-width: 0; flex: 1;">
+                <div style="font-size: 12px; font-weight: 600; color: var(--text-main);">${isPdf ? '📄' : '🔗'} ${utils.escapeHtml(label)}</div>
+                <div class="media-card-path">${utils.escapeHtml(it.url)}</div>
+              </div>
+              <a class="btn btn-secondary btn-sm" href="${utils.escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${isPdf ? '👁️ Abrir PDF' : '↗️ Abrir'}</a>
+            </div>
+          `;
+        }).join('')}</div>`
+      : `<div style="font-size: 12px; color: var(--text-dim); margin-top: 6px;">Nenhum PDF ou link cadastrado neste material.</div>`;
+
+    box.style.display = 'block';
+    box.innerHTML = `
+      <div class="media-inline-preview-card" style="display: block;">
+        <div style="font-size: 12.5px; font-weight: 700; color: var(--primary-dark);">
+          📦 Itens cadastrados em "${utils.escapeHtml(mat.nome)}" (${items.length})
+        </div>
+        ${priceLine}
+        ${itemsHtml}
+      </div>
+    `;
+  }
+
   function openTurmaModal(index = null, duplicate = false) {
     if (!state.data) return;
     state.editingTurmaIndex = duplicate ? null : index;
@@ -3442,6 +3553,9 @@
         document.getElementById('turma-form-info-extra-texto').value = turma.infoAdicionalTexto || '';
       }
       selMat.value = turma.materialId || '';
+      if (document.getElementById('turma-form-material-url')) {
+        document.getElementById('turma-form-material-url').value = turma.materialUrl || '';
+      }
       document.getElementById('turma-form-ordem').value = turma.ordem || 10;
       document.getElementById('turma-form-ativo').checked = turma.ativo !== false;
       setupDaysPicker('turma-days-picker', turma.dias || [1, 2, 3, 4]);
@@ -3468,12 +3582,17 @@
       if (document.getElementById('turma-form-info-extra-2-titulo')) document.getElementById('turma-form-info-extra-2-titulo').value = '';
       if (document.getElementById('turma-form-info-extra-texto')) document.getElementById('turma-form-info-extra-texto').value = '';
       selMat.value = '';
+      if (document.getElementById('turma-form-material-url')) {
+        document.getElementById('turma-form-material-url').value = '';
+      }
       document.getElementById('turma-form-ordem').value = ((state.data.turmas || []).length + 1) * 10;
       document.getElementById('turma-form-ativo').checked = true;
       setupDaysPicker('turma-days-picker', [1, 2, 3, 4]);
       setupSeriesPicker('turma-series-picker', []);
     }
 
+    renderTurmaSelectedMaterialPreview(selMat.value);
+    renderInlineMediaPreview('turma-form-material-url', 'pdf-or-link');
     renderInlineMediaPreview('turma-form-audio', 'audio');
     renderInlineMediaPreview('turma-form-foto-prof', 'image');
     renderInlineMediaPreview('turma-form-audio-extra', 'audio-or-link');
@@ -3503,6 +3622,7 @@
     const infoExtra2Titulo = document.getElementById('turma-form-info-extra-2-titulo')?.value.trim() || '';
     const infoExtraTexto = document.getElementById('turma-form-info-extra-texto')?.value.trim() || '';
     const materialId = document.getElementById('turma-form-material').value;
+    const materialUrl = document.getElementById('turma-form-material-url')?.value.trim() || '';
     const ordem = parseInt(document.getElementById('turma-form-ordem').value) || 10;
     const ativo = document.getElementById('turma-form-ativo').checked;
     const dias = getSelectedDays('turma-days-picker');
@@ -3624,6 +3744,9 @@
 
     if (materialId) turmaObj.materialId = materialId;
     else delete turmaObj.materialId;
+
+    if (materialUrl) turmaObj.materialUrl = materialUrl;
+    else delete turmaObj.materialUrl;
 
     if (!state.data.turmas) state.data.turmas = [];
 

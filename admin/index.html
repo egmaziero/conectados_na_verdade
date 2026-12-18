@@ -877,6 +877,18 @@
               <input type="number" id="turma-form-ordem" class="form-input" value="10" />
             </div>
 
+            <div id="turma-form-material-preview" class="form-group form-full" style="display: none;"></div>
+
+            <div class="form-group form-full">
+              <label class="form-label">Link / PDF Direto de Material da Turma (opcional)</label>
+              <div class="media-input-group">
+                <input type="text" id="turma-form-material-url" class="form-input" data-preview-category="pdf-or-link" placeholder="Cole um link (Drive, site, Canva...) ou selecione um PDF" />
+                <button type="button" class="btn btn-secondary btn-sm" onclick="app.openMediaPicker('turma-form-material-url', 'pdf', 'assets/materiais')">📄 Escolher / Enviar PDF</button>
+              </div>
+              <div id="turma-form-material-url-preview" class="media-inline-preview"></div>
+              <span class="form-hint">Opcional. Se preenchido junto com um Material Didático acima, ambos serão exibidos no site. Limpe este campo para remover um link ou PDF antigo.</span>
+            </div>
+
             <div class="form-group form-full">
               <label class="form-label">Áudio de Apresentação Específico da Turma (opcional)</label>
               <div class="media-input-group">
@@ -1429,6 +1441,6 @@
     <!-- CONTAINER DE NOTIFICAÇÕES (TOASTS) -->
     <div id="toast-container" class="toast-container"></div>
 
-    <script src="admin.js?v=20261218b"></script>
+    <script src="admin.js?v=20261218c"></script>
   </body>
 </html>

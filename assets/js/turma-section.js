@@ -572,7 +572,7 @@
             content.append(infoParcelado);
           }
         } else {
-          heading.textContent = turma.materialId || "Material não especificado";
+          heading.textContent = turma.materialId || (items.length > 0 ? "Material da Turma" : "Material não especificado");
           content.append(heading);
         }
 

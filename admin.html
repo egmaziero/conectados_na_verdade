@@ -220,6 +220,10 @@
                   <option value="">Todos os professores</option>
                 </select>
 
+                <select id="filter-turma-serie" class="select-filter">
+                  <option value="">Todas as séries (grade)</option>
+                </select>
+
                 <select id="filter-turma-status" class="select-filter">
                   <option value="">Todos os status</option>
                   <option value="ativo">Apenas Ativas</option>
@@ -243,6 +247,7 @@
                     <th>Oferta / Código</th>
                     <th>Professor(a)</th>
                     <th>Nível / Faixa Etária</th>
+                    <th>Grade de Horários</th>
                     <th>Horário & Dias</th>
                     <th>Investimento</th>
                     <th>Situação</th>
@@ -834,6 +839,12 @@
               <span class="form-hint">Clique nos dias em que haverá aula.</span>
             </div>
 
+            <div class="form-group form-full">
+              <label class="form-label">Exibir na Grade de Horários (Séries / Anos)</label>
+              <div id="turma-series-picker" class="days-picker"></div>
+              <span class="form-hint">Marque exatamente em quais grades (horarios.html) esta turma deve aparecer. Deixe todos desmarcados caso não deva aparecer na grade.</span>
+            </div>
+
             <div class="form-group">
               <label class="form-label">Investimento Mensal (R$)</label>
               <input type="text" id="turma-form-preco" class="form-input" placeholder="ex: 53,00 ou 102,00" />
@@ -866,6 +877,18 @@
             <div class="form-group">
               <label class="form-label">Ordem de Exibição</label>
               <input type="number" id="turma-form-ordem" class="form-input" value="10" />
+            </div>
+
+            <div id="turma-form-material-preview" class="form-group form-full" style="display: none;"></div>
+
+            <div class="form-group form-full">
+              <label class="form-label">Link / PDF Direto de Material da Turma (opcional)</label>
+              <div class="media-input-group">
+                <input type="text" id="turma-form-material-url" class="form-input" data-preview-category="pdf-or-link" placeholder="Cole um link (Drive, site, Canva...) ou selecione um PDF" />
+                <button type="button" class="btn btn-secondary btn-sm" onclick="app.openMediaPicker('turma-form-material-url', 'pdf', 'assets/materiais')">📄 Escolher / Enviar PDF</button>
+              </div>
+              <div id="turma-form-material-url-preview" class="media-inline-preview"></div>
+              <span class="form-hint">Opcional. Se preenchido junto com um Material Didático acima, ambos serão exibidos no site. Limpe este campo para remover um link ou PDF antigo.</span>
             </div>
 
             <div class="form-group form-full">
@@ -1420,6 +1443,6 @@
     <!-- CONTAINER DE NOTIFICAÇÕES (TOASTS) -->
     <div id="toast-container" class="toast-container"></div>
 
-    <script src="admin/admin.js?v=20261218b"></script>
+    <script src="admin/admin.js?v=20261218c"></script>
   </body>
 </html>
