@@ -1087,3 +1087,9 @@ body[data-page="professor"] .teacher-status-card {
 #btn-share-whatsapp .label {
   text-align: center;
 }
+
+#footer-nav {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
